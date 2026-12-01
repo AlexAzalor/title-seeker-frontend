@@ -193,6 +193,7 @@ function FilterSection({
 
 export function SettingsView(props: Props) {
   const t = useTranslations("MovieTournament");
+  const searchT = useTranslations("SuperSearch");
   const panelEndRef = useRef<HTMLDivElement>(null);
   const [floating, setFloating] = useState(false);
   const { settings, setSettings, availability } = props;
@@ -241,8 +242,8 @@ export function SettingsView(props: Props) {
       <Card className="min-w-0 space-y-7 p-4 sm:p-7">
         <fieldset className="space-y-3">
           <legend className="mb-3 text-lg font-semibold">{t("size")}</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {([16, 32] as const).map((size) => (
+          <div className="grid grid-cols-5 gap-3">
+            {([16, 32, 64, 128, 256] as const).map((size) => (
               <button
                 key={size}
                 type="button"
@@ -310,6 +311,18 @@ export function SettingsView(props: Props) {
             />
           </>
         )}
+        <label
+          className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium"
+          title={searchT("exactMatchTooltip")}
+        >
+          <Checkbox
+            checked={settings.exact_match}
+            onCheckedChange={(checked) =>
+              setSettings({ ...settings, exact_match: checked === true })
+            }
+          />
+          <span>{searchT("exactMatch")}</span>
+        </label>
         <fieldset className="space-y-3">
           <legend className="mb-3 text-lg font-semibold">
             {t("collectionType")}

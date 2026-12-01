@@ -23,7 +23,11 @@ function shuffle<T>(items: T[]): T[] {
 
 export function createBracket(movies: MovieDetailOut[]): Bracket {
   if (
-    (movies.length !== 16 && movies.length !== 32) ||
+    (movies.length !== 16 &&
+      movies.length !== 32 &&
+      movies.length !== 64 &&
+      movies.length !== 128 &&
+      movies.length !== 256) ||
     new Set(movies.map((movie) => movie.key)).size !== movies.length
   ) {
     throw new Error("Invalid tournament pool");

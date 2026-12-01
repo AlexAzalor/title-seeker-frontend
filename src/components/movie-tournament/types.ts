@@ -26,4 +26,5 @@ export const initialSettings: Settings = {
   collection_type: null,
   exclude_movies: [],
   exclude_shared_universes: [],
+  exact_match: false,
 };

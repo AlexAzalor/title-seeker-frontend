@@ -257,6 +257,35 @@ describe("tournament UI", () => {
     expect(screen.getByText("40 movies available")).toBeDefined();
   });
 
+  it("regenerates the pool with exact match and resets it with the settings", async () => {
+    vi.mocked(generateTournament).mockImplementation(async (settings) => ({
+      kind: "success",
+      data: {
+        movies: movies(settings.size),
+        total: settings.exact_match ? 20 : 30,
+      },
+    }));
+    renderTournament();
+
+    await screen.findByText("30 movies available");
+    const checkbox = screen.getByRole("checkbox", { name: "Exact match" });
+    expect(checkbox.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(checkbox);
+    await screen.findByText("20 movies available");
+    expect(generateTournament).toHaveBeenLastCalledWith(
+      expect.objectContaining({ exact_match: true }),
+      "en",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset settings" }));
+    expect(checkbox.getAttribute("aria-checked")).toBe("false");
+    await screen.findByText("30 movies available");
+    expect(generateTournament).toHaveBeenLastCalledWith(
+      expect.objectContaining({ exact_match: false }),
+      "en",
+    );
+  });
+
   it("moves genre between inclusion and exclusion", async () => {
     vi.mocked(getTournamentOptions).mockResolvedValueOnce({
       genres: [
