@@ -13,6 +13,7 @@ import { HeaderNav } from "@/components/layout/header-nav/header-nav";
 import { Search } from "@/components/layout/search/search";
 import { LanguageSelector } from "@/components/layout/language-selector";
 import { UserProfileMenu } from "@/components/profile/menu-nav/user-profile-menu";
+import { IlluminatedSurface } from "@/components/my-custom-ui/illuminated-surface/illuminated-surface";
 import { UserRole } from "@/orval_api/model";
 
 /* Previous (pre-redesign) Header, kept for reference:
@@ -145,11 +146,7 @@ export const Header = () => {
       className="px-3 pt-3 sm:px-6"
     >
       <div className="relative">
-        {/* The surface lives on a sibling layer: a backdrop-filter ancestor would trap the fixed search modal */}
-        <div
-          aria-hidden="true"
-          className="ts-surface-frosted ts-border-strong shadow-ts-border-violet ts-edge-light-x ts-radius-xl pointer-events-none absolute inset-0 opacity-90 shadow-md"
-        />
+        <IlluminatedSurface />
         <div className="relative flex items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
           <div className="flex shrink-0 items-center gap-4 2xl:gap-6">
             <Link

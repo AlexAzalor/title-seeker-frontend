@@ -1,0 +1,101 @@
+/* Decorative layer aligned with the content without intercepting interaction. */
+.surface {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ts-radius-xl);
+  pointer-events: none;
+}
+
+/* Keep the material, inner lighting, aura, and edge on the same rounded bounds. */
+.material,
+.spill,
+.refraction,
+.volume,
+.edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Translucent themed glass lets the background show through without fading content. */
+.material {
+  background: color-mix(in srgb, var(--ts-header) 90%, transparent);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+/* Soft light from each configured source spreads inward across the glass. */
+.spill {
+  background-image: var(--surface-spill-lights);
+}
+
+/* Repeat the edge highlights just inside the surface for a refracted transition. */
+.refraction {
+  background-image: var(--surface-edge-lights);
+  opacity: 0.4;
+}
+
+/* Extend the source blooms beyond the surface while keeping them aligned with the edge. */
+.bloom {
+  position: absolute;
+  inset: calc(0px - var(--surface-bloom-inset));
+  background-image: var(--surface-bloom-lights);
+}
+
+/* Cut out the center so the gradient paints only the 1px border. */
+.edge {
+  padding: 1px;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Blur both perimeter rings evenly inward and outward, without a directional shadow. */
+.volume {
+  filter: blur(3px);
+}
+
+/* Mask the colored gradients into rings that follow the perimeter. */
+.volume::before,
+.volume::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--ts-blue) 70%, transparent),
+    color-mix(in srgb, var(--ts-cyan) 65%, transparent),
+    color-mix(in srgb, var(--ts-violet) 65%, transparent),
+    color-mix(in srgb, var(--ts-blue) 70%, transparent)
+  );
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Narrow, brighter ring centered on the border gives the edge its core volume. */
+.volume::before {
+  inset: -1px;
+  border-radius: calc(var(--ts-radius-xl) + 1px);
+  padding: 2px;
+}
+
+/* Wider, dimmer ring centered on the border creates the surrounding aura. */
+.volume::after {
+  inset: -3px;
+  border-radius: calc(var(--ts-radius-xl) + 3px);
+  padding: 6px;
+  opacity: 0.25;
+}
+
+/* Combine the localized highlights with the continuous base border gradient. */
+.edge {
+  background-image: var(--surface-edge-lights),
+    linear-gradient(
+      110deg,
+      var(--ts-border-strong),
+      var(--ts-border-violet),
+      var(--ts-border-strong)
+    );
+}
