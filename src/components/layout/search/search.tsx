@@ -150,6 +150,7 @@ export const Search = ({ posterURL }: Props) => {
       className="flex flex-1 flex-col items-center sm:mx-3"
       aria-label="search"
     >
+      {/* Previous markup:
       <div className="mx-2 flex gap-1 lg:mx-0">
         <div
           onClick={() => open()}
@@ -165,6 +166,27 @@ export const Search = ({ posterURL }: Props) => {
 
         <Link href="/super-search">
           <Button>
+            <ScanSearch />
+            <span className="hidden sm:inline">{t("super")}</span>
+          </Button>
+        </Link>
+      </div>
+      */}
+      <div className="mx-2 flex items-center gap-2 lg:mx-0">
+        <div
+          onClick={() => open()}
+          className="relative flex w-30 cursor-pointer items-center lg:w-50 xl:w-64"
+        >
+          <SearchIcon className="text-ts-fg-muted absolute ml-3 h-4 w-4 shrink-0" />
+          <Input
+            placeholder={t("search")}
+            className="ts-radius-full h-10 cursor-pointer pl-9"
+            readOnly
+          />
+        </div>
+
+        <Link href="/super-search">
+          <Button variant="cyan" className="ts-radius-full">
             <ScanSearch />
             <span className="hidden sm:inline">{t("super")}</span>
           </Button>

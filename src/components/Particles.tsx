@@ -35,6 +35,9 @@ export interface ParticlesProps {
   opacity?: number;
   lightMode?: boolean;
   paused?: boolean;
+  maxDiameter?: number;
+  maxBlur?: number;
+  maxFps?: number;
   className?: string;
   style?: CSSProperties;
 }
@@ -68,6 +71,9 @@ type Settings = {
   opacity: number;
   lightMode: boolean;
   paused: boolean;
+  maxDiameter: number;
+  maxBlur: number;
+  maxFps: number;
 };
 
 type Burst = { x: number; y: number; age: number };
@@ -107,6 +113,8 @@ uniform float uRatio;
 uniform float uSize;
 uniform float uRandomness;
 uniform float uBlur;
+uniform float uMaxSize;
+uniform float uMaxBlur;
 uniform float uFocus;
 uniform float uGlow;
 uniform float uTwinkle;
@@ -186,10 +194,12 @@ void main() {
   screen += shift;
 
   float diameter = (uRandomness <= 0.0 ? uSize : uSize * (1.0 + uRandomness * (aRandom.x - 0.5)) / dist) * (1.0 + min(flash, 1.0) * 0.6);
+  if (uMaxSize > 0.0) diameter = min(diameter, uMaxSize);
   float device = diameter * uRatio;
   float radius = max(diameter, 1.0 / uRatio) * 0.5;
   float coverage = min(1.0, device * device);
   float blur = uBlur * max(uFocus - dist, 0.0) / max(dist, 1.0);
+  if (uMaxBlur > 0.0) blur = min(blur, uMaxBlur);
   float halo = uGlow > 0.0 ? radius * 2.5 + 2.0 : 0.0;
   float extent = radius * (uShape == 3 ? 1.6 : 1.0) + blur + halo + 1.5;
 
@@ -379,6 +389,9 @@ const Particles = ({
   opacity = 1,
   lightMode = false,
   paused = false,
+  maxDiameter = 0,
+  maxBlur = 0,
+  maxFps = 0,
   className = '',
   style
 }: ParticlesProps) => {
@@ -416,7 +429,10 @@ const Particles = ({
     intro,
     opacity: clamp(opacity, 0, 1),
     lightMode,
-    paused
+    paused,
+    maxDiameter: Math.max(0, maxDiameter),
+    maxBlur: Math.max(0, maxBlur),
+    maxFps: Math.max(0, maxFps)
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -770,6 +786,8 @@ const Particles = ({
       gl.uniform1f(u.uSize, s.size);
       gl.uniform1f(u.uRandomness, s.randomness);
       gl.uniform1f(u.uBlur, s.depthOfField * 14);
+      gl.uniform1f(u.uMaxSize, s.maxDiameter);
+      gl.uniform1f(u.uMaxBlur, s.maxBlur);
       gl.uniform1f(u.uFocus, s.camera + 14);
       gl.uniform1f(u.uGlow, s.lightMode ? s.glow * 0.3 : s.glow);
       gl.uniform1f(u.uTwinkle, s.twinkle);
@@ -793,9 +811,14 @@ const Particles = ({
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
+      if (s.maxFps > 0 && last && now - last < 1000 / s.maxFps - 2) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
-      if (s.paused) {
+      // Reduced motion renders a single static frame instead of looping
+      if (s.paused || reduce) {
         state.reveal = 1;
         render();
         last = 0;
