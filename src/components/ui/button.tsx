@@ -51,8 +51,10 @@ const buttonVariants = cva(
         ghost: "ts-border text-ts-fg [--ts-border-current:transparent]",
         link: "text-ts-accent underline-offset-4 hover:underline",
         // Optional illuminated variants
-        cyan: "ts-surface-raised ts-accent-cyan text-ts-fg",
+        cyan: "ts-surface-raised ts-accent-cyan text-ts-fg border-2",
         violet: "ts-surface-raised ts-accent-violet text-ts-fg",
+        transparent:
+          "border-none outline-none shadow-none hover:bg-transparent hover:text-accent-foreground",
       },
       size: {
         default: "h-10 px-4 py-2",

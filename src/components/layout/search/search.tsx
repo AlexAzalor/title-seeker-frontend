@@ -186,7 +186,7 @@ export const Search = ({ posterURL }: Props) => {
         </div>
 
         <Link href="/super-search">
-          <Button variant="cyan" className="ts-radius-full">
+          <Button variant="cyan" className="ts-radius-xl">
             <ScanSearch />
             <span className="hidden sm:inline">{t("super")}</span>
           </Button>
