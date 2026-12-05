@@ -75,7 +75,7 @@ export const MoviePoster = ({
           key={currentPoster}
           src={`${posterUrl}/posters/${currentPoster}`}
           alt={`${title} poster`}
-          className="max-h-75 max-w-50 sm:max-h-112 sm:max-w-76"
+          className="max-h-75 max-w-50 sm:max-h-80 sm:max-w-52"
           height={450}
           width={300}
           priority

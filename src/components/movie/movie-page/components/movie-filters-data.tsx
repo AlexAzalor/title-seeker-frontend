@@ -21,7 +21,7 @@ export const MovieFiltersdata = ({
   actionTimes,
   isOwner,
 }: Props) => (
-  <div className="mx-6">
+  <div className="space-y-3">
     <GenresList
       movieKey={movieKey}
       genres={genres}
