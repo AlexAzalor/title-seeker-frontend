@@ -6,11 +6,14 @@ import { useTranslations } from "next-intl";
 import { Check, Copy, Edit } from "lucide-react";
 import { TelegramIcon } from "@/lib/portfolio/tech-icons";
 import { AuditLogDrawer } from "@/components/audit-log/audit-log-drawer";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   MovieEditMenu,
   type MovieEditData,
 } from "@/components/movie/movie-page/edit/movie-edit-menu";
+
+const actionClassName =
+  "ts-border-strong text-ts-fg-secondary backdrop-blur-sm [--ts-raised-from:var(--ts-glass-from)] [--ts-raised-to:var(--ts-glass-to)] hover:ts-edge-illuminated hover:ts-glow-cyan hover:text-ts-fg [&_svg]:size-5";
 
 export const ShareLinkButtons = ({
   movieKey,
@@ -33,6 +36,7 @@ export const ShareLinkButtons = ({
 }) => {
   const pathname = usePathname();
   const t = useTranslations("Form.movieEdit");
+  const shareT = useTranslations("MovieParts.share");
   const [copied, setCopied] = useState(false);
   const url = window.location.origin + pathname;
 
@@ -51,27 +55,29 @@ export const ShareLinkButtons = ({
 
   return (
     <div className="fixed bottom-2 left-2 z-50 flex flex-col gap-2 md:static md:z-auto md:flex-row md:items-center">
-      <button
-        title="Copy link"
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={shareT("copy")}
+        title={shareT("copy")}
         onClick={handleCopy}
-        className="flex items-center gap-2 rounded bg-neutral-100 px-4 py-2 opacity-70 transition-colors hover:bg-slate-200 md:opacity-100 dark:bg-slate-700 dark:hover:bg-slate-600"
+        className={actionClassName}
       >
-        {copied ? (
-          <Check className="stroke-gray-500 dark:stroke-gray-300" />
-        ) : (
-          <Copy className="stroke-gray-500 dark:stroke-gray-300" />
-        )}
-      </button>
+        {copied ? <Check className="text-ts-success" /> : <Copy />}
+      </Button>
 
-      <a
-        title="Share on Telegram"
-        href={telegramShareUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center rounded bg-neutral-100 px-4 py-2 opacity-70 transition-colors hover:bg-slate-200 md:opacity-100 dark:bg-slate-700 dark:hover:bg-slate-600"
-      >
-        <TelegramIcon />
-      </a>
+      <Button asChild variant="outline" size="icon" className={actionClassName}>
+        <a
+          aria-label={shareT("telegram")}
+          title={shareT("telegram")}
+          href={telegramShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <TelegramIcon />
+        </a>
+      </Button>
 
       <AuditLogDrawer
         entityType="movie"
@@ -81,6 +87,11 @@ export const ShareLinkButtons = ({
         updatedAt={updatedAt}
         posterUrl={posterUrl}
         avatarUrl={avatarUrl}
+        className={buttonVariants({
+          variant: "outline",
+          size: "icon",
+          className: actionClassName,
+        })}
       />
 
       {isAdmin && (
@@ -91,11 +102,13 @@ export const ShareLinkButtons = ({
           posterUrl={posterUrl}
         >
           <Button
+            variant="outline"
+            size="icon"
             aria-label={t("menu")}
             title={t("menu")}
-            className="inline-flex items-center rounded bg-neutral-100 px-4 py-2 opacity-70 transition-colors hover:bg-slate-200 md:opacity-100 dark:bg-slate-700 dark:hover:bg-slate-600 [&_svg]:size-6"
+            className={actionClassName}
           >
-            <Edit className="stroke-gray-500 dark:stroke-gray-300" />
+            <Edit />
           </Button>
         </MovieEditMenu>
       )}

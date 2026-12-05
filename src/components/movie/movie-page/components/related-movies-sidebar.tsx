@@ -1,6 +1,7 @@
 import { RelatedSimilarMovieList } from "@/components/movie/movie-page/related-similar-list";
 import SimilarMoviesFetcher from "@/components/movie/movie-page/similar-movies-fetcher";
 import type { RelatedMovieOut } from "@/orval_api/model";
+import { MoviePageSurface } from "@/components/movie/movie-page/components/movie-page-surface";
 
 type Props = {
   relatedMovies?: RelatedMovieOut[] | null;
@@ -16,8 +17,8 @@ export const RelatedMoviesSidebar = ({
   movieKey,
 }: Props) => {
   return (
-    <div className="xl:ml-auto">
-      <div className="shadow-form-layout dark:shadow-dark-form-layout dark:border-dark-border border-light-border max-w-80 rounded-lg border py-2 lg:w-76 lg:rounded-4xl lg:p-5">
+    <div className="min-w-0">
+      <MoviePageSurface className="w-full p-3 sm:p-4">
         {relatedMovies?.length ? (
           <RelatedSimilarMovieList
             type="related"
@@ -28,7 +29,7 @@ export const RelatedMoviesSidebar = ({
         ) : (
           <SimilarMoviesFetcher movieKey={movieKey} />
         )}
-      </div>
+      </MoviePageSurface>
     </div>
   );
 };

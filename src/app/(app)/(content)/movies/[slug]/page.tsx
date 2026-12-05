@@ -20,6 +20,10 @@ import { ShareLinkButtons } from "@/components/movie/movie-page/components/share
 import type { PageProps } from "@/types/general";
 import type { Metadata } from "next";
 import { CopyButton } from "@/components/movie/movie-page/components/copy-button";
+import { Separator } from "@/components/ui/separator";
+import { VPRating } from "@/components/movie/movie-page/components/vp-rating";
+import { MoviePageSurface } from "@/components/movie/movie-page/components/movie-page-surface";
+import { ArchitecturalDivider } from "@/components/my-custom-ui/architectural-divider/architectural-divider";
 
 const SimilarMoviesFetcher = dynamic(
   () => import("@/components/movie/movie-page/similar-movies-fetcher"),
@@ -77,22 +81,22 @@ export default async function MoviePage({ params }: PageProps) {
 
   return (
     <LastWatchedWrapper movieKey={movie_key} poster={movie.poster}>
-      <div className="container min-h-screen max-w-320 px-4 lg:px-0">
-        <div className="flex items-center justify-center py-2 text-center md:justify-between lg:py-3 xl:text-left">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-3xl">{movie.title}</h1>
-              <CopyButton label={movie.title} />
-            </div>
-            {movie.title_en && (
+      <div className="container min-h-screen w-full max-w-450 min-w-0 overflow-x-clip px-4 py-3 lg:px-0">
+        <div className="mb-5 flex items-center gap-3">
+          <ArchitecturalDivider
+            className="flex-1"
+            rightClassName="hidden sm:block"
+          >
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-light-gray text-lg font-medium">
-                  ({movie.title_en})
-                </span>
-                <CopyButton label={movie.title_en} />
+                <h1 className="ts-section-marker min-w-0 text-2xl leading-tight font-bold sm:text-3xl">
+                  {movie.title}
+                </h1>
+                <CopyButton label={movie.title} />
+                {movie.title_en && <CopyButton label={movie.title_en} />}
               </div>
-            )}
-          </div>
+            </div>
+          </ArchitecturalDivider>
           <ShareLinkButtons
             movieKey={movie_key}
             movieTitle={movie.title}
@@ -113,44 +117,61 @@ export default async function MoviePage({ params }: PageProps) {
           />
         </div>
 
-        <div className="flex flex-col items-center xl:flex-row">
-          <MoviePoster
-            movieKey={movie_key}
-            isAdmin={isAdmin}
-            posterUrl={posterUrl}
-            poster={movie.poster}
-            title={movie.title}
-          />
+        <main className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(19rem,1fr)]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <MoviePageSurface className="p-3 sm:p-4">
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[minmax(9rem,0.32fr)_minmax(0,0.68fr)]">
+                <MoviePoster
+                  movieKey={movie_key}
+                  isAdmin={isAdmin}
+                  posterUrl={posterUrl}
+                  poster={movie.poster}
+                  title={movie.title}
+                />
 
-          <MovieFiltersdata
-            movieKey={movie_key}
-            genres={movie.genres}
-            subgenres={movie.subgenres}
-            specifications={movie.specifications}
-            keywords={movie.keywords}
-            actionTimes={movie.action_times}
-            isOwner={isOwner}
-          />
+                <div className="min-w-0">
+                  <MovieFiltersdata
+                    movieKey={movie_key}
+                    genres={movie.genres}
+                    subgenres={movie.subgenres}
+                    specifications={movie.specifications}
+                    keywords={movie.keywords}
+                    actionTimes={movie.action_times}
+                    isOwner={isOwner}
+                  />
+                  <Separator className="bg-ts-border-strong my-3" />
 
-          <RelatedMoviesSidebar
-            relatedMovies={movie.related_movies}
-            posterUrl={posterUrl}
-            currentMovieKey={movie.key}
-            movieKey={movie_key}
-          />
-        </div>
+                  <MovieInfo data={movie} lang={lang} isOwner={isOwner} />
+                </div>
+              </div>
+            </MoviePageSurface>
 
-        <MovieInfo data={movie} lang={lang} isOwner={isOwner} />
+            <MovieContent
+              data={movie}
+              avatarUrl={avatarUrl}
+              t={t}
+              isOwner={isOwner}
+              isAdmin={isAdmin}
+            />
+          </div>
 
-        <MovieContent
-          data={movie}
-          avatarUrl={avatarUrl}
-          t={t}
-          isOwner={isOwner}
-          isAdmin={isAdmin}
-        />
+          <aside className="flex min-w-0 flex-col gap-4">
+            <RelatedMoviesSidebar
+              relatedMovies={movie.related_movies}
+              posterUrl={posterUrl}
+              currentMovieKey={movie.key}
+              movieKey={movie_key}
+            />
+            <VPRating
+              data={movie}
+              avatarUrl={avatarUrl}
+              isOwner={isOwner}
+              isAdmin={isAdmin}
+            />
+          </aside>
+        </main>
 
-        <div className="flex flex-col justify-between xl:flex-row xl:gap-6">
+        <div className="mt-6 flex flex-col justify-between gap-5 xl:flex-row">
           <SharedUniverseSection
             sharedUniverse={movie.shared_universe}
             sharedUniverseOrder={movie.shared_universe_order}
@@ -159,9 +180,9 @@ export default async function MoviePage({ params }: PageProps) {
           />
 
           {!!movie.related_movies?.length && (
-            <div className="shadow-form-layout dark:shadow-dark-form-layout dark:border-dark-border border-light-border mx-auto mb-4 flex max-w-82 flex-col rounded-4xl border p-5 md:w-full md:max-w-none">
+            <MoviePageSurface className="mx-auto mb-4 flex w-full max-w-82 flex-col p-4 xl:max-w-96">
               <SimilarMoviesFetcher movieKey={movie_key} bottom />
-            </div>
+            </MoviePageSurface>
           )}
         </div>
       </div>

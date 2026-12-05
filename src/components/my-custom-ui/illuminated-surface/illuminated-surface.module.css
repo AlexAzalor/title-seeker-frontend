@@ -24,11 +24,31 @@
   border-radius: inherit;
 }
 
-/* Match the demo's translucent slate-950 fill while letting the background show through. */
+/* Use the shared glass recipe so illuminated surfaces adapt to both themes. */
 .material {
+  /* Replaced the previous dark-only fill:
   background: rgb(2 6 23 / 90%);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
+  */
+  background-image: linear-gradient(
+    var(--ts-glass-angle),
+    var(--ts-glass-from),
+    var(--ts-glass-to)
+  );
+  -webkit-backdrop-filter: blur(var(--ts-glass-blur))
+    saturate(var(--ts-glass-saturate));
+  backdrop-filter: blur(var(--ts-glass-blur)) saturate(var(--ts-glass-saturate));
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-image: linear-gradient(
+      var(--ts-glass-angle),
+      var(--ts-glass-fallback-from),
+      var(--ts-glass-fallback-to)
+    );
+  }
 }
 
 /* Soft light from each configured source spreads inward across the glass. */

@@ -6,6 +6,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { PersonLink } from "@/components/movie/movie-page/people-link";
 import { CustomPeopleCarousel } from "@/components/my-custom-ui/custom-people-carousel";
 import { FilterEnum, type MoviePersonOut } from "@/orval_api/model";
+import { MoviePageSectionHeading } from "@/components/movie/movie-page/components/movie-page-surface";
 
 type Props = {
   movieKey: string;
@@ -19,19 +20,20 @@ export const DirectorsList = ({ avatarURL, directors = [] }: Props) => {
   const actorsLength = mq ? 2 : 5;
 
   return (
-    <>
-      <p className="text-3xl font-bold">
+    <section className="min-w-0 space-y-3">
+      <MoviePageSectionHeading hasLeftDivider>
         {directors.length > 1 ? t("directorPlural") : t("director")}
-      </p>
+      </MoviePageSectionHeading>
       {directors.length > actorsLength ? (
         <CustomPeopleCarousel
           people={directors}
           avatarURL={avatarURL}
           linkType={FilterEnum.director}
           type="directors"
+          itemClassName="basis-40 md:basis-40 lg:basis-40"
         />
       ) : (
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {directors.map((director) => (
             <PersonLink
               avatarURL={avatarURL}
@@ -43,6 +45,6 @@ export const DirectorsList = ({ avatarURL, directors = [] }: Props) => {
           ))}
         </div>
       )}
-    </>
+    </section>
   );
 };

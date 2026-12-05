@@ -244,8 +244,13 @@
   },
 
   "MovieParts": {
+    "synopsis": "Synopsis",
     "related": "Related Movies",
     "similar": "Similar Movies",
+    "share": {
+      "copy": "Copy link",
+      "telegram": "Share on Telegram"
+    },
     "boxOffice": {
       "budget": "The total budget of the picture, how much was spent.",
       "domesticGross": "How much the movie earned in the country where it was filmed. Also, only the studio producer can be considered domestic (a movie can be made in many countries).",
@@ -395,7 +400,9 @@
       "name": "Rating type",
       "my": "My Rating",
       "overall": "Overall Rating",
-      "owner": "Owner Rating"
+      "owner": "Owner Rating",
+      "overallDescription": "Average rating from users.",
+      "ownerDescription": "Rating given by the site owner."
     },
     "myList": "All my rated movies",
     "noUserRating": "You have not rated any movies yet.",
@@ -585,6 +592,7 @@
 
   "notImplemented": "This part is not yet implemented.",
   "AuditLog": {
+    "openHistory": "Open history",
     "entityType": "Entity",
     "entityMovie": "Movies",
     "tvseries": "TV Series",
