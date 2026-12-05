@@ -24,9 +24,9 @@
   border-radius: inherit;
 }
 
-/* Translucent themed glass lets the background show through without fading content. */
+/* Match the demo's translucent slate-950 fill while letting the background show through. */
 .material {
-  background: color-mix(in srgb, var(--ts-header) 90%, transparent);
+  background: rgb(2 6 23 / 90%);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }

@@ -1001,8 +1001,12 @@
   --ts-primary-hover: #7965ff;
   --ts-primary-active: #4a36db;
   --ts-primary-fg: #ffffff;
-  --ts-cyan: #57d9ff;
-  --ts-blue: #4595f5;
+  /* --ts-cyan: #57d9ff; */
+  --ts-cyan: #3fd4ff;
+  /* --ts-cyan: #3cd3ff; */
+  /* #3fd4ff82 */
+  /* --ts-blue: #4595f5; */
+  --ts-blue: #117dff;
   --ts-violet: #8960ff;
   --ts-highlight: #b8edff;
   --ts-focus: #78caff;
@@ -1806,14 +1810,31 @@
    Tint, border and (for cyan/violet) glow in one class. They only set
    variables read by ts-surface-raised, ts-surface-inset and ts-interactive. */
 @utility ts-accent-cyan {
-  --ts-surface-layer: linear-gradient(
-    color-mix(in srgb, var(--ts-cyan) var(--ts-tint-strength), transparent),
-    color-mix(in srgb, var(--ts-cyan) var(--ts-tint-strength), transparent)
+  --ts-surface-layer: none;
+  --ts-selected-layer: none;
+  --ts-border-current: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--ts-cyan) 80%, white) 80%,
+    transparent
   );
-  --ts-selected-layer: var(--ts-surface-layer);
-  --ts-border-current: color-mix(in srgb, var(--ts-cyan) 60%, transparent);
-  --ts-hover-border: color-mix(in srgb, var(--ts-cyan) 90%, transparent);
+  --ts-hover-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--ts-cyan) 65%, white) 65%,
+    transparent
+  );
   --ts-selected-border: var(--ts-hover-border);
+  --ts-fx-edge: inset 0 0 17px 8px
+      color-mix(
+        in srgb,
+        var(--ts-cyan) calc(var(--ts-edge-light-strength) * 45%),
+        transparent
+      ),
+    0 0 6px
+      color-mix(
+        in srgb,
+        var(--ts-cyan) calc(var(--ts-edge-light-strength) * 30%),
+        transparent
+      );
   --ts-fx-glow: var(--ts-shadow-glow-cyan);
   box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
     var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
