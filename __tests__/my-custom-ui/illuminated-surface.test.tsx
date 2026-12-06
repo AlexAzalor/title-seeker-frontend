@@ -1,7 +1,22 @@
 import { render } from "@testing-library/react";
 import { expect, test } from "vitest";
 
-import { IlluminatedSurface } from "@/components/my-custom-ui/illuminated-surface/illuminated-surface";
+import {
+  IlluminatedSurface,
+  type SurfaceLight,
+} from "@/components/my-custom-ui/illuminated-surface/illuminated-surface";
+import { MoviePageSurface } from "@/components/movie/movie-page/components/movie-page-surface";
+
+const light: SurfaceLight = {
+  side: "top",
+  position: 11,
+  color: "var(--ts-blue)",
+  intensity: 0.68,
+  spread: 80,
+  inwardDepth: 22,
+  bloom: 6,
+  layered: true,
+};
 
 test("keeps the border, spill, and bloom aligned with each configured light", () => {
   const { container } = render(
@@ -74,5 +89,99 @@ test("keeps the border, spill, and bloom aligned with each configured light", ()
   for (const gradient of [edge, spill, bloom]) {
     expect(gradient).toContain("#00ffff");
     expect(gradient).toContain("#7766ff");
+  }
+});
+
+test("isolates surface overrides while leaving unspecified settings inherited", () => {
+  const movieLights = [{ ...light, bloom: 24, intensity: 0.2 }];
+  const { container, rerender } = render(
+    <>
+      <IlluminatedSurface settings={{ intensity: 80, bloom: 0 }} />
+      <MoviePageSurface settings={{ bloom: 45 }} lights={movieLights}>
+        Movie content
+      </MoviePageSurface>
+      <IlluminatedSurface />
+    </>,
+  );
+  const [header, movie, other] = Array.from(
+    container.querySelectorAll<HTMLElement>('[aria-hidden="true"]'),
+  );
+
+  expect(header.style.getPropertyValue("--surface-setting-intensity")).toBe(
+    "0.8",
+  );
+  expect(header.style.getPropertyValue("--surface-setting-bloom")).toBe("0");
+  expect(movie.style.getPropertyValue("--surface-setting-bloom")).toBe("0.45");
+  expect(other.style.getPropertyValue("--surface-setting-bloom")).toBe(
+    "var(--illuminated-surface-bloom-opacity, 0.1)",
+  );
+  expect(movie.style.getPropertyValue("--surface-bloom-lights")).toContain(
+    "ellipse 80px 24px",
+  );
+  expect(other.style.getPropertyValue("--surface-bloom-lights")).toBe("none");
+
+  rerender(
+    <>
+      <IlluminatedSurface settings={{ intensity: 120 }} />
+      <MoviePageSurface settings={{ bloom: 45 }} lights={movieLights}>
+        Movie content
+      </MoviePageSurface>
+      <IlluminatedSurface />
+    </>,
+  );
+  expect(header.style.getPropertyValue("--surface-setting-bloom")).toBe(
+    "var(--illuminated-surface-bloom-opacity, 0.1)",
+  );
+  expect(movie.style.getPropertyValue("--surface-setting-bloom")).toBe("0.45");
+});
+
+test("supports independently replacing or removing a surface's light sources", () => {
+  const { container } = render(
+    <>
+      <MoviePageSurface lights={[]}>No sources</MoviePageSurface>
+      <MoviePageSurface
+        lights={[
+          { ...light, side: "right", position: 35 },
+          { ...light, side: "bottom", position: 80, layered: false },
+        ]}
+      >
+        Custom sources
+      </MoviePageSurface>
+      <MoviePageSurface>Default surface</MoviePageSurface>
+    </>,
+  );
+  const [empty, custom, defaults] = Array.from(
+    container.querySelectorAll<HTMLElement>('[aria-hidden="true"]'),
+  );
+  expect(empty.style.getPropertyValue("--surface-edge-lights")).toBe("none");
+  expect(empty.style.getPropertyValue("--surface-star-core")).toBe("none");
+  expect(custom.style.getPropertyValue("--surface-edge-lights")).toContain(
+    "ellipse 4px 80px at 100% 35%",
+  );
+  expect(custom.style.getPropertyValue("--surface-edge-lights")).toContain(
+    "ellipse 80px 4px at 80% 100%",
+  );
+  expect(custom.style.getPropertyValue("--surface-star-core")).not.toContain(
+    "at 80%",
+  );
+  expect(defaults.style.getPropertyValue("--surface-edge-lights")).toBe("none");
+});
+
+test("renders no light-source gradients by default", () => {
+  const { container } = render(<IlluminatedSurface />);
+  const surface = container.firstElementChild as HTMLElement;
+
+  for (const layer of [
+    "edge-lights",
+    "spill-lights",
+    "bloom-lights",
+    "star-aura",
+    "star-spill",
+    "star-bloom",
+    "star-halo",
+    "star-core",
+    "star-peak",
+  ]) {
+    expect(surface.style.getPropertyValue(`--surface-${layer}`)).toBe("none");
   }
 });

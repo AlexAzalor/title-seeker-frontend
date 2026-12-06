@@ -1,5 +1,11 @@
 import type { CSSProperties } from "react";
 
+import {
+  DEFAULT_SURFACE_SETTINGS,
+  surfaceSettingVariable,
+  type SurfaceSetting,
+  type SurfaceSettingsValues,
+} from "./surface-config";
 import styles from "./illuminated-surface.module.css";
 
 export type SurfaceLight = {
@@ -18,114 +24,6 @@ export type SurfaceLight = {
   /** Render the six-layer source treatment in addition to the base edge lighting. */
   layered?: boolean;
 };
-
-const defaultLights: readonly SurfaceLight[] = [
-  {
-    side: "top",
-    position: 11,
-    color: "var(--ts-blue)",
-    intensity: 0.68,
-    spread: 80,
-    inwardDepth: 22,
-    bloom: 6,
-    layered: true,
-  },
-  // Main light 1
-  {
-    side: "top",
-    position: 27,
-    color: "var(--ts-cyan)",
-    intensity: 0.9,
-    spread: 150,
-    inwardDepth: 39,
-    bloom: 12,
-    layered: true,
-  },
-  // Main light 2
-  {
-    side: "top",
-    position: 50,
-    color: "var(--ts-blue)",
-    intensity: 1,
-    spread: 145,
-    inwardDepth: 37,
-    bloom: 12,
-    layered: true,
-  },
-  // Main light 3
-  {
-    side: "top",
-    position: 78,
-    color: "var(--ts-violet)",
-    intensity: 0.75,
-    spread: 150,
-    inwardDepth: 36,
-    bloom: 10,
-    layered: true,
-  },
-  {
-    side: "right",
-    position: 60,
-    color: "var(--ts-cyan)",
-    intensity: 0.36,
-    spread: 22,
-    inwardDepth: 12,
-    bloom: 4,
-    layered: true,
-  },
-  {
-    side: "bottom",
-    position: 85,
-    color: "var(--ts-blue)",
-    intensity: 0.65,
-    spread: 56,
-    inwardDepth: 18,
-    bloom: 5,
-    layered: true,
-  },
-  // // Main light 4
-  {
-    side: "bottom",
-    position: 51,
-    color: "var(--ts-blue)",
-    intensity: 1,
-    spread: 150,
-    inwardDepth: 44,
-    bloom: 12,
-    layered: true,
-  },
-  // Main light 5
-  {
-    side: "bottom",
-    position: 37,
-    color: "var(--ts-cyan)",
-    intensity: 0.9,
-    spread: 140,
-    inwardDepth: 39,
-    bloom: 11,
-    layered: true,
-  },
-  {
-    side: "bottom",
-    position: 13,
-    color: "var(--ts-violet)",
-    intensity: 0.6,
-    spread: 70,
-    inwardDepth: 20,
-    bloom: 7,
-    layered: true,
-  },
-  {
-    side: "left",
-    position: 37,
-    color: "var(--ts-blue)",
-    intensity: 0.8,
-    spread: 22,
-    inwardDepth: 8,
-    bloom: 3,
-    layered: true,
-  },
-];
 
 const BLOOM_INSET = 12;
 
@@ -291,26 +189,29 @@ function layeredLightEffects(lights: readonly SurfaceLight[]) {
   };
 }
 
-type SurfaceStyle = CSSProperties & {
-  "--surface-bloom-inset": string;
-  "--surface-edge-lights": string;
-  "--surface-spill-lights": string;
-  "--surface-bloom-lights": string;
-  "--surface-star-aura": string;
-  "--surface-star-spill": string;
-  "--surface-star-bloom": string;
-  "--surface-star-halo": string;
-  "--surface-star-core": string;
-  "--surface-star-peak": string;
-};
+type SurfaceStyle = CSSProperties &
+  Partial<Record<`--surface-setting-${string}`, string>> & {
+    "--surface-bloom-inset": string;
+    "--surface-edge-lights": string;
+    "--surface-spill-lights": string;
+    "--surface-bloom-lights": string;
+    "--surface-star-aura": string;
+    "--surface-star-spill": string;
+    "--surface-star-bloom": string;
+    "--surface-star-halo": string;
+    "--surface-star-core": string;
+    "--surface-star-peak": string;
+  };
 
 /**
  * Render as a sibling of content so its backdrop filter cannot trap fixed overlays.
  */
 export function IlluminatedSurface({
-  lights = defaultLights,
+  lights = [],
+  settings,
 }: {
   lights?: readonly SurfaceLight[];
+  settings?: Partial<SurfaceSettingsValues>;
 }) {
   const gradients = (effect: "edge" | "spill" | "bloom") =>
     lights.map((light) => lightGradient(light, effect)).join(", ") || "none";
@@ -327,6 +228,15 @@ export function IlluminatedSurface({
     "--surface-star-core": starLayers.core,
     "--surface-star-peak": starLayers.peak,
   };
+  for (const setting of Object.keys(
+    DEFAULT_SURFACE_SETTINGS,
+  ) as SurfaceSetting[]) {
+    const value = settings?.[setting];
+    style[`--surface-setting-${setting}`] =
+      value === undefined
+        ? `var(${surfaceSettingVariable(setting)}, ${DEFAULT_SURFACE_SETTINGS[setting] / 100})`
+        : String(value / 100);
+  }
 
   return (
     <div aria-hidden="true" className={styles.surface} style={style}>

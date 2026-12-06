@@ -4,47 +4,39 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Slider } from "@/components/ui/slider";
-
-const LAYERS = ["aura", "spill", "bloom", "halo", "core", "peak"] as const;
-type Layer = (typeof LAYERS)[number];
-type Setting = Layer | "intensity";
-
-const INITIAL_VALUES: Record<Setting, number> = {
-  intensity: 150,
-  aura: 100,
-  spill: 100,
-  bloom: 10,
-  halo: 100,
-  core: 100,
-  peak: 100,
-};
-
-function cssVariable(setting: Setting) {
-  return setting === "intensity"
-    ? "--illuminated-surface-brightness"
-    : `--illuminated-surface-${setting}-opacity`;
-}
+import {
+  DEFAULT_SURFACE_SETTINGS,
+  SURFACE_LAYERS,
+  surfaceSettingVariable,
+  type SurfaceSetting,
+} from "./surface-config";
 
 export function SurfaceSettings() {
   const t = useTranslations("IlluminatedSurfaceSettings");
-  const [values, setValues] = useState(INITIAL_VALUES);
+  const [values, setValues] = useState(DEFAULT_SURFACE_SETTINGS);
 
   useEffect(() => {
-    for (const setting of Object.keys(INITIAL_VALUES) as Setting[]) {
+    for (const setting of Object.keys(
+      DEFAULT_SURFACE_SETTINGS,
+    ) as SurfaceSetting[]) {
       document.documentElement.style.setProperty(
-        cssVariable(setting),
-        String(INITIAL_VALUES[setting] / 100),
+        surfaceSettingVariable(setting),
+        String(DEFAULT_SURFACE_SETTINGS[setting] / 100),
       );
     }
 
     return () => {
-      for (const setting of Object.keys(INITIAL_VALUES) as Setting[]) {
-        document.documentElement.style.removeProperty(cssVariable(setting));
+      for (const setting of Object.keys(
+        DEFAULT_SURFACE_SETTINGS,
+      ) as SurfaceSetting[]) {
+        document.documentElement.style.removeProperty(
+          surfaceSettingVariable(setting),
+        );
       }
     };
   }, []);
 
-  const renderSlider = (setting: Setting) => {
+  const renderSlider = (setting: SurfaceSetting) => {
     const label = t(setting);
     const max = setting === "intensity" ? 200 : 100;
 
@@ -63,7 +55,7 @@ export function SurfaceSettings() {
           onValueChange={([value]) => {
             setValues((current) => ({ ...current, [setting]: value }));
             document.documentElement.style.setProperty(
-              cssVariable(setting),
+              surfaceSettingVariable(setting),
               String(value / 100),
             );
           }}
@@ -79,7 +71,7 @@ export function SurfaceSettings() {
       </summary>
       <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         {renderSlider("intensity")}
-        {LAYERS.map(renderSlider)}
+        {SURFACE_LAYERS.map(renderSlider)}
       </div>
     </details>
   );

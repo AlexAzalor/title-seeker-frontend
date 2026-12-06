@@ -13,8 +13,116 @@ import { HeaderNav } from "@/components/layout/header-nav/header-nav";
 import { Search } from "@/components/layout/search/search";
 import { LanguageSelector } from "@/components/layout/language-selector";
 import { UserProfileMenu } from "@/components/profile/menu-nav/user-profile-menu";
-import { IlluminatedSurface } from "@/components/my-custom-ui/illuminated-surface/illuminated-surface";
+import {
+  IlluminatedSurface,
+  type SurfaceLight,
+} from "@/components/my-custom-ui/illuminated-surface/illuminated-surface";
+import type { SurfaceSettingsValues } from "@/components/my-custom-ui/illuminated-surface/surface-config";
 import { UserRole } from "@/orval_api/model";
+
+const HEADER_SURFACE_SETTINGS: Partial<SurfaceSettingsValues> = {};
+const HEADER_SURFACE_LIGHTS: readonly SurfaceLight[] = [
+  {
+    side: "top",
+    position: 11,
+    color: "var(--ts-blue)",
+    intensity: 0.68,
+    spread: 80,
+    inwardDepth: 22,
+    bloom: 6,
+    layered: true,
+  },
+  {
+    side: "top",
+    position: 27,
+    color: "var(--ts-cyan)",
+    intensity: 0.9,
+    spread: 150,
+    inwardDepth: 39,
+    bloom: 12,
+    layered: true,
+  },
+  {
+    side: "top",
+    position: 50,
+    color: "var(--ts-blue)",
+    intensity: 1,
+    spread: 145,
+    inwardDepth: 37,
+    bloom: 12,
+    layered: true,
+  },
+  {
+    side: "top",
+    position: 78,
+    color: "var(--ts-violet)",
+    intensity: 0.75,
+    spread: 150,
+    inwardDepth: 36,
+    bloom: 10,
+    layered: true,
+  },
+  {
+    side: "right",
+    position: 60,
+    color: "var(--ts-cyan)",
+    intensity: 0.36,
+    spread: 22,
+    inwardDepth: 12,
+    bloom: 4,
+    layered: true,
+  },
+  {
+    side: "bottom",
+    position: 85,
+    color: "var(--ts-blue)",
+    intensity: 0.65,
+    spread: 56,
+    inwardDepth: 18,
+    bloom: 5,
+    layered: true,
+  },
+  {
+    side: "bottom",
+    position: 51,
+    color: "var(--ts-blue)",
+    intensity: 1,
+    spread: 150,
+    inwardDepth: 44,
+    bloom: 12,
+    layered: true,
+  },
+  {
+    side: "bottom",
+    position: 37,
+    color: "var(--ts-cyan)",
+    intensity: 0.9,
+    spread: 140,
+    inwardDepth: 39,
+    bloom: 11,
+    layered: true,
+  },
+  {
+    side: "bottom",
+    position: 13,
+    color: "var(--ts-violet)",
+    intensity: 0.6,
+    spread: 70,
+    inwardDepth: 20,
+    bloom: 7,
+    layered: true,
+  },
+  {
+    side: "left",
+    position: 37,
+    color: "var(--ts-blue)",
+    intensity: 0.8,
+    spread: 22,
+    inwardDepth: 8,
+    bloom: 3,
+    layered: true,
+  },
+];
 
 /* Previous (pre-redesign) Header, kept for reference:
 export const Header = () => {
@@ -146,7 +254,10 @@ export const Header = () => {
       className="px-3 pt-3 sm:px-6"
     >
       <div className="relative">
-        <IlluminatedSurface />
+        <IlluminatedSurface
+          settings={HEADER_SURFACE_SETTINGS}
+          lights={HEADER_SURFACE_LIGHTS}
+        />
         <div className="relative flex items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
           <div className="flex shrink-0 items-center gap-4 2xl:gap-6">
             <Link

@@ -3,7 +3,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--ts-radius-xl);
-  filter: brightness(var(--illuminated-surface-brightness, 1));
+  filter: brightness(var(--surface-setting-intensity));
   pointer-events: none;
 }
 
@@ -60,13 +60,13 @@
 .starAura {
   background-image: var(--surface-star-aura);
   filter: blur(3px);
-  opacity: var(--illuminated-surface-aura-opacity, 1);
+  opacity: var(--surface-setting-aura);
 }
 
 /* Dense internal diffusion layers over the broader ambient aura. */
 .starSpill {
   background-image: var(--surface-star-spill);
-  opacity: var(--illuminated-surface-spill-opacity, 1);
+  opacity: var(--surface-setting-spill);
 }
 
 /* Colored exterior bloom uses the same inset as the general perimeter bloom. */
@@ -75,7 +75,7 @@
   border-radius: calc(var(--ts-radius-xl) + var(--surface-bloom-inset));
   background-image: var(--surface-star-bloom);
   filter: blur(1px);
-  opacity: var(--illuminated-surface-bloom-opacity, 1);
+  opacity: var(--surface-setting-bloom);
 }
 
 /* Repeat the edge highlights just inside the surface for a refracted transition. */
@@ -88,7 +88,7 @@
 .starHalo {
   background-image: var(--surface-star-halo);
   filter: blur(1px);
-  opacity: var(--illuminated-surface-halo-opacity, 1);
+  opacity: var(--surface-setting-halo);
 }
 
 /* Extend the source blooms beyond the surface while keeping them aligned with the edge. */
@@ -159,11 +159,11 @@
 /* Crisp white center makes the bottom spotlight read as a concentrated source. */
 .starCore {
   background-image: var(--surface-star-core);
-  opacity: var(--illuminated-surface-core-opacity, 1);
+  opacity: var(--surface-setting-core);
 }
 
 /* Tiny white peak sits above the elongated core as the source's brightest point. */
 .starPeak {
   background-image: var(--surface-star-peak);
-  opacity: var(--illuminated-surface-peak-opacity, 1);
+  opacity: var(--surface-setting-peak);
 }
