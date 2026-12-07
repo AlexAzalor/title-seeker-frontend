@@ -89,17 +89,15 @@ function RateSlider({
           min={MIN_RATE}
           max={max}
           step={0.01}
-          className={cn("h-3 lg:mr-10", className)}
+          className={cn("h-3 min-w-0 flex-1", className)}
           onValueChange={(value) => onValueChange(value, type)}
         />
 
         {showValue && (
-          <span className="absolute right-0 hidden lg:block">{value}</span>
-        )}
-        {showValue && (
-          <span className="absolute -right-9 hidden text-sm font-normal lg:block">
-            ({max})
-          </span>
+          <div className="hidden shrink-0 items-end gap-1 lg:flex">
+            <span>{value}</span>
+            <span className="text-sm font-normal">({max})</span>
+          </div>
         )}
       </div>
     </div>

@@ -282,7 +282,7 @@ const RateMovie = ({
   }, [tRating]);
 
   return (
-    <div className="max-w-[594px] py-6 lg:w-[594px]" aria-label="rate-movie">
+    <div className="w-full max-w-[594px] py-6" aria-label="rate-movie">
       {isAdmin && (
         <RatingTypeSelector
           items={items}

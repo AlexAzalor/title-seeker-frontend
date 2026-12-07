@@ -21,7 +21,7 @@ export const SharedUniverseSection = ({
   if (!sharedUniverse || !sharedUniverseOrder) return null;
 
   return (
-    <MoviePageSurface className="mb-4 flex w-full flex-col p-4">
+    <MoviePageSurface className="mb-4 flex w-full min-w-0 flex-col p-4">
       <ArchitecturalDivider className="flex-1" rightClassName="hidden sm:block">
         <Link
           href={`/super-search/?${FilterEnum.shared_universe}=${movieKey}`}

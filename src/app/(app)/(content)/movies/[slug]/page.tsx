@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { auth } from "@/auth";
 import dynamic from "next/dynamic";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 
 import { checkIfAdmin, checkIfOwner } from "@/proxy";
 import { AVATAR_URL, backendURL, POSTER_URL } from "@/lib/constants";
@@ -21,7 +21,7 @@ import type { PageProps } from "@/types/general";
 import type { Metadata } from "next";
 import { CopyButton } from "@/components/movie/movie-page/components/copy-button";
 import { Separator } from "@/components/ui/separator";
-import { VPRating } from "@/components/movie/movie-page/components/vp-rating";
+import { RatingSection } from "@/components/movie/movie-page/components/rating-section";
 import { MoviePageSurface } from "@/components/movie/movie-page/components/movie-page-surface";
 import { ArchitecturalDivider } from "@/components/my-custom-ui/architectural-divider/architectural-divider";
 
@@ -70,7 +70,6 @@ export default async function MoviePage({ params }: PageProps) {
   const { slug: movie_key } = await params;
 
   const session = await auth();
-  const t = await getTranslations("Rating");
   const locale = await getLocale();
   const lang = Language[locale as keyof typeof Language];
 
@@ -141,7 +140,12 @@ export default async function MoviePage({ params }: PageProps) {
                   />
                   <Separator className="bg-ts-border-strong my-3" />
 
-                  <MovieInfo data={movie} lang={lang} isOwner={isOwner} />
+                  <MovieInfo
+                    data={movie}
+                    lang={lang}
+                    isOwner={isOwner}
+                    avatarURL={avatarUrl}
+                  />
                 </div>
               </div>
             </MoviePageSurface>
@@ -149,9 +153,7 @@ export default async function MoviePage({ params }: PageProps) {
             <MovieContent
               data={movie}
               avatarUrl={avatarUrl}
-              t={t}
               isOwner={isOwner}
-              isAdmin={isAdmin}
             />
           </div>
 
@@ -162,12 +164,7 @@ export default async function MoviePage({ params }: PageProps) {
               currentMovieKey={movie.key}
               movieKey={movie_key}
             />
-            <VPRating
-              data={movie}
-              avatarUrl={avatarUrl}
-              isOwner={isOwner}
-              isAdmin={isAdmin}
-            />
+            <RatingSection data={movie} isOwner={isOwner} isAdmin={isAdmin} />
           </aside>
         </main>
 
@@ -180,8 +177,12 @@ export default async function MoviePage({ params }: PageProps) {
           />
 
           {!!movie.related_movies?.length && (
-            <MoviePageSurface className="mx-auto mb-4 flex w-full max-w-82 flex-col p-4 xl:max-w-96">
-              <SimilarMoviesFetcher movieKey={movie_key} bottom />
+            <MoviePageSurface className="mx-auto mb-4 flex w-full min-w-0 flex-col p-4">
+              <SimilarMoviesFetcher
+                movieKey={movie_key}
+                bottom
+                hasSharedUniverse={!!movie.shared_universe}
+              />
             </MoviePageSurface>
           )}
         </div>

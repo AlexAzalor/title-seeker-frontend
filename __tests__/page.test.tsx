@@ -92,4 +92,39 @@ describe("Should render components with Image (next/image)", () => {
 
     expect(screen.getByLabelText("movies-collection")).toBeDefined();
   });
+
+  test.each([
+    [5, false],
+    [6, true],
+  ])(
+    "MoviesCollection with %i movies uses carousel: %s",
+    (count, hasCarousel) => {
+      const { container } = render(
+        <MoviesCollection
+          currentMovieKey="movie-0"
+          data={{
+            key: "universe",
+            name: "Universe",
+            description: "",
+            movies: Array.from({ length: count }, (_, i) => ({
+              key: `movie-${i}`,
+              title: `Movie ${i}`,
+              poster: "test",
+            })),
+          }}
+          index={0}
+          posterUrl="test"
+        />,
+        { wrapper: ProjectProviders },
+      );
+
+      const collection = container.querySelector(
+        '[aria-label="movies-collection"]',
+      );
+      expect(
+        collection?.getAttribute("aria-roledescription") === "carousel",
+      ).toBe(hasCarousel);
+      expect(collection?.querySelectorAll("a")).toHaveLength(count);
+    },
+  );
 });
