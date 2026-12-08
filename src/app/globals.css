@@ -806,7 +806,7 @@
   --ts-line-fade: 25%;
   --ts-endpoint-size: 4px;
   --ts-marker-size: 6px;
-  --ts-section-marker-width: 3px;
+  --ts-section-marker-width: 6px;
   --ts-section-marker-height: 18px;
   --ts-glow-radius: 8px;
 
@@ -1146,10 +1146,17 @@
   --ts-marker-color: var(--ts-border-illuminated);
   --ts-endpoint-color: var(--ts-cyan);
   --ts-section-marker-bg: linear-gradient(
-    180deg,
-    var(--ts-cyan),
-    var(--ts-violet)
-  );
+      115deg,
+      transparent 25%,
+      color-mix(in srgb, white 65%, transparent) 48%,
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, white 55%, var(--ts-cyan)),
+      var(--ts-cyan) 48%,
+      var(--ts-blue)
+    );
 }
 
 /* --- Tailwind color mapping: bg-ts-surface, text-ts-fg-muted, ... ------- */
@@ -1620,7 +1627,7 @@
     var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
   pointer-events: none;
 }
-/* Put on a heading to prefix it with a 3x18px marker */
+/* Put on a heading to prefix it with a glowing crystal marker */
 @utility ts-section-marker {
   display: flex;
   align-items: center;
@@ -1630,8 +1637,14 @@
     flex-shrink: 0;
     width: var(--ts-section-marker-width);
     height: var(--ts-section-marker-height);
-    border-radius: var(--ts-radius-full);
+    border-radius: 2px;
     background-image: var(--ts-section-marker-bg);
+    box-shadow:
+      inset 1px 0 0 color-mix(in srgb, white 60%, transparent),
+      inset -1px 0 0 color-mix(in srgb, var(--ts-blue) 45%, transparent),
+      0 0 4px color-mix(in srgb, var(--ts-cyan) 65%, transparent),
+      0 0 var(--ts-glow-radius)
+        color-mix(in srgb, var(--ts-cyan) 35%, transparent);
   }
 }
 

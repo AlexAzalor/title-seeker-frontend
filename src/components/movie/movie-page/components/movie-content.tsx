@@ -21,16 +21,13 @@ export const MovieContent = ({ data, avatarUrl, isOwner }: Props) => {
     <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-6">
         <section className="space-y-3">
-          <MoviePageSectionHeading hasLeftDivider>
+          <MoviePageSectionHeading hasLeftDivider className="relative flex-1">
             {moviePartsT("synopsis")}
           </MoviePageSectionHeading>
           <MovieDescription text={data.description} />
         </section>
 
-        <MovieCrew
-          avatarURL={avatarUrl}
-          actors={data.actors}
-        />
+        <MovieCrew avatarURL={avatarUrl} actors={data.actors} />
       </div>
       <MoviePageSurface className="min-w-0 p-4">
         <VisualProfile

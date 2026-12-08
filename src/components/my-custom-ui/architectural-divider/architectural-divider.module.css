@@ -1,0 +1,229 @@
+/**
+ * One energy packet morphs from a charge into a stream. All optical
+ * layers follow the same geometry and timeline; only the far end is masked.
+ * Example: rightClassName="[--energy-duration:24s] [--energy-charge:9px]"
+ */
+.line {
+  --energy-duration: 24s;
+  --energy-intensity: 0.82;
+  --energy-charge: 8px;
+  --energy-core: 1.35px;
+  --energy-diffusion: 5px;
+  --energy-bleed: 28px;
+  --energy-blue: var(--ts-blue, #398fff);
+  --energy-cyan: var(--ts-cyan, #68d5ff);
+  --energy-white: color-mix(in srgb, var(--ts-highlight, #e8faff) 35%, #fff);
+
+  height: 1.35px;
+  isolation: isolate;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.left {
+  --energy-duration: 16s;
+  --energy-intensity: 0.76;
+  --energy-charge: 7px;
+  --energy-diffusion: 4px;
+}
+
+/* Mirror only the optical layers, not the positioned outer element. */
+.optics {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.left .optics {
+  transform: scaleX(-1);
+}
+
+/* Quiet, permanent conduit underneath the animated energy. */
+.channel {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0,
+    color-mix(in srgb, var(--energy-cyan) 52%, transparent) 4px,
+    color-mix(in srgb, var(--energy-cyan) 30%, transparent) 12%,
+    color-mix(in srgb, var(--energy-blue) 24%, transparent) 50%,
+    color-mix(in srgb, var(--energy-blue) 17%, transparent) 78%,
+    color-mix(in srgb, var(--energy-blue) 8%, transparent) 94%,
+    transparent 100%
+  );
+  opacity: 0.78;
+  filter: drop-shadow(
+    0 0 2px color-mix(in srgb, var(--energy-cyan) 24%, transparent)
+  );
+}
+
+.fadeBoth .channel {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 12px,
+    #000 80%,
+    transparent
+  );
+}
+
+/* Extra space behind the origin lets the charge glow in every direction.
+ * The mask attenuates only the outgoing stream, not the charging sphere.
+ */
+.field {
+  position: absolute;
+  inset: -22px 0 -22px calc(-1 * var(--energy-bleed));
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 80%,
+    rgb(0 0 0 / 0.85) 90%,
+    rgb(0 0 0 / 0.4) 96%,
+    transparent 100%
+  );
+}
+
+/* Restore the original line coordinate system: x=0 is the charge center. */
+.track {
+  position: absolute;
+  inset: 0 0 0 var(--energy-bleed);
+}
+
+.packet {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--energy-charge) * -0.5);
+  width: var(--energy-charge);
+  height: var(--energy-charge);
+  transform: translateY(-50%);
+  opacity: 0;
+  animation: charge-to-stream var(--energy-duration) linear infinite;
+}
+
+/* Wide atmosphere: this halo travels and stretches with the same packet. */
+.packet::before {
+  content: "";
+  position: absolute;
+  inset: -6px -11px;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--energy-cyan) 62%, transparent) 0%,
+    color-mix(in srgb, var(--energy-blue) 40%, transparent) 24%,
+    color-mix(in srgb, var(--energy-blue) 16%, transparent) 52%,
+    color-mix(in srgb, var(--energy-blue) 5%, transparent) 78%,
+    transparent 100%
+  );
+  filter: blur(var(--energy-diffusion));
+  opacity: 0.92;
+}
+
+/* Detailed luminous body: white peak, inner halo, core, and soft spill. */
+.packet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      ellipse 22% 36% at 58% 50%,
+      #fff 0%,
+      var(--energy-white) 18%,
+      color-mix(in srgb, var(--energy-white) 75%, var(--energy-cyan)) 38%,
+      color-mix(in srgb, var(--energy-cyan) 80%, transparent) 66%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 45% 43% at 53% 50%,
+      var(--energy-white) 0%,
+      color-mix(in srgb, var(--energy-white) 55%, var(--energy-cyan)) 12%,
+      var(--energy-cyan) 27%,
+      color-mix(in srgb, var(--energy-cyan) 70%, transparent) 48%,
+      color-mix(in srgb, var(--energy-blue) 32%, transparent) 76%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 50% 50% at 50% 50%,
+      color-mix(in srgb, var(--energy-cyan) 85%, transparent) 0%,
+      color-mix(in srgb, var(--energy-blue) 55%, transparent) 30%,
+      color-mix(in srgb, var(--energy-blue) 18%, transparent) 65%,
+      transparent 100%
+    );
+  filter: drop-shadow(
+    0 0 3px color-mix(in srgb, var(--energy-cyan) 56%, transparent)
+  );
+}
+
+/* Charge at the origin, then stretch into a moving stream and dissipate. */
+@keyframes charge-to-stream {
+  0% {
+    left: calc(var(--energy-charge) * -0.125);
+    width: calc(var(--energy-charge) * 0.25);
+    height: calc(var(--energy-charge) * 0.25);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  25% {
+    left: calc(var(--energy-charge) * -0.5);
+    width: var(--energy-charge);
+    height: var(--energy-charge);
+    opacity: var(--energy-intensity);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 1);
+  }
+
+  65% {
+    opacity: calc(var(--energy-intensity) * 0.75);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  67% {
+    width: calc(48% + var(--energy-charge) * 0.5);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+
+  85% {
+    height: var(--energy-core);
+  }
+
+  100% {
+    left: 98%;
+    width: calc(var(--energy-charge) * 0.25);
+    height: var(--energy-core);
+    opacity: 0;
+  }
+}
+
+:global(:root:not(.dark)) .line {
+  --energy-white: color-mix(in srgb, var(--energy-cyan) 45%, #eafaff);
+  --energy-intensity: 0.6;
+}
+
+:global(:root:not(.dark)) .left {
+  --energy-intensity: 0.55;
+}
+
+:global(:root:not(.dark)) .packet::after {
+  filter: saturate(1.15) brightness(0.85)
+    drop-shadow(0 0 2px color-mix(in srgb, var(--energy-blue) 38%, transparent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packet {
+    animation: none;
+    left: calc(var(--energy-charge) * -0.5);
+    width: calc(var(--energy-charge) * 1.5);
+    height: calc(var(--energy-charge) * 0.6);
+    opacity: calc(var(--energy-intensity) * 0.75);
+  }
+}
+
+/* .left .field {
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 66%,
+    rgb(0 0 0 / 0.92) 78%,
+    rgb(0 0 0 / 0.6) 88%,
+    rgb(0 0 0 / 0.18) 96%,
+    transparent 100%
+  );
+} */

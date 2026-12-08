@@ -1,14 +1,55 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import styles from "./architectural-divider.module.css";
+
+/**
+ * A single luminous charge becomes an outgoing stream.
+ * Example: <EnergyLine left className="absolute right-full top-1/2 w-32 max-w-32 -translate-y-1/2 mr-2" />
+ */
+function EnergyLine({
+  className,
+  left = false,
+  fadeBoth = false,
+}: {
+  className?: string;
+  left?: boolean;
+  fadeBoth?: boolean;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        styles.line,
+        "relative",
+        left ? "hidden max-w-16 flex-1 sm:block" : "min-w-5 flex-1",
+        left && styles.left,
+        fadeBoth && styles.fadeBoth,
+        className,
+      )}
+    >
+      <span className={styles.optics}>
+        <span className={styles.channel} />
+        <span className={styles.field}>
+          <span className={styles.track}>
+            <span className={styles.packet} />
+          </span>
+        </span>
+      </span>
+    </span>
+  );
+}
 
 export function ArchitecturalDivider({
   children,
   className,
+  leftClassName,
   rightClassName,
   fade = "right",
   showLeft = true,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
+  leftClassName?: string;
   rightClassName?: string;
   fade?: "right" | "both";
   showLeft?: boolean;
@@ -16,25 +57,10 @@ export function ArchitecturalDivider({
   return (
     <div className={cn("flex min-w-0 items-center gap-3", className)}>
       {showLeft && (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "ts-divider-horizontal ts-line-lit hidden max-w-16 flex-1 [--ts-lit-at:82%] [--ts-lit-size:22%] sm:block",
-            fade === "right" &&
-              "[--ts-gradient-line:linear-gradient(to_right,transparent,var(--ts-border-strong)_65%,var(--ts-border-illuminated))]",
-          )}
-        />
+        <EnergyLine left fadeBoth={fade === "both"} className={leftClassName} />
       )}
       {children}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "ts-divider-horizontal ts-line-lit min-w-5 flex-1 [--ts-lit-at:35%] [--ts-lit-size:14%]",
-          fade === "right" &&
-            "[--ts-gradient-line:linear-gradient(to_right,var(--ts-border-illuminated),var(--ts-border-strong)_35%,transparent)]",
-          rightClassName,
-        )}
-      />
+      <EnergyLine fadeBoth={fade === "both"} className={rightClassName} />
     </div>
   );
 }

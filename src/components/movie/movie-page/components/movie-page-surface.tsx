@@ -69,7 +69,11 @@ export function MoviePageSectionHeading({
   hasLeftDivider?: boolean;
 }) {
   return (
-    <ArchitecturalDivider className={className} showLeft={!!hasLeftDivider}>
+    <ArchitecturalDivider
+      className={className}
+      showLeft={!!hasLeftDivider}
+      leftClassName="absolute top-1/2 right-full w-16 -translate-y-1/2 mr-2"
+    >
       <h2 className="ts-section-marker min-w-0 text-lg font-semibold">
         {children}
       </h2>

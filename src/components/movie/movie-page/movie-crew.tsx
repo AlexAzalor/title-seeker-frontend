@@ -23,7 +23,7 @@ export const MovieCrew = ({ actors, avatarURL }: Props) => {
     <>
       <span className="sr-only" aria-label="movie-crew"></span>
       <section className="min-w-0 space-y-3">
-        <MoviePageSectionHeading hasLeftDivider>
+        <MoviePageSectionHeading hasLeftDivider className="relative flex-1">
           {t("actor")}
         </MoviePageSectionHeading>
         <div className="select-none">
