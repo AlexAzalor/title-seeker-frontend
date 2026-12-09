@@ -7,6 +7,10 @@
   pointer-events: none;
 }
 
+.spotlightsOnly {
+  z-index: 0;
+}
+
 /* Keep the material, inner lighting, aura, and edge on the same rounded bounds. */
 .material,
 .spill,

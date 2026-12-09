@@ -33,15 +33,17 @@
   border-radius: var(--ts-radius-sm);
   background:
     linear-gradient(
-      110deg,
-      color-mix(in srgb, var(--ts-cyan) 20%, var(--ts-surface)),
-      var(--ts-surface) 55%,
-      color-mix(in srgb, var(--ts-violet) 25%, var(--ts-surface))
-    ) padding-box,
+        110deg,
+        color-mix(in srgb, var(--ts-cyan) 20%, var(--ts-surface)),
+        var(--ts-surface) 55%,
+        color-mix(in srgb, var(--ts-violet) 25%, var(--ts-surface))
+      )
+      padding-box,
     linear-gradient(110deg, var(--ts-cyan), var(--ts-violet)) border-box;
   box-shadow:
     inset 0 0 10px color-mix(in srgb, var(--ts-cyan) 20%, transparent),
-    var(--ts-shadow-glow-cyan), var(--ts-shadow-glow-violet);
+    var(--ts-shadow-glow-cyan),
+    var(--ts-shadow-glow-violet);
   font-size: 1rem;
   font-family: Georgia, serif;
   font-weight: 700;
@@ -58,4 +60,45 @@
   border-radius: var(--ts-radius-sm);
   outline: 2px solid var(--ts-focus);
   outline-offset: 4px;
+}
+
+.actor {
+  width: 152px;
+  max-width: 100%;
+  color: var(--ts-fg);
+}
+
+.actorName {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--ts-blue) 28%, transparent);
+  border-radius: var(--ts-radius-md);
+  background-color: color-mix(in srgb, var(--ts-surface) 92%, transparent);
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--ts-highlight) 12%, transparent),
+    transparent 70%
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    var(--ts-shadow-raised),
+    inset 0 1px 0 color-mix(in srgb, var(--ts-highlight) 35%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--ts-cyan) 8%, transparent);
+  overflow-wrap: anywhere;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.actor:hover .actorName {
+  border-color: var(--ts-focus);
+  box-shadow: var(--ts-shadow-raised), var(--ts-shadow-glow-cyan);
+}
+
+.actor:focus-visible {
+  border-radius: var(--ts-radius-md);
+  outline: 2px solid var(--ts-focus);
+  outline-offset: 3px;
 }

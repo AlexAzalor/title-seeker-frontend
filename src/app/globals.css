@@ -1344,6 +1344,206 @@
   }
 }
 
+/**
+ * Asymmetric crystal surface with procedural mineral veins,
+ * irregular facets and subtle internal material reflections.
+ */
+@utility ts-surface-crystal {
+  --ts-crystal-cut-tl-x: 24px;
+  --ts-crystal-cut-tl-y: 16px;
+
+  --ts-crystal-cut-tr-x: 8px;
+  --ts-crystal-cut-tr-y: 6px;
+
+  --ts-crystal-cut-br-x: 28px;
+  --ts-crystal-cut-br-y: 18px;
+
+  --ts-crystal-cut-bl-x: 12px;
+  --ts-crystal-cut-bl-y: 10px;
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--ts-crystal-padding, 18px 22px);
+  overflow: hidden;
+
+  /* Asymmetric crystal silhouette */
+  clip-path: polygon(
+    min(var(--ts-crystal-cut-tl-x), 20%) 0,
+    calc(100% - min(var(--ts-crystal-cut-tr-x), 20%)) 0,
+
+    100% min(var(--ts-crystal-cut-tr-y), 25%),
+    100% calc(100% - min(var(--ts-crystal-cut-br-y), 25%)),
+    calc(100% - min(var(--ts-crystal-cut-br-x), 20%)) 100%,
+    min(var(--ts-crystal-cut-bl-x), 20%) 100%,
+
+    0 calc(100% - min(var(--ts-crystal-cut-bl-y), 25%)),
+    0 min(var(--ts-crystal-cut-tl-y), 25%)
+  );
+
+  /* Base crystal material */
+  background-color: color-mix(
+    in srgb,
+    var(--ts-bg-deep) var(--ts-crystal-surface-opacity, 78%),
+    transparent
+  );
+
+  background-image: linear-gradient(
+      118deg,
+      color-mix(in srgb, var(--ts-blue) 14%, transparent),
+      transparent 32%,
+      color-mix(in srgb, var(--ts-surface-elevated) 8%, transparent) 55%,
+      transparent 74%,
+      color-mix(in srgb, var(--ts-violet) 12%, transparent)
+    ),
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in srgb, var(--ts-cyan) 10%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--ts-violet) 12%, transparent),
+      transparent 55%
+    );
+
+  -webkit-backdrop-filter: blur(8px) saturate(110%);
+  backdrop-filter: blur(8px) saturate(110%);
+
+  /* No continuous inner frame or external glow. */
+  border: none;
+
+  /* Subtle engraved typography */
+  text-shadow:
+    0 1px 1px color-mix(in srgb, var(--ts-bg-deep) 35%, transparent),
+    0 -1px 0 color-mix(in srgb, var(--ts-fg) 8%, transparent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* =========================================
+     PROCEDURAL CRYSTAL TEXTURE
+     Mineral veins and micro-relief.
+     ========================================= */
+
+  &::before {
+    /* Visual pattern */
+    opacity: var(--ts-crystal-texture-opacity, 0.25);
+    mix-blend-mode: soft-light;
+
+    /*
+    Параметр	Що змінює
+    baseFrequency='.004 .012' 	Великі, витягнуті нерівності, схожі на мармур.
+    baseFrequency='.009 .027' 	Середні нерівномірні прожилки.
+    baseFrequency='.025 .045' 	Дрібніші нерівності, схожі на структуру льоду.
+    numOctaves='2' 	 Простіша та м'якша текстура.
+    numOctaves='5' 	 Складніша та деталізованіша текстура.
+    seed='17' 	Випадкова конфігурація візерунка.
+
+    */
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='280' viewBox='0 0 760 280'%3E%3Cfilter id='crystal' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .027' numOctaves='4' seed='17' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='height'/%3E%3CfeComponentTransfer in='height' result='veins'%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 .05 .65 .09 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeOffset in='veins' dx='1.3' dy='1.6' result='offset'/%3E%3CfeColorMatrix in='offset' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0' result='recess'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='23' result='grain'/%3E%3CfeColorMatrix in='grain' type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 .22' result='microtexture'/%3E%3CfeMerge%3E%3CfeMergeNode in='microtexture'/%3E%3CfeMergeNode in='recess'/%3E%3CfeMergeNode in='veins'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='760' height='280' filter='url(%23crystal)'/%3E%3C/svg%3E");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  /* =========================================
+     LOCAL CRYSTAL FACETS
+     Independent cuts and internal reflections.
+     ========================================= */
+
+  &::after {
+    opacity: var(--ts-crystal-reflection-intensity, 0.85);
+
+    background:
+      /* Upper-left broad angled facet */
+      linear-gradient(
+          142deg,
+          transparent 23%,
+          color-mix(in srgb, var(--ts-cyan) 15%, transparent) 24%,
+          color-mix(in srgb, var(--ts-blue) 7%, transparent) 48%,
+          transparent 49%
+        )
+        top left / 110px 65px no-repeat,
+      /* Upper-left narrow polished cut */
+        linear-gradient(
+          142deg,
+          transparent 32%,
+          color-mix(in srgb, var(--ts-fg) 26%, transparent) 33%,
+          color-mix(in srgb, var(--ts-cyan) 10%, transparent) 36%,
+          transparent 37%
+        )
+        top left / 65px 42px no-repeat,
+      /* Small upper-right facet */
+        linear-gradient(
+          218deg,
+          color-mix(in srgb, var(--ts-violet) 12%, transparent),
+          transparent 52%
+        )
+        top right / 95px 45px no-repeat,
+      /* Lower-right large crystal cut */
+        linear-gradient(
+          322deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-violet) 18%, transparent) 19%,
+          color-mix(in srgb, var(--ts-blue) 6%, transparent) 43%,
+          transparent 44%
+        )
+        bottom right / 145px 70px no-repeat,
+      /* Lower-right thin reflection */
+        linear-gradient(
+          322deg,
+          transparent 28%,
+          color-mix(in srgb, var(--ts-fg) 22%, transparent) 29%,
+          color-mix(in srgb, var(--ts-violet) 8%, transparent) 32%,
+          transparent 33%
+        )
+        bottom right / 90px 50px no-repeat,
+      /* Lower-left irregular facet */
+        linear-gradient(
+          38deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-blue) 11%, transparent) 19%,
+          transparent 55%
+        )
+        bottom left / 80px 48px no-repeat,
+      /* Broad internal mineral plane */
+        linear-gradient(
+          158deg,
+          transparent 12%,
+          color-mix(in srgb, var(--ts-fg) 3%, transparent) 13%,
+          color-mix(in srgb, var(--ts-blue) 4%, transparent) 29%,
+          transparent 30%
+        )
+        top left / 70% 100% no-repeat,
+      /* Secondary internal plane */
+        linear-gradient(
+          148deg,
+          transparent 62%,
+          color-mix(in srgb, var(--ts-violet) 5%, transparent) 63%,
+          color-mix(in srgb, var(--ts-fg) 3%, transparent) 79%,
+          transparent 80%
+        )
+        bottom right / 75% 100% no-repeat;
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-color: color-mix(in srgb, var(--ts-surface) 92%, transparent);
+  }
+}
+
 /* Content-heavy panels, navigation surfaces, anything needing readability */
 @utility ts-surface-frosted {
   background-image: linear-gradient(

@@ -5,6 +5,7 @@ import {
   IlluminatedSurface,
   type SurfaceLight,
 } from "@/components/my-custom-ui/illuminated-surface/illuminated-surface";
+import styles from "@/components/my-custom-ui/illuminated-surface/illuminated-surface.module.css";
 import { MoviePageSurface } from "@/components/movie/movie-page/components/movie-page-surface";
 
 const light: SurfaceLight = {
@@ -184,4 +185,20 @@ test("renders no light-source gradients by default", () => {
   ]) {
     expect(surface.style.getPropertyValue(`--surface-${layer}`)).toBe("none");
   }
+});
+
+test("renders configured spotlights without adding a second material or edge", () => {
+  const { container } = render(
+    <IlluminatedSurface lights={[light]} spotlightsOnly />,
+  );
+  const surface = container.firstElementChild as HTMLElement;
+
+  expect(surface.className.split(" ")).toContain(styles.spotlightsOnly);
+  expect(surface.querySelector(`.${styles.material}`)).toBeNull();
+  expect(surface.querySelector(`.${styles.volume}`)).toBeNull();
+  expect(surface.querySelector(`.${styles.edge}`)).toBeNull();
+  expect(surface.querySelector(`.${styles.starPeak}`)).not.toBeNull();
+  expect(surface.style.getPropertyValue("--surface-star-core")).toContain(
+    "var(--ts-blue)",
+  );
 });

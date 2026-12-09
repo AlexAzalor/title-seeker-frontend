@@ -209,9 +209,12 @@ type SurfaceStyle = CSSProperties &
 export function IlluminatedSurface({
   lights = [],
   settings,
+  spotlightsOnly = false,
 }: {
   lights?: readonly SurfaceLight[];
   settings?: Partial<SurfaceSettingsValues>;
+  /** Render the configured lights over another surface without adding glass or a base edge. */
+  spotlightsOnly?: boolean;
 }) {
   const gradients = (effect: "edge" | "spill" | "bloom") =>
     lights.map((light) => lightGradient(light, effect)).join(", ") || "none";
@@ -239,17 +242,25 @@ export function IlluminatedSurface({
   }
 
   return (
-    <div aria-hidden="true" className={styles.surface} style={style}>
+    <div
+      aria-hidden="true"
+      className={
+        spotlightsOnly
+          ? `${styles.surface} ${styles.spotlightsOnly}`
+          : styles.surface
+      }
+      style={style}
+    >
       <div className={styles.bloom} />
       <div className={styles.starBloom} />
-      <div className={styles.material} />
+      {!spotlightsOnly && <div className={styles.material} />}
       <div className={styles.spill} />
       <div className={styles.starAura} />
       <div className={styles.starSpill} />
       <div className={styles.refraction} />
       <div className={styles.starHalo} />
-      <div className={styles.volume} />
-      <div className={styles.edge} />
+      {!spotlightsOnly && <div className={styles.volume} />}
+      {!spotlightsOnly && <div className={styles.edge} />}
       <div className={styles.starCore} />
       <div className={styles.starPeak} />
     </div>
