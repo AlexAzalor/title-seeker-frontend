@@ -36,10 +36,9 @@ export const MovieCrew = ({ actors, avatarURL }: Props) => {
               itemClassName="basis-40 md:basis-40 lg:basis-40"
             />
           ) : (
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap items-stretch gap-x-4 gap-y-6">
               {actors.map((actor) => (
-                <div key={actor.key} className="relative">
-                  <CopyButton label={actor.full_name} className="absolute" />
+                <div key={actor.key} className="relative flex w-[172px]">
                   <PersonLink
                     avatarURL={avatarURL}
                     person={actor}

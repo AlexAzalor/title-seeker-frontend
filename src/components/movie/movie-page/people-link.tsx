@@ -30,46 +30,55 @@ export const PersonLink = ({
   const alt = `${type === "actors" ? "Actor" : "Director"} Avatar`;
 
   const isCharacter = type === "actors" && "character_name" in person;
+  const isDirectorRow = variant === "director-row";
 
   return (
     <Link
       href={`/super-search/?${linkQueryParam}=${person.key}`}
-      key={person.key}
       className={cn(
-        "flex items-center justify-start gap-3",
-        variant === "director-row" ? styles.directorRow : "flex-col",
+        isDirectorRow
+          ? cn("flex items-center justify-start gap-3", styles.directorRow)
+          : "ts-actor-crystal-card",
       )}
     >
+      {/* Avatar */}
       <div
         title={tooltip}
         className={cn(
-          "rounded-full",
-          variant === "director-row" ? styles.directorPortrait : "size-18",
+          isDirectorRow
+            ? cn("rounded-full", styles.directorPortrait)
+            : "ts-actor-crystal-avatar",
         )}
       >
         <Image
           src={`${avatarURL}/${type}/${person.avatar_url}`}
           alt={alt}
           className={cn(
-            "rounded-full object-cover",
-            variant === "director-row" ? "size-full" : "size-18",
+            isDirectorRow
+              ? "size-full rounded-full object-cover"
+              : "ts-actor-crystal-avatar-image",
           )}
           height={72}
           width={72}
         />
       </div>
+
+      {/* Crystal nameplate */}
       <div
         className={cn(
-          variant === "director-row"
-            ? styles.directorName
-            : "w-[152px] text-center lg:w-auto",
+          isDirectorRow ? styles.directorName : "ts-surface-crystal-actor",
         )}
       >
-        <div className={variant === "director-row" ? "" : "text-xl font-bold"}>
+        <div className={cn(!isDirectorRow && "ts-actor-crystal-name")}>
           {person.full_name}
         </div>
+
         {isCharacter && (
-          <span className="text-sm">{person.character_name}</span>
+          <span
+            className={cn(isDirectorRow ? "text-sm" : "ts-actor-crystal-role")}
+          >
+            {person.character_name}
+          </span>
         )}
       </div>
     </Link>

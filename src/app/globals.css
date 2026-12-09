@@ -1383,10 +1383,12 @@
     0 min(var(--ts-crystal-cut-tl-y), 25%)
   );
 
+  /* #172a6d */
   /* Base crystal material */
+  --ts-surface-color: #172a6d;
   background-color: color-mix(
     in srgb,
-    var(--ts-bg-deep) var(--ts-crystal-surface-opacity, 78%),
+    var(--ts-surface-color) var(--ts-crystal-surface-opacity, 78%),
     transparent
   );
 
@@ -1450,7 +1452,7 @@
 
     */
 
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='280' viewBox='0 0 760 280'%3E%3Cfilter id='crystal' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.009 .027' numOctaves='4' seed='17' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='height'/%3E%3CfeComponentTransfer in='height' result='veins'%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 .05 .65 .09 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeOffset in='veins' dx='1.3' dy='1.6' result='offset'/%3E%3CfeColorMatrix in='offset' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0' result='recess'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='23' result='grain'/%3E%3CfeColorMatrix in='grain' type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 .22' result='microtexture'/%3E%3CfeMerge%3E%3CfeMergeNode in='microtexture'/%3E%3CfeMergeNode in='recess'/%3E%3CfeMergeNode in='veins'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='760' height='280' filter='url(%23crystal)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='280' viewBox='0 0 760 280'%3E%3Cfilter id='crystal' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .009' numOctaves='4' seed='17' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='height'/%3E%3CfeComponentTransfer in='height' result='veins'%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 .05 .65 .09 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeOffset in='veins' dx='1.3' dy='1.6' result='offset'/%3E%3CfeColorMatrix in='offset' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0' result='recess'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='23' result='grain'/%3E%3CfeColorMatrix in='grain' type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 .22' result='microtexture'/%3E%3CfeMerge%3E%3CfeMergeNode in='microtexture'/%3E%3CfeMergeNode in='recess'/%3E%3CfeMergeNode in='veins'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='760' height='280' filter='url(%23crystal)'/%3E%3C/svg%3E");
 
     background-size: cover;
     background-position: center;
@@ -2256,4 +2258,297 @@
       transition-duration: 0.01ms;
     }
   }
+}
+
+/**
+ * Vertical actor layout:
+ * avatar on top, crystal nameplate below.
+ */
+@utility ts-actor-crystal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 220px);
+}
+
+/**
+ * Thin glass / ice circular frame for actor avatar.
+ * No spotlight effects here — only material and subtle crystal rim.
+ */
+@utility ts-actor-crystal-avatar {
+  --ts-actor-avatar-size: 104px;
+  --ts-actor-avatar-ring: 4px;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: var(--ts-actor-avatar-size);
+  height: var(--ts-actor-avatar-size);
+  padding: var(--ts-actor-avatar-ring);
+  border-radius: 9999px;
+  overflow: hidden;
+
+  background-color: color-mix(in srgb, var(--ts-bg-deep) 72%, transparent);
+
+  background-image: radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--ts-cyan) 18%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 75% 78%,
+      color-mix(in srgb, var(--ts-violet) 16%, transparent),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ts-fg) 12%, transparent),
+      color-mix(in srgb, var(--ts-blue) 10%, transparent) 35%,
+      color-mix(in srgb, var(--ts-surface-inset) 18%, transparent) 100%
+    );
+
+  -webkit-backdrop-filter: blur(8px) saturate(112%);
+  backdrop-filter: blur(8px) saturate(112%);
+
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--ts-fg) 16%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--ts-bg-deep) 40%, transparent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Thin icy rim */
+  &::before {
+    inset: 1px;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--ts-fg) 64%, transparent),
+      color-mix(in srgb, var(--ts-cyan) 40%, transparent) 28%,
+      color-mix(in srgb, var(--ts-blue) 22%, transparent) 55%,
+      color-mix(in srgb, var(--ts-violet) 36%, transparent) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.8;
+  }
+
+  /* Subtle internal crystal streaks */
+  &::after {
+    opacity: 0.55;
+    mix-blend-mode: soft-light;
+    background:
+      linear-gradient(
+          128deg,
+          transparent 24%,
+          color-mix(in srgb, var(--ts-fg) 12%, transparent) 25%,
+          color-mix(in srgb, var(--ts-cyan) 6%, transparent) 28%,
+          transparent 29%
+        )
+        top left / 62px 42px no-repeat,
+      linear-gradient(
+          318deg,
+          transparent 26%,
+          color-mix(in srgb, var(--ts-violet) 10%, transparent) 27%,
+          transparent 30%
+        )
+        bottom right / 58px 40px no-repeat,
+      radial-gradient(
+        circle at 20% 18%,
+        color-mix(in srgb, var(--ts-fg) 10%, transparent),
+        transparent 50%
+      );
+  }
+}
+
+/**
+ * Avatar image inside the crystal ring.
+ */
+@utility ts-actor-crystal-avatar-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+  display: block;
+}
+
+/**
+ * Crystal nameplate for actor name + role.
+ * Similar logic to synopsis crystal surface,
+ * but more compact, slightly more "raised", and with stronger linear facet patterns.
+ */
+@utility ts-surface-crystal-actor {
+  --ts-actor-plate-cut-tl-x: 18px;
+  --ts-actor-plate-cut-tl-y: 18px;
+  --ts-actor-plate-cut-tr-x: 18px;
+  --ts-actor-plate-cut-tr-y: 18px;
+  --ts-actor-plate-cut-br-x: 18px;
+  --ts-actor-plate-cut-br-y: 18px;
+  --ts-actor-plate-cut-bl-x: 18px;
+  --ts-actor-plate-cut-bl-y: 18px;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 78px;
+  padding: 14px 16px 12px;
+  overflow: hidden;
+  text-align: center;
+
+  clip-path: polygon(
+    min(var(--ts-actor-plate-cut-tl-x), 20%) 0,
+    calc(100% - min(var(--ts-actor-plate-cut-tr-x), 20%)) 0,
+    100% min(var(--ts-actor-plate-cut-tr-y), 22%),
+    100% calc(100% - min(var(--ts-actor-plate-cut-br-y), 22%)),
+    calc(100% - min(var(--ts-actor-plate-cut-br-x), 20%)) 100%,
+    min(var(--ts-actor-plate-cut-bl-x), 20%) 100%,
+    0 calc(100% - min(var(--ts-actor-plate-cut-bl-y), 22%)),
+    0 min(var(--ts-actor-plate-cut-tl-y), 22%)
+  );
+
+  --ts-bg-ice-color: #293a75a1;
+  /* --ts-bg-ice-color: #1a254dba; */
+
+  background-color: color-mix(in srgb, var(--ts-bg-ice-color) 76%, transparent);
+
+  background-image: linear-gradient(
+      138deg,
+      color-mix(in srgb, var(--ts-blue) 10%, transparent),
+      transparent 28%,
+      color-mix(in srgb, var(--ts-fg) 4%, transparent) 52%,
+      transparent 68%,
+      color-mix(in srgb, var(--ts-violet) 8%, transparent)
+    ),
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in srgb, var(--ts-cyan) 8%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--ts-violet) 10%, transparent),
+      transparent 56%
+    );
+
+  -webkit-backdrop-filter: blur(8px) saturate(112%);
+  backdrop-filter: blur(8px) saturate(112%);
+
+  text-shadow:
+    0 1px 1px color-mix(in srgb, var(--ts-bg-deep) 35%, transparent),
+    0 -1px 0 color-mix(in srgb, var(--ts-fg) 8%, transparent);
+
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ts-fg) 14%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--ts-bg-deep) 42%, transparent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Main material texture: linear crystal patterns, not smooth glass */
+  &::before {
+    opacity: 0.64;
+    mix-blend-mode: soft-light;
+    background:
+      linear-gradient(
+          128deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-fg) 11%, transparent) 19%,
+          color-mix(in srgb, var(--ts-blue) 8%, transparent) 22%,
+          transparent 23%
+        )
+        top left / 94px 58px no-repeat,
+      linear-gradient(
+          130deg,
+          transparent 46%,
+          color-mix(in srgb, var(--ts-fg) 6%, transparent) 47%,
+          color-mix(in srgb, var(--ts-cyan) 5%, transparent) 50%,
+          transparent 51%
+        )
+        top left / 100% 100% no-repeat,
+      linear-gradient(
+          318deg,
+          transparent 22%,
+          color-mix(in srgb, var(--ts-violet) 12%, transparent) 23%,
+          color-mix(in srgb, var(--ts-fg) 6%, transparent) 28%,
+          transparent 29%
+        )
+        bottom right / 108px 62px no-repeat,
+      linear-gradient(
+          322deg,
+          transparent 52%,
+          color-mix(in srgb, var(--ts-blue) 6%, transparent) 53%,
+          transparent 56%
+        )
+        bottom right / 100% 100% no-repeat;
+  }
+
+  /* Subtle edge facets without spotlight effect */
+  &::after {
+    opacity: 0.72;
+    background:
+      linear-gradient(
+          142deg,
+          transparent 24%,
+          color-mix(in srgb, var(--ts-fg) 24%, transparent) 25%,
+          transparent 28%
+        )
+        top left / 74px 48px no-repeat,
+      linear-gradient(
+          322deg,
+          transparent 20%,
+          color-mix(in srgb, var(--ts-violet) 12%, transparent) 21%,
+          transparent 26%
+        )
+        bottom right / 86px 52px no-repeat,
+      linear-gradient(
+          0deg,
+          color-mix(in srgb, var(--ts-fg) 7%, transparent),
+          transparent 14%
+        )
+        top / 100% 100% no-repeat;
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-color: color-mix(in srgb, var(--ts-surface) 92%, transparent);
+  }
+}
+
+@utility ts-actor-crystal-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ts-fg);
+}
+
+@utility ts-actor-crystal-role {
+  margin-top: 6px;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  color: var(--ts-fg-secondary);
 }
