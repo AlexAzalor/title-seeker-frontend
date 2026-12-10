@@ -129,7 +129,7 @@ export default async function MoviePage({ params }: PageProps) {
                     poster={movie.poster}
                     title={movie.title}
                   />
-                  <div className="min-w-0">
+                  <div className="flex min-w-0 flex-col justify-between">
                     <MovieFiltersdata
                       movieKey={movie_key}
                       genres={movie.genres}

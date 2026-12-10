@@ -2552,3 +2552,544 @@
   line-height: 1.25;
   color: var(--ts-fg-secondary);
 }
+
+/**
+ * Architectural frame with stepped edges, clipped corners
+ * and a layered crystal perimeter.
+ *
+ * Usage:
+ * <div className="ts-rating-frame">
+ *   <div className="ts-rating-frame ts-rating-frame-inner">
+ *     ...
+ *   </div>
+ * </div>
+ */
+@utility ts-rating-frame {
+  --_cut: var(--ts-rating-frame-cut, 24px);
+  --_step: var(--ts-rating-frame-step, 10px);
+
+  --_shape: polygon(
+    0 var(--_cut),
+    var(--_cut) 0,
+
+    20% 0,
+    calc(20% + var(--_step)) var(--_step),
+    calc(80% - var(--_step)) var(--_step),
+    80% 0,
+
+    calc(100% - var(--_cut)) 0,
+    100% var(--_cut),
+    100% calc(100% - var(--_cut) - var(--_step)),
+    calc(100% - var(--_cut)) calc(100% - var(--_step)),
+    76% calc(100% - var(--_step)),
+    calc(76% - var(--_step)) 100%,
+
+    calc(24% + var(--_step)) 100%,
+    24% calc(100% - var(--_step)),
+    var(--_cut) calc(100% - var(--_step)),
+    0 calc(100% - var(--_cut) - var(--_step))
+  );
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+
+  padding: var(--ts-rating-frame-padding, 9px);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    clip-path: var(--_shape);
+  }
+
+  /* Outer illuminated contour */
+  &::before {
+    inset: 0;
+    z-index: -2;
+
+    background: var(
+      --ts-rating-frame-edge,
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--ts-fg) 65%, var(--ts-cyan)) 0%,
+        var(--ts-blue) 8%,
+        color-mix(in srgb, var(--ts-cyan) 70%, transparent) 18%,
+        color-mix(in srgb, var(--ts-blue) 25%, transparent) 32%,
+        color-mix(in srgb, var(--ts-fg) 45%, var(--ts-blue)) 42%,
+        color-mix(in srgb, var(--ts-violet) 35%, transparent) 55%,
+        color-mix(in srgb, var(--ts-violet) 75%, var(--ts-fg)) 72%,
+        color-mix(in srgb, var(--ts-blue) 35%, transparent) 86%,
+        color-mix(in srgb, var(--ts-cyan) 65%, var(--ts-fg)) 100%
+      )
+    );
+  }
+
+  --ts-surface-color22: #172a6d;
+  --ts-surface-color33: #16093d;
+  --ts-surface-color44: #0e1745;
+
+  /* Crystal material between contours */
+  &::after {
+    inset: 1px;
+    z-index: -1;
+
+    background: var(
+      --ts-rating-frame-fill,
+      /* Fine polished edge */
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--ts-fg) 24%, transparent),
+          transparent 70%
+        )
+        top / 100% 5px no-repeat,
+
+      /* Upper-left crystal plane */
+        linear-gradient(
+          142deg,
+          transparent 12%,
+          color-mix(in srgb, var(--ts-cyan) 28%, transparent) 13%,
+          color-mix(in srgb, var(--ts-blue) 12%, transparent) 38%,
+          transparent 39%
+        )
+        top left / 180px 110px no-repeat,
+
+      /* Narrow polished crystal cut */
+        linear-gradient(
+          142deg,
+          transparent 21%,
+          color-mix(in srgb, var(--ts-fg) 42%, transparent) 22%,
+          color-mix(in srgb, var(--ts-cyan) 12%, transparent) 24%,
+          transparent 25%
+        )
+        top left / 120px 80px no-repeat,
+
+      /* Secondary upper-left facet */
+        linear-gradient(
+          155deg,
+          transparent 38%,
+          color-mix(in srgb, var(--ts-blue) 16%, transparent) 39%,
+          transparent 58%
+        )
+        top left / 210px 100px no-repeat,
+
+      /* Upper-right violet crystal */
+        linear-gradient(
+          222deg,
+          transparent 16%,
+          color-mix(in srgb, var(--ts-violet) 26%, transparent) 17%,
+          color-mix(in srgb, var(--ts-blue) 8%, transparent) 42%,
+          transparent 43%
+        )
+        top right / 160px 95px no-repeat,
+
+      /* Upper-right polished scratch */
+        linear-gradient(
+          225deg,
+          transparent 30%,
+          color-mix(in srgb, var(--ts-fg) 22%, transparent) 31%,
+          transparent 33%
+        )
+        top right / 100px 75px no-repeat,
+
+      /* Lower-left ice facet */
+        linear-gradient(
+          42deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-cyan) 22%, transparent) 19%,
+          color-mix(in srgb, var(--ts-blue) 10%, transparent) 48%,
+          transparent 49%
+        )
+        bottom left / 170px 110px no-repeat,
+
+      /* Lower-right crystal plane */
+        linear-gradient(
+          318deg,
+          transparent 14%,
+          color-mix(in srgb, var(--ts-violet) 30%, transparent) 15%,
+          color-mix(in srgb, var(--ts-blue) 8%, transparent) 44%,
+          transparent 45%
+        )
+        bottom right / 190px 120px no-repeat,
+
+      /* Lower-right narrow refraction */
+        linear-gradient(
+          318deg,
+          transparent 26%,
+          color-mix(in srgb, var(--ts-fg) 36%, transparent) 27%,
+          transparent 29%
+        )
+        bottom right / 130px 85px no-repeat,
+
+      /* Ambient crystal illumination */
+        radial-gradient(
+          ellipse at 0% 0%,
+          color-mix(in srgb, var(--ts-cyan) 18%, transparent),
+          transparent 48%
+        ),
+      radial-gradient(
+        ellipse at 100% 100%,
+        color-mix(in srgb, var(--ts-violet) 18%, transparent),
+        transparent 48%
+      ),
+      /* Main crystal body */
+        /* linear-gradient(
+          145deg,
+          color-mix(in srgb, var(--ts-blue) 24%, var(--ts-surface)),
+          var(--ts-bg-deep) 32%,
+          var(--ts-surface) 62%,
+          color-mix(in srgb, var(--ts-violet) 24%, var(--ts-surface))
+        ) */
+        /* linear-gradient(
+          145deg,
+          color-mix(in srgb, #7179b5 48%, transparent) 0%,
+          color-mix(in srgb, #414b89 45%, transparent) 12%,
+          color-mix(in srgb, #252d60 40%, transparent) 32%,
+          color-mix(in srgb, #151831 35%, transparent) 58%,
+          color-mix(in srgb, #303368 42%, transparent) 85%,
+          color-mix(in srgb, #555b99 48%, transparent) 100%
+        ) */
+        linear-gradient(
+          145deg,
+          #121b597a 0%,
+          #101a5673 12%,
+          #15258b66 32%,
+          #151c5a59 58%,
+          #1013566b 85%,
+          #11164e7a 100%
+        )
+    );
+  }
+}
+
+/**
+ * Recessed inner panel of the architectural frame.
+ * Apply together with ts-rating-frame.
+ */
+@utility ts-rating-frame-inner {
+  --ts-rating-frame-cut: 17px;
+  --ts-rating-frame-step: 8px;
+  --ts-rating-frame-padding: 26px 20px 28px;
+
+  --ts-rating-frame-edge: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--ts-fg) 30%, var(--ts-cyan)) 0%,
+    color-mix(in srgb, var(--ts-blue) 35%, transparent) 20%,
+    color-mix(in srgb, var(--ts-blue) 12%, transparent) 45%,
+    color-mix(in srgb, var(--ts-violet) 25%, transparent) 70%,
+    color-mix(in srgb, var(--ts-fg) 25%, var(--ts-violet)) 100%
+  );
+  --ts-surface-color2: #172a6d;
+  --ts-surface-color3: #16093d;
+  --ts-surface-color4: #0e1745;
+  /* --ts-surface-color3: #5232b0; */
+  --ts-rating-frame-fill:
+
+  /* Subtle procedural mineral texture */ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .035' numOctaves='4' seed='19'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.045'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+      center / 420px 420px repeat,
+    /* Internal upper reflection */
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ts-fg) 8%, transparent),
+        transparent 14%
+      ),
+    /* Broad diagonal crystal reflection */
+      linear-gradient(
+        148deg,
+        transparent 8%,
+        color-mix(in srgb, var(--ts-blue) 8%, transparent) 9%,
+        color-mix(in srgb, var(--ts-fg) 3%, transparent) 22%,
+        transparent 23%
+      ),
+    /* Narrow mineral plane */
+      linear-gradient(
+        148deg,
+        transparent 25%,
+        color-mix(in srgb, var(--ts-cyan) 5%, transparent) 26%,
+        transparent 27%
+      ),
+    /* Lower crystal reflection */
+      linear-gradient(
+        325deg,
+        transparent 8%,
+        color-mix(in srgb, var(--ts-violet) 9%, transparent) 9%,
+        color-mix(in srgb, var(--ts-blue) 3%, transparent) 24%,
+        transparent 25%
+      ),
+    /* Recessed upper edge */
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ts-bg-deep) 65%, transparent),
+        transparent 28px
+      ),
+    /* Internal ambient light */
+      radial-gradient(
+        ellipse 75% 40% at 0% 0%,
+        color-mix(in srgb, var(--ts-cyan) 10%, transparent),
+        transparent 85%
+      ),
+    radial-gradient(
+      ellipse 65% 45% at 100% 100%,
+      color-mix(in srgb, var(--ts-violet) 12%, transparent),
+      transparent 85%
+    ),
+    /* Main frosted material */
+      linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--ts-surface-color4) 90%, var(--ts-blue)),
+        var(--ts-surface-color2) 58%,
+        color-mix(
+          in srgb,
+          var(--ts-surface-color4) 92%,
+          var(--ts-surface-color3)
+        )
+      );
+  /* linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--ts-blue) 74%, transparent),
+        color-mix(in srgb, var(--ts-surface) 45%, transparent) 48%,
+        color-mix(in srgb, var(--ts-violet) 18%, transparent)
+      ); */
+}
+
+/**
+ * Decorative architectural crystal facets.
+ * Place inside the outer rating frame.
+ */
+/**
+ * Polished architectural crystal inserts with internal
+ * refractions and irregular mineral planes.
+ */
+@utility ts-rating-frame-facets {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  --ts-rating-facet-intensity: 0.9;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+
+    width: 28%;
+    max-width: 170px;
+    height: 9px;
+
+    opacity: var(--ts-rating-facet-intensity);
+  }
+
+  &::before {
+    top: 2px;
+    left: 24px;
+
+    clip-path: polygon(
+      0 0,
+      calc(100% - 14px) 0,
+      100% 100%,
+      9px 100%,
+      5px 50%,
+      0 50%
+    );
+
+    background:
+      /* Polished upper edge */
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ts-fg) 65%, transparent),
+        transparent 12%
+      ),
+      /* Mineral cut */
+        linear-gradient(
+          145deg,
+          transparent 14%,
+          color-mix(in srgb, var(--ts-fg) 28%, transparent) 15%,
+          transparent 17%,
+          transparent 32%,
+          color-mix(in srgb, var(--ts-cyan) 18%, transparent) 33%,
+          transparent 35%
+        ),
+      /* Broad angled facet */
+        linear-gradient(
+          125deg,
+          color-mix(in srgb, var(--ts-cyan) 48%, transparent),
+          color-mix(in srgb, var(--ts-blue) 14%, transparent) 30%,
+          color-mix(in srgb, var(--ts-fg) 14%, transparent) 31%,
+          transparent 65%
+        ),
+      /* Crystal volume */
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--ts-blue) 35%, var(--ts-surface)),
+          var(--ts-surface-inset)
+        );
+  }
+
+  &::after {
+    bottom: 5px;
+    right: 24px;
+
+    clip-path: polygon(
+      14px 0,
+      100% 0,
+      100% 55%,
+      calc(100% - 6px) 55%,
+      calc(100% - 12px) 100%,
+      0 100%
+    );
+
+    background:
+      /* Polished lower edge */
+      linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--ts-fg) 55%, transparent),
+        transparent 14%
+      ),
+      /* Irregular linear refractions */
+        linear-gradient(
+          315deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-fg) 30%, transparent) 19%,
+          transparent 21%,
+          transparent 37%,
+          color-mix(in srgb, var(--ts-violet) 24%, transparent) 38%,
+          transparent 40%
+        ),
+      /* Violet crystal plane */
+        linear-gradient(
+          260deg,
+          color-mix(in srgb, var(--ts-violet) 45%, transparent),
+          color-mix(in srgb, var(--ts-blue) 16%, transparent) 35%,
+          transparent 75%
+        ),
+      /* Crystal volume */
+        linear-gradient(
+          0deg,
+          color-mix(in srgb, var(--ts-violet) 28%, var(--ts-surface)),
+          var(--ts-surface-inset)
+        );
+  }
+}
+
+/**
+ * Subtle structural divider between rating criteria.
+ */
+@utility ts-rating-row-divider {
+  position: relative;
+  padding-block: 10px;
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    pointer-events: none;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ts-blue) 24%, transparent) 12%,
+      color-mix(in srgb, var(--ts-violet) 18%, transparent) 65%,
+      color-mix(in srgb, var(--ts-blue) 12%, transparent) 90%,
+      transparent
+    );
+  }
+}
+
+/**
+ * Architectural energy separator between major sections.
+ */
+@utility ts-rating-section-divider {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  margin-block: 16px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ts-blue) 25%, transparent) 12%,
+    color-mix(in srgb, var(--ts-cyan) 48%, transparent) 46%,
+    color-mix(in srgb, var(--ts-blue) 48%, transparent) 54%,
+    color-mix(in srgb, var(--ts-violet) 25%, transparent) 88%,
+    transparent 100%
+  );
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -3px 10%;
+    pointer-events: none;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ts-cyan) 8%, transparent),
+      transparent
+    );
+
+    filter: blur(3px);
+  }
+}
+/**
+ * Small architectural ornament at the bottom of the frame.
+ */
+@utility ts-rating-frame-terminal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 48%;
+  height: 10px;
+  margin: 16px auto 0;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+  }
+
+  &::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ts-cyan) 45%, transparent)
+    );
+  }
+
+  &::after {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ts-violet) 45%, transparent),
+      transparent
+    );
+  }
+}
+
+@utility ts-rating-frame-terminal-core {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  transform: rotate(45deg);
+
+  border: 1px solid color-mix(in srgb, var(--ts-cyan) 45%, transparent);
+
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ts-cyan) 40%, var(--ts-surface)),
+    var(--ts-surface),
+    color-mix(in srgb, var(--ts-violet) 35%, var(--ts-surface))
+  );
+
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 25%);
+}

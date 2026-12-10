@@ -24,6 +24,10 @@ import { Label } from "@/components/ui/label";
 import { RateSlider } from "@/components/movie/rating/rate-slider";
 import { RatingTypeSelector } from "@/components/movie/rating/rating-type-selector";
 import type { RatingDataOut } from "@/components/movie/add-movie/key-fields-form";
+import {
+  IlluminatedSurface,
+  type SurfaceLight,
+} from "@/components/my-custom-ui/illuminated-surface/illuminated-surface";
 
 import {
   type MovieFormData,
@@ -32,6 +36,69 @@ import {
   type UserRateMovieIn,
   type BaseRatingCriteria,
 } from "@/orval_api/model";
+
+const RATING_FRAME_LIGHTS: readonly SurfaceLight[] = [
+  {
+    side: "top",
+    position: 50,
+    color: "var(--ts-cyan)",
+    intensity: 0.8,
+    spread: 104,
+    inwardDepth: 28,
+    bloom: 9,
+    layered: true,
+  },
+  {
+    side: "left",
+    position: 24,
+    color: "var(--ts-cyan)",
+    intensity: 0.7,
+    spread: 74,
+    inwardDepth: 24,
+    bloom: 8,
+    layered: true,
+  },
+  {
+    side: "left",
+    position: 72,
+    color: "var(--ts-violet)",
+    intensity: 0.68,
+    spread: 72,
+    inwardDepth: 24,
+    bloom: 8,
+    layered: true,
+  },
+  {
+    side: "right",
+    position: 28,
+    color: "var(--ts-blue)",
+    intensity: 0.7,
+    spread: 74,
+    inwardDepth: 24,
+    bloom: 8,
+    layered: true,
+  },
+  {
+    side: "right",
+    position: 72,
+    color: "var(--ts-violet)",
+    intensity: 0.72,
+    spread: 72,
+    inwardDepth: 24,
+    bloom: 8,
+    layered: true,
+  },
+  {
+    side: "bottom",
+    position: 50,
+    color: "var(--ts-cyan)",
+    intensity: 0.82,
+    spread: 104,
+    inwardDepth: 28,
+    bloom: 9,
+    layered: true,
+  },
+];
 
 type Props = {
   ratingRef: RefObject<RatingDataOut>;
@@ -282,139 +349,186 @@ const RateMovie = ({
   }, [tRating]);
 
   return (
-    <div className="w-full max-w-[594px] py-6" aria-label="rate-movie">
-      {isAdmin && (
-        <RatingTypeSelector
-          items={items}
-          label={tRating("ratingType.name")}
-          onValueChange={handleSelectRatingType}
-          defaultValue={ratingCriteria}
-        />
-      )}
+    <div
+      className="ts-rating-frame w-full max-w-[594px]"
+      aria-label="rate-movie"
+    >
+      <div className="ts-rating-frame-facets" aria-hidden="true" />
 
-      {!!visual_effects && (
-        <RateSlider
-          type="visual_effects"
-          value={visual_effects || 0}
-          max={RATING_MAX.visual_effects}
-          defaultValue={visual_effects}
-          onValueChange={updateState}
-          showValue={showValues}
-        />
-      )}
+      <div className="ts-rating-frame ts-rating-frame-inner">
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{ clipPath: "var(--_shape)" }}
+          aria-hidden="true"
+        >
+          <IlluminatedSurface lights={RATING_FRAME_LIGHTS} spotlightsOnly />
+        </div>
 
-      {!!scare_factor && (
-        <RateSlider
-          type="scare_factor"
-          value={scare_factor || 0}
-          max={RATING_MAX.scare_factor}
-          defaultValue={scare_factor}
-          onValueChange={updateState}
-          showValue={showValues}
-        />
-      )}
+        <div className="relative z-10">
+          {isAdmin && (
+            <>
+              <RatingTypeSelector
+                items={items}
+                label={tRating("ratingType.name")}
+                onValueChange={handleSelectRatingType}
+                defaultValue={ratingCriteria}
+              />
+              <div className="ts-rating-section-divider" aria-hidden="true" />
+            </>
+          )}
 
-      {!!humor && (
-        <RateSlider
-          type="humor"
-          value={humor || 0}
-          max={RATING_MAX.humor}
-          defaultValue={humor}
-          onValueChange={updateState}
-          showValue={showValues}
-        />
-      )}
-
-      {!!animation_cartoon && (
-        <RateSlider
-          type="animation_cartoon"
-          value={animation_cartoon || 0}
-          max={RATING_MAX.animation_cartoon}
-          defaultValue={animation_cartoon}
-          onValueChange={updateState}
-          showValue={showValues}
-        />
-      )}
-
-      <RateSlider
-        type="acting"
-        value={acting}
-        showValue={showValues}
-        max={actingMax}
-        defaultValue={acting}
-        onValueChange={updateState}
-        isCartoon={isAnimationCartoon}
-      />
-
-      <RateSlider
-        type="plot_storyline"
-        value={plot_storyline}
-        max={plotStorylineMax}
-        showValue={showValues}
-        defaultValue={plot_storyline}
-        onValueChange={updateState}
-      />
-
-      <RateSlider
-        type="script_dialogue"
-        value={script_dialogue}
-        max={scriptDialogueMax}
-        defaultValue={script_dialogue}
-        onValueChange={updateState}
-        showValue={showValues}
-      />
-
-      <RateSlider
-        type="music"
-        value={music}
-        max={musicMax}
-        showValue={showValues}
-        defaultValue={music}
-        onValueChange={updateState}
-      />
-
-      <RateSlider
-        type="enjoyment"
-        value={enjoyment}
-        max={RATING_MAX.enjoyment}
-        showValue={showValues}
-        defaultValue={enjoyment}
-        onValueChange={updateState}
-      />
-
-      <RateSlider
-        type="production_design"
-        value={production_design}
-        max={productionDesignMax}
-        defaultValue={production_design}
-        onValueChange={updateState}
-        showValue={showValues}
-      />
-
-      {session.status === "authenticated" && (
-        <>
-          <div className="mt-3 flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Switch id="show-values" onCheckedChange={handleShowValues} />
-              <Label htmlFor="show-values">{t("showValues")}</Label>
-            </div>
-
-            {showValues && (
-              <div>
-                {t("total")}: {calculateRating()}
+          <div>
+            {!!visual_effects && (
+              <div className="ts-rating-row-divider">
+                <RateSlider
+                  type="visual_effects"
+                  value={visual_effects || 0}
+                  max={RATING_MAX.visual_effects}
+                  defaultValue={visual_effects}
+                  onValueChange={updateState}
+                  showValue={showValues}
+                />
               </div>
             )}
+
+            {!!scare_factor && (
+              <div className="ts-rating-row-divider">
+                <RateSlider
+                  type="scare_factor"
+                  value={scare_factor || 0}
+                  max={RATING_MAX.scare_factor}
+                  defaultValue={scare_factor}
+                  onValueChange={updateState}
+                  showValue={showValues}
+                />
+              </div>
+            )}
+
+            {!!humor && (
+              <div className="ts-rating-row-divider">
+                <RateSlider
+                  type="humor"
+                  value={humor || 0}
+                  max={RATING_MAX.humor}
+                  defaultValue={humor}
+                  onValueChange={updateState}
+                  showValue={showValues}
+                />
+              </div>
+            )}
+
+            {!!animation_cartoon && (
+              <div className="ts-rating-row-divider">
+                <RateSlider
+                  type="animation_cartoon"
+                  value={animation_cartoon || 0}
+                  max={RATING_MAX.animation_cartoon}
+                  defaultValue={animation_cartoon}
+                  onValueChange={updateState}
+                  showValue={showValues}
+                />
+              </div>
+            )}
+
+            <div className="ts-rating-row-divider">
+              <RateSlider
+                type="acting"
+                value={acting}
+                showValue={showValues}
+                max={actingMax}
+                defaultValue={acting}
+                onValueChange={updateState}
+                isCartoon={isAnimationCartoon}
+              />
+            </div>
+
+            <div className="ts-rating-row-divider">
+              <RateSlider
+                type="plot_storyline"
+                value={plot_storyline}
+                max={plotStorylineMax}
+                showValue={showValues}
+                defaultValue={plot_storyline}
+                onValueChange={updateState}
+              />
+            </div>
+
+            <div className="ts-rating-row-divider">
+              <RateSlider
+                type="script_dialogue"
+                value={script_dialogue}
+                max={scriptDialogueMax}
+                defaultValue={script_dialogue}
+                onValueChange={updateState}
+                showValue={showValues}
+              />
+            </div>
+
+            <div className="ts-rating-row-divider">
+              <RateSlider
+                type="music"
+                value={music}
+                max={musicMax}
+                showValue={showValues}
+                defaultValue={music}
+                onValueChange={updateState}
+              />
+            </div>
+
+            <div className="ts-rating-row-divider">
+              <RateSlider
+                type="enjoyment"
+                value={enjoyment}
+                max={RATING_MAX.enjoyment}
+                showValue={showValues}
+                defaultValue={enjoyment}
+                onValueChange={updateState}
+              />
+            </div>
+
+            <div className="ts-rating-row-divider">
+              <RateSlider
+                type="production_design"
+                value={production_design}
+                max={productionDesignMax}
+                defaultValue={production_design}
+                onValueChange={updateState}
+                showValue={showValues}
+              />
+            </div>
           </div>
 
-          <button
-            type="button"
-            className="bg-main-ui-purple hover:bg-dark-blue dark:hover:bg-main-ui-purple/70 mt-5 w-full rounded-2xl p-2 text-white transition-colors duration-200"
-            onClick={handleRateMovie}
-          >
-            {t("saveRating")}
-          </button>
-        </>
-      )}
+          {session.status === "authenticated" && (
+            <>
+              <div className="ts-rating-section-divider" aria-hidden="true" />
+              <div className="mt-3 flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <Switch id="show-values" onCheckedChange={handleShowValues} />
+                  <Label htmlFor="show-values">{t("showValues")}</Label>
+                </div>
+
+                {showValues && (
+                  <div>
+                    {t("total")}: {calculateRating()}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="bg-main-ui-purple hover:bg-dark-blue dark:hover:bg-main-ui-purple/70 mt-5 w-full rounded-2xl p-2 text-white transition-colors duration-200"
+                onClick={handleRateMovie}
+              >
+                {t("saveRating")}
+              </button>
+            </>
+          )}
+
+          <div className="ts-rating-frame-terminal" aria-hidden="true">
+            <span className="ts-rating-frame-terminal-core" />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
