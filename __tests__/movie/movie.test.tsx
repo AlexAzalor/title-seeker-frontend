@@ -9,6 +9,7 @@ import { MovieCrew } from "@/components/movie/movie-page/movie-crew";
 import { MovieInfo } from "@/components/movie/movie-page/info/movie-info";
 import { DirectorsList } from "@/components/movie/movie-page/directors-list";
 import { MovieFilterList } from "@/components/movie/movie-page/movie-filter-list";
+import { MovieFiltersdata } from "@/components/movie/movie-page/components/movie-filters-data";
 import { RelatedSimilarMovieList } from "@/components/movie/movie-page/related-similar-list";
 import { MoviesCarousel } from "@/components/movie/movie-carousel";
 import { ProjectProviders } from "../page.test";
@@ -60,6 +61,47 @@ test("Should render GenresList", () => {
   expect(screen.getByLabelText("genres-list")).toBeDefined();
 });
 
+test.each([
+  [4, undefined, true],
+  [3, 1, true],
+  [2, 2, true],
+  [2, 1, true],
+  [3, 2, false],
+])(
+  "Genre layout for %i genres and %s subgenres",
+  (genreCount, subgenreCount, sameRow) => {
+    const makeFilters = (count: number, prefix: string) =>
+      Array.from({ length: count }, (_, index) => ({
+        key: `${prefix}-${index}`,
+        name: `${prefix} ${index}`,
+        description: "",
+        percentage_match: 75,
+      }));
+    const { container } = render(
+      <GenresList
+        movieKey="movie-key"
+        genres={makeFilters(genreCount, "genre")}
+        subgenres={
+          subgenreCount === undefined
+            ? undefined
+            : makeFilters(subgenreCount, "subgenre")
+        }
+        isOwner={false}
+      />,
+      { wrapper: ProjectProviders },
+    );
+
+    expect(
+      within(container)
+        .getByLabelText("genres-list")
+        .getAttribute("data-layout"),
+    ).toBe(sameRow ? "four-filters" : null);
+    expect(within(container).queryAllByRole("progressbar")).toHaveLength(
+      genreCount + (subgenreCount ?? 0),
+    );
+  },
+);
+
 test("Should render MovieFilterList", () => {
   render(
     <MovieFilterList
@@ -75,6 +117,87 @@ test("Should render MovieFilterList", () => {
   );
 
   expect(screen.getByLabelText("movie-filter-list")).toBeDefined();
+});
+
+test.each([
+  [0, 0, true],
+  [2, 1, true],
+  [2, 2, true],
+  [4, 0, true],
+  [3, 2, false],
+])(
+  "Filter layout for %i keywords and %i action times",
+  (keywordCount, actionTimeCount, sameRow) => {
+    const makeFilters = (count: number, prefix: string) =>
+      Array.from({ length: count }, (_, index) => ({
+        key: `${prefix}-${index}`,
+        name: `${prefix} ${index}`,
+        description: "",
+        percentage_match: 75,
+      }));
+    const { container } = render(
+      <MovieFilterList
+        movieKey="movie-key"
+        specifications={makeFilters(5, "specification")}
+        keywords={makeFilters(keywordCount, "keyword")}
+        action_times={makeFilters(actionTimeCount, "action-time")}
+        isOwner={false}
+      />,
+      { wrapper: ProjectProviders },
+    );
+
+    expect(
+      within(container)
+        .getByLabelText("movie-filter-list")
+        .getAttribute("data-layout"),
+    ).toBe(sameRow ? "four-filters" : null);
+    expect(within(container).queryAllByRole("progressbar")).toHaveLength(
+      5 + keywordCount + actionTimeCount,
+    );
+  },
+);
+
+test.each([
+  [0, "comfortable"],
+  [1, "comfortable"],
+  [8, "comfortable"],
+  [9, "compact"],
+  [15, "compact"],
+  [16, "dense"],
+])("Filter block uses %s filters to select %s density", (count, density) => {
+  const filters = Array.from({ length: count }, (_, index) => ({
+    key: `filter-${index}`,
+    name: `Filter ${index} with a long descriptive name`,
+    description: "Filter description",
+    percentage_match: 75,
+  }));
+  const { container } = render(
+    <MovieFiltersdata
+      movieKey="movie-key"
+      genres={filters.filter((_, index) => index % 5 === 0)}
+      subgenres={
+        count === 0 ? undefined : filters.filter((_, index) => index % 5 === 1)
+      }
+      specifications={filters.filter((_, index) => index % 5 === 2)}
+      keywords={filters.filter((_, index) => index % 5 === 3)}
+      actionTimes={filters.filter((_, index) => index % 5 === 4)}
+      isOwner={false}
+    />,
+    { wrapper: ProjectProviders },
+  );
+
+  expect(
+    container.querySelector(".ts-filter-block")?.getAttribute("data-density"),
+  ).toBe(density);
+  expect(within(container).queryAllByRole("progressbar")).toHaveLength(count);
+  if (count > 0) {
+    expect(within(container).getByTitle(filters[0].name)).toBeDefined();
+    expect(
+      within(container)
+        .getByRole("progressbar", { name: filters[0].name })
+        .getAttribute("aria-valuenow"),
+    ).toBe("75");
+  }
 });
 
 test("Should render MovieCrew", () => {

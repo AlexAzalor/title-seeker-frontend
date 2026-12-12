@@ -12,6 +12,25 @@ type Props = {
   isOwner: boolean;
 };
 
+const FILTER_DENSITY_THRESHOLDS = {
+  comfortable: 8,
+  compact: 13,
+} as const;
+
+/**
+ * Selects one density for all filter categories, including an empty block.
+ * @example getFilterDensity(9) // "compact"
+ */
+const getFilterDensity = (totalFilters: number) => {
+  if (totalFilters <= FILTER_DENSITY_THRESHOLDS.comfortable) {
+    return "comfortable";
+  }
+  if (totalFilters <= FILTER_DENSITY_THRESHOLDS.compact) {
+    return "compact";
+  }
+  return "dense";
+};
+
 export const MovieFiltersdata = ({
   movieKey,
   genres,
@@ -21,7 +40,16 @@ export const MovieFiltersdata = ({
   actionTimes,
   isOwner,
 }: Props) => (
-  <div className="space-y-3">
+  <div
+    className="ts-filter-block ts-filter-panel ts-filter-crystal"
+    data-density={getFilterDensity(
+      genres.length +
+        (subgenres?.length ?? 0) +
+        specifications.length +
+        keywords.length +
+        actionTimes.length,
+    )}
+  >
     <GenresList
       movieKey={movieKey}
       genres={genres}
