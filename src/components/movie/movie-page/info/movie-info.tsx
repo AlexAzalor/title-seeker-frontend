@@ -1,6 +1,7 @@
 import { formatDate } from "@/lib/utils";
 import { MovieMoney } from "@/components/movie/movie-page/movie-money";
 import { DirectorsList } from "@/components/movie/movie-page/directors-list";
+import { EnergySeparator } from "@/components/my-custom-ui/energy-separator/energy-separator";
 import type { Language, MovieOut } from "@/orval_api/model";
 
 type Props = {
@@ -20,8 +21,8 @@ export const MovieInfo = ({ data, lang, avatarURL }: Props) => {
 
   return (
     <div className="@container my-3 w-full">
-      <div className="grid min-w-0 items-center gap-4 @min-[24rem]:grid-cols-[minmax(0,1.3fr)_minmax(10rem,1fr)]">
-        <div className="grid min-w-0 items-center gap-4 @min-[40rem]:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)]">
+      <div className="grid min-w-0 items-center gap-4 @min-[24rem]:grid-cols-[minmax(0,1.3fr)_1px_minmax(10rem,1fr)]">
+        <div className="grid min-w-0 items-center gap-4 self-stretch @min-[40rem]:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)]">
           <MovieMoney
             movieKey={data.key}
             budget={data.budget}
@@ -29,10 +30,12 @@ export const MovieInfo = ({ data, lang, avatarURL }: Props) => {
             worldwideGross={data.worldwide_gross}
           />
 
-          <span
+          <div
             aria-hidden="true"
-            className="ts-divider-vertical ts-line-lit hidden h-16 @min-[40rem]:block"
-          />
+            className="hidden self-stretch @min-[40rem]:block"
+          >
+            <EnergySeparator orientation="vertical" />
+          </div>
 
           <div className="text-center text-base font-medium sm:text-lg">
             <div className="movie-duration">{data.duration}</div>
@@ -48,10 +51,14 @@ export const MovieInfo = ({ data, lang, avatarURL }: Props) => {
             </div>
           </div>
         </div>
-        {/* <span
+
+        <div
           aria-hidden="true"
-          className="ts-divider-vertical ts-line-lit hidden h-16 @min-[40rem]:block"
-        /> */}
+          className="hidden self-stretch @min-[24rem]:block"
+        >
+          <EnergySeparator orientation="vertical" />
+        </div>
+
         <DirectorsList avatarURL={avatarURL} directors={data.directors} />
       </div>
     </div>

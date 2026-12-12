@@ -6,23 +6,27 @@ import "./energy-separator.css";
  * Usage:
  * <EnergySeparator />
  * <EnergySeparator reverse />
+ * <div className="h-16"><EnergySeparator orientation="vertical" /></div>
  * <EnergySeparator className="[--ts-flow-duration:45s]" />
  */
 export function EnergySeparator({
   className,
   reverse = false,
   animated = true,
+  orientation = "horizontal",
 }: {
   className?: string;
   reverse?: boolean;
   animated?: boolean;
+  orientation?: "horizontal" | "vertical";
 }) {
   return (
     <div
       role="separator"
-      aria-orientation="horizontal"
+      aria-orientation={orientation}
       className={cn(
         "ts-energy-flow separator",
+        orientation === "vertical" && "ts-energy-flow-vertical",
         reverse && "[--ts-flow-direction:reverse]",
         !animated && "ts-energy-flow-static",
         className,

@@ -14,10 +14,11 @@
   --ts-flow-intensity: 0.6;
   --ts-flow-bloom: 7px;
   --ts-flow-direction: alternate;
+  --ts-flow-angle: 90deg;
   /* --ts-flow-direction: normal; */
 
   --ts-flow-gradient: linear-gradient(
-    90deg,
+    var(--ts-flow-angle),
     #426ac8 0%,
     #679aff 5%,
     #ac8cff 11%,
@@ -71,7 +72,7 @@
     transparent 100%
   ); */
   mask-image: linear-gradient(
-    90deg,
+    var(--ts-flow-angle),
     transparent 0%,
     rgb(0 0 0 / 0.08) calc(var(--ts-flow-fade) * 0.17),
     rgb(0 0 0 / 0.3) calc(var(--ts-flow-fade) * 0.39),
@@ -158,7 +159,7 @@
 
 :root:not(.dark) .ts-energy-flow {
   --ts-flow-gradient: linear-gradient(
-    90deg,
+    var(--ts-flow-angle),
     #5578b8,
     #6197dc 10%,
     #9276d6 20%,
@@ -177,6 +178,80 @@
 
 :root:not(.dark) .ts-energy-flow-core {
   filter: brightness(0.85) saturate(1.4);
+}
+
+.ts-energy-flow-vertical {
+  --ts-flow-angle: 180deg;
+  --ts-flow-fade: 18%;
+  --ts-flow-gradient: linear-gradient(
+    var(--ts-flow-angle),
+    #426ac8 0%,
+    #ac8cff 25%,
+    #8beaff 50%,
+    #9269e4 75%,
+    #426ac8 100%
+  );
+
+  width: var(--ts-flow-thickness);
+  height: 100%;
+  margin-inline: 0;
+}
+
+:root:not(.dark) .ts-energy-flow-vertical {
+  --ts-flow-gradient: linear-gradient(
+    var(--ts-flow-angle),
+    #5578b8 0%,
+    #9276d6 25%,
+    #81cce8 50%,
+    #9578d8 75%,
+    #5578b8 100%
+  );
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-track {
+  inset: 0 -40px;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-layer {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: auto;
+  height: auto;
+  transform: translateX(-50%);
+  background-size: 100% 200%;
+  background-repeat: repeat-y;
+  animation-name: ts-continuous-energy-vertical;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-aura {
+  width: calc(var(--ts-flow-bloom) * 1.2);
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-bloom {
+  width: 6px;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-halo {
+  width: 1px;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-body {
+  width: calc(var(--ts-flow-thickness) * 2.2);
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-core {
+  width: var(--ts-flow-thickness);
+}
+
+@keyframes ts-continuous-energy-vertical {
+  from {
+    background-position: 50% 0%;
+  }
+
+  to {
+    background-position: 50% 200%;
+  }
 }
 
 .ts-energy-flow-static .ts-energy-flow-layer {

@@ -301,6 +301,20 @@
   --ts-rating-ice-surface-center-opacity: 30%;
   /* Set to blur(8px) saturate(118%) to restore the optional frosted effect. */
   --ts-rating-ice-backdrop: none;
+
+  --ts-last-seen-ice-light: #01020c;
+  --ts-last-seen-ice-light2: #ffffff;
+  --ts-last-seen-ice-blue: #779fdf;
+  --ts-last-seen-ice-cyan: #68c9ec;
+  --ts-last-seen-ice-violet: #0f0529;
+  --ts-last-seen-ice-violet2: #9c8bd9;
+
+  --ts-last-seen-surface: #b9c9eb;
+  --ts-last-seen-surface-deep: #8499ce;
+  --ts-last-seen-shadow: #495e9c;
+
+  --ts-last-seen-surface-opacity: 20%;
+  --ts-last-seen-poster-width: 100px;
 }
 
 .movie-duration {
@@ -2956,4 +2970,519 @@
   );
 
   box-shadow: inset 1px 1px 1px rgb(255 255 255 / 25%);
+}
+
+/* =========================================================
+   Main crystal frame
+   ========================================================= */
+
+@utility ts-last-seen-frame {
+  --_shape: polygon(
+    34px 0,
+    calc(100% - 24px) 0,
+    100% 18px,
+    100% calc(100% - 30px),
+    calc(100% - 36px) 100%,
+    18px 100%,
+    0 calc(100% - 22px),
+    0 34px
+  );
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 80rem;
+  min-width: 0;
+  margin: 8px auto;
+  padding: 18px 22px 22px;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Transparent crystal body */
+  &::before {
+    clip-path: var(--_shape);
+
+    background:
+      radial-gradient(
+        ellipse at 0% 0%,
+        color-mix(in srgb, var(--ts-last-seen-ice-cyan) 8%, transparent),
+        transparent 40%
+      ),
+      radial-gradient(
+        ellipse at 100% 100%,
+        color-mix(in srgb, var(--ts-last-seen-ice-violet) 9%, transparent),
+        transparent 44%
+      ),
+      linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--ts-rating-ice-night) 14%, transparent),
+        transparent 30% 70%,
+        color-mix(in srgb, var(--ts-rating-ice-violet) 14%, transparent)
+      ),
+      /* main transparent material */
+        linear-gradient(
+          145deg,
+          color-mix(
+            in srgb,
+            var(--ts-last-seen-surface) var(--ts-last-seen-surface-opacity),
+            transparent
+          ),
+          color-mix(in srgb, var(--ts-last-seen-shadow) 8%, transparent) 48%,
+          color-mix(
+            in srgb,
+            var(--ts-last-seen-surface-deep) var(--ts-last-seen-surface-opacity),
+            transparent
+          )
+        );
+  }
+
+  /* Thin crystal perimeter */
+  &::after {
+    /* Trace both edges so the outline follows the clipped corners too. */
+    clip-path: polygon(
+      evenodd,
+      34px 0,
+      calc(100% - 24px) 0,
+      100% 18px,
+      100% calc(100% - 30px),
+      calc(100% - 36px) 100%,
+      18px 100%,
+      0 calc(100% - 22px),
+      0 34px,
+      34px 0,
+      34.4px 1px,
+      1px 34.4px,
+      1px calc(100% - 22.4px),
+      18.5px calc(100% - 1px),
+      calc(100% - 36.4px) calc(100% - 1px),
+      calc(100% - 1px) calc(100% - 30.5px),
+      calc(100% - 1px) 18.5px,
+      calc(100% - 24.3px) 1px,
+      34.4px 1px
+    );
+
+    background: linear-gradient(
+      90deg,
+      var(--ts-last-seen-ice-cyan),
+      var(--ts-last-seen-ice-light) 12%,
+      var(--ts-last-seen-ice-blue) 16%,
+      color-mix(in srgb, var(--ts-last-seen-ice-blue) 35%, transparent) 37%,
+      var(--ts-last-seen-ice-cyan) 49%,
+      color-mix(in srgb, var(--ts-last-seen-ice-violet) 45%, transparent) 62%,
+      var(--ts-last-seen-ice-violet) 86%,
+      var(--ts-last-seen-ice-light) 93%,
+      var(--ts-last-seen-ice-violet)
+    );
+  }
+}
+
+/* =========================================================
+   Crystal corner facets
+   ========================================================= */
+
+@utility ts-last-seen-corner-facets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--_shape);
+    background:
+      linear-gradient(
+          90deg,
+          transparent,
+          var(--ts-last-seen-ice-cyan) 30%,
+          var(--ts-last-seen-ice-light) 50%,
+          transparent
+        )
+        8% 1px / 18% 1px no-repeat,
+      linear-gradient(
+          90deg,
+          transparent,
+          var(--ts-last-seen-ice-violet) 45%,
+          var(--ts-last-seen-ice-light) 60%,
+          transparent
+        )
+        91% calc(100% - 1px) / 20% 1px no-repeat;
+    filter: drop-shadow(0 0 4px var(--ts-last-seen-ice-blue));
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--_shape);
+    background:
+      linear-gradient(
+          135deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-cyan) 70%, transparent) 50%,
+          transparent 55%
+        )
+        left 35% / 16px 12px no-repeat,
+      linear-gradient(
+          35deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-blue) 70%, transparent) 50%,
+          transparent 55%
+        )
+        left 70% / 12px 15px no-repeat,
+      linear-gradient(
+          45deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-violet) 75%, transparent)
+            50%,
+          transparent 55%
+        )
+        right 32% / 15px 12px no-repeat,
+      linear-gradient(
+          145deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent) 50%,
+          transparent 55%
+        )
+        right 68% / 12px 15px no-repeat;
+  }
+
+  & > span {
+    --_cut-x: 34px;
+    --_cut-y: 34px;
+    --_facet-color: var(--ts-last-seen-ice-cyan);
+    --_facet-depth: var(--ts-rating-ice-night);
+
+    position: absolute;
+    width: min(30%, 190px);
+    height: min(42%, 95px);
+    clip-path: polygon(
+      var(--_cut-x) 0,
+      100% 0,
+      42% 34%,
+      0 100%,
+      0 var(--_cut-y)
+    );
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ts-last-seen-ice-light) 35%, transparent),
+      color-mix(in srgb, var(--_facet-color) 24%, transparent) 40%,
+      transparent 85%
+    );
+  }
+
+  & > span::before,
+  & > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  & svg {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  & .ts-last-seen-facet-depth {
+    fill: color-mix(in srgb, var(--_facet-depth) 42%, transparent);
+  }
+
+  & .ts-last-seen-facet-shade {
+    fill: color-mix(in srgb, var(--_facet-depth) 24%, transparent);
+  }
+
+  & .ts-last-seen-facet-lines,
+  & .ts-last-seen-facet-glints {
+    fill: none;
+    stroke: color-mix(in srgb, var(--_facet-color) 65%, transparent);
+    stroke-width: 0.7;
+  }
+
+  & .ts-last-seen-facet-glints {
+    stroke: color-mix(in srgb, var(--ts-last-seen-ice-light) 80%, transparent);
+    stroke-width: 1;
+  }
+
+  & > span::before {
+    clip-path: polygon(var(--_cut-x) 0, 100% 0, 42% 34%, 10% 27%);
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent),
+      color-mix(in srgb, var(--_facet-color) 18%, transparent) 50%,
+      transparent 90%
+    );
+  }
+
+  & > span::after {
+    clip-path: polygon(0 var(--_cut-y), 10% 27%, 42% 34%, 0 100%);
+    background: linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--_facet-color) 40%, transparent),
+      color-mix(in srgb, var(--ts-last-seen-ice-light) 18%, transparent) 42%,
+      transparent 80%
+    );
+  }
+
+  & > span:nth-child(1) {
+    top: 0;
+    left: 0;
+  }
+
+  & > span:nth-child(2) {
+    --_cut-x: 24px;
+    --_cut-y: 18px;
+    --_facet-color: var(--ts-last-seen-ice-violet);
+    --_facet-depth: var(--ts-rating-ice-violet);
+
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  & > span:nth-child(3) {
+    --_cut-x: 18px;
+    --_cut-y: 22px;
+
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  & > span:nth-child(4) {
+    --_cut-x: 36px;
+    --_cut-y: 30px;
+    --_facet-color: var(--ts-last-seen-ice-violet);
+    --_facet-depth: var(--ts-rating-ice-violet);
+
+    right: 0;
+    bottom: 0;
+    transform: scale(-1);
+  }
+}
+
+/* =========================================================
+   Heading
+   ========================================================= */
+
+@utility ts-last-seen-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 24px);
+
+  margin-bottom: 18px;
+
+  color: var(--ts-fg);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: "";
+    width: clamp(20px, 9vw, 120px);
+    height: 1px;
+    flex-shrink: 1;
+  }
+
+  &::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ts-last-seen-ice-blue) 55%,
+      var(--ts-last-seen-ice-light2) 88%,
+      transparent
+    );
+  }
+
+  &::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ts-last-seen-ice-light2) 12%,
+      var(--ts-last-seen-ice-violet2) 45%,
+      transparent
+    );
+  }
+}
+
+/* =========================================================
+   Scroll area / list
+   ========================================================= */
+
+@utility ts-last-seen-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(
+      in srgb,
+      var(--ts-last-seen-ice-blue) 40%,
+      transparent
+    )
+    transparent;
+}
+
+@utility ts-last-seen-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: max-content;
+  min-width: 100%;
+  gap: 20px;
+  padding: 6px;
+}
+
+@utility ts-last-seen-item {
+  position: relative;
+  flex: none;
+  width: var(--ts-last-seen-poster-width);
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    bottom: 12%;
+    right: -11px;
+    width: 1px;
+
+    pointer-events: none;
+
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--ts-last-seen-ice-blue) 30%, transparent) 25%,
+      var(--ts-last-seen-ice-cyan) 48%,
+      var(--ts-last-seen-ice-light2) 50%,
+      var(--ts-last-seen-ice-blue) 52%,
+      color-mix(in srgb, var(--ts-last-seen-ice-violet2) 20%, transparent) 75%,
+      transparent
+    );
+  }
+}
+
+/* =========================================================
+   Poster crystal frame
+   ========================================================= */
+
+@utility ts-last-seen-poster {
+  --_poster-shape: polygon(
+    7px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    4px 100%,
+    0 calc(100% - 4px),
+    0 7px
+  );
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 2px;
+
+  transition: transform 220ms ease;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--_poster-shape);
+    pointer-events: none;
+  }
+
+  /* polished ice frame */
+  &::before {
+    z-index: -1;
+
+    background: linear-gradient(
+      135deg,
+      var(--ts-last-seen-ice-light2) 0%,
+      var(--ts-last-seen-ice-cyan) 9%,
+      var(--ts-last-seen-ice-blue) 22%,
+      var(--ts-last-seen-shadow) 43%,
+      var(--ts-last-seen-ice-violet) 74%,
+      var(--ts-last-seen-ice-light) 92%,
+      var(--ts-last-seen-ice-blue) 100%
+    );
+  }
+
+  /* local reflections */
+  &::after {
+    background:
+      linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent),
+          transparent 48%
+        )
+        top left / 24px 24px no-repeat,
+      linear-gradient(
+          315deg,
+          color-mix(in srgb, var(--ts-last-seen-ice-violet) 42%, transparent),
+          transparent 50%
+        )
+        bottom right / 28px 28px no-repeat;
+
+    opacity: 0.65;
+    transition: opacity 220ms ease;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &:hover::after {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--ts-last-seen-ice-cyan);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+@utility ts-last-seen-poster-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    3px 100%,
+    0 calc(100% - 3px),
+    0 6px
+  );
 }
