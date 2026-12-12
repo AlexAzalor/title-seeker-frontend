@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useModal } from "@/hooks/use-modal";
 
-import { InfoIcon } from "lucide-react";
+import { InfoIcon, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -44,14 +44,6 @@ type Props = {
   filterKey: FilterEnum;
   subgenres?: MovieFilterItem[];
   isOwner: boolean;
-};
-
-const textColor = {
-  [FilterEnum.genre]: "movie-genre-text",
-  [FilterEnum.subgenre]: "movie-subgenre-text",
-  [FilterEnum.specification]: "movie-spec-text",
-  [FilterEnum.keyword]: "movie-keywords-text",
-  [FilterEnum.action_time]: "movie-act-time-text",
 };
 
 export const MovieFilter = ({
@@ -127,37 +119,34 @@ export const MovieFilter = ({
 
   return (
     <>
-      <div>
-        <div className="flex items-center gap-1">
+      <section
+        className="ts-filter-group w-full min-w-0"
+        data-filter-type={
+          filterKey === FilterEnum.action_time ? "action-time" : filterKey
+        }
+      >
+        <div className="ts-filter-heading flex min-h-10 items-center">
+          <Tag className="ts-filter-category-icon size-4" aria-hidden="true" />
           {isOwner && filterKey !== FilterEnum.subgenre ? (
             <Button
               variant="link"
               onClick={handleEdit}
-              className={cn(
-                "base-neon-text p-0 text-xl",
-                textColor[filterKey as keyof typeof textColor],
-              )}
+              className="p-0 text-left text-lg font-semibold text-inherit"
             >
               {t(`${filterKey}.name`)}
             </Button>
           ) : (
-            <p
-              className={cn(
-                "base-neon-text mb-1 text-xl",
-                textColor[filterKey as keyof typeof textColor],
-              )}
-            >
-              {t(`${filterKey}.name`)}
-            </p>
+            <p className="text-lg font-semibold">{t(`${filterKey}.name`)}</p>
           )}
 
           <TooltipWrapper content={t(`${filterKey}.description`)}>
-            <InfoIcon className="h-4 w-4" />
+            <InfoIcon className="ts-filter-info size-4" />
           </TooltipWrapper>
+          <span className="ts-filter-heading-line" aria-hidden="true" />
         </div>
 
         <FilterItemLink data={data} filterKey={filterKey} />
-      </div>
+      </section>
 
       {isOpen && (
         <CustomModal isOpen={isOpen} onClose={close}>

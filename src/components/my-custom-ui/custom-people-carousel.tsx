@@ -12,12 +12,14 @@ import type {
   MoviePersonOut,
 } from "@/orval_api/model";
 import { CopyButton } from "../movie/movie-page/components/copy-button";
+import { cn } from "@/lib/utils";
 
 type Props = {
   people: MovieActorOut[] | MoviePersonOut[];
   avatarURL: string;
   linkType: FilterEnum;
   type: "actors" | "directors";
+  itemClassName?: string;
 };
 
 export const CustomPeopleCarousel = ({
@@ -25,6 +27,7 @@ export const CustomPeopleCarousel = ({
   avatarURL,
   linkType,
   type,
+  itemClassName,
 }: Props) => {
   return (
     <Carousel opts={{ dragFree: true }} className="w-full lg:max-w-160">
@@ -32,7 +35,10 @@ export const CustomPeopleCarousel = ({
         {people.map((person) => (
           <CarouselItem
             key={person.key}
-            className="relative basis-auto pl-1 md:basis-1/2 lg:basis-1/5"
+            className={cn(
+              "relative basis-auto pl-1 md:basis-1/2 lg:basis-1/5",
+              itemClassName,
+            )}
           >
             <CopyButton label={person.full_name} className="absolute" />
             <PersonLink

@@ -246,8 +246,8 @@
 }
 
 :root {
-  /* Main background color */
-  @apply dark:bg-main-dark-bg;
+  /* Main background color (old design, superseded by the global Aurora background)
+  @apply dark:bg-main-dark-bg; */
 
   /* Shadcn colors */
   --radius: 0.625rem;
@@ -282,6 +282,39 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  --ts-rating-ice-highlight: #6b9cff;
+  --ts-rating-ice-sheen: #9fb2e8;
+  --ts-rating-ice-cyan: #176d96;
+  --ts-rating-ice-blue: #153b69;
+  --ts-rating-ice-blue-deep: #10324e;
+  --ts-rating-ice-indigo: #113d72;
+  --ts-rating-ice-violet: #372271;
+  --ts-rating-ice-violet-soft: #32235c;
+  --ts-rating-ice-night: #172a6d;
+  --ts-rating-ice-night-deep: #101356;
+  --ts-rating-ice-night-core: #16093d;
+  --ts-rating-ice-night-shadow: #0e1745;
+
+  /* 14% tint opacity = 86% transparency of the main material. */
+  --ts-rating-ice-surface-opacity: 75%;
+  --ts-rating-ice-surface-center-opacity: 30%;
+  /* Set to blur(8px) saturate(118%) to restore the optional frosted effect. */
+  --ts-rating-ice-backdrop: none;
+
+  --ts-last-seen-ice-light: #01020c;
+  --ts-last-seen-ice-light2: #ffffff;
+  --ts-last-seen-ice-blue: #779fdf;
+  --ts-last-seen-ice-cyan: #68c9ec;
+  --ts-last-seen-ice-violet: #0f0529;
+  --ts-last-seen-ice-violet2: #9c8bd9;
+
+  --ts-last-seen-surface: #b9c9eb;
+  --ts-last-seen-surface-deep: #8499ce;
+  --ts-last-seen-shadow: #495e9c;
+
+  --ts-last-seen-surface-opacity: 20%;
+  --ts-last-seen-poster-width: 100px;
 }
 
 .movie-duration {
@@ -684,4 +717,3344 @@
 .kb-editor-link-style a:hover {
   color: #209ce8;
   text-decoration: underline;
+}
+
+/* ==========================================================================
+   Title Seeker Design System (namespace: ts-)
+
+   Everything below is additive and opt-in: nothing here targets existing
+   elements, and no utility is applied anywhere by default.
+
+   - Tokens:    --ts-* CSS variables resolve per theme (:root = light, .dark = dark)
+   - Colors:    bg-ts-*, text-ts-*, border-ts-* ... via @theme inline
+   - Utilities: ts-surface-*, ts-border-*, ts-divider-*, ts-glow-*, ts-animate-* ...
+   ========================================================================== */
+
+/* Effect layers feed one shared box-shadow stack. They must not inherit, or a
+   glowing parent would leak its shadows into every nested surface. Each layer
+   keeps a fixed shadow count/inset order so shadow transitions interpolate. */
+@property --ts-fx-edge {
+  syntax: "*";
+  inherits: false;
+  initial-value:
+    inset 0 0 #0000,
+    inset 0 0 #0000,
+    0 0 #0000;
+}
+@property --ts-fx-glow {
+  syntax: "*";
+  inherits: false;
+  initial-value:
+    0 0 #0000,
+    0 0 #0000;
+}
+@property --ts-fx-inset {
+  syntax: "*";
+  inherits: false;
+  initial-value:
+    inset 0 0 #0000,
+    inset 0 0 #0000;
+}
+@property --ts-fx-highlight {
+  syntax: "*";
+  inherits: false;
+  initial-value: inset 0 0 #0000;
+}
+@property --ts-fx-elevation {
+  syntax: "*";
+  inherits: false;
+  initial-value:
+    0 0 #0000,
+    0 0 #0000;
+}
+@property --ts-fx-surface {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+/* Per-element overrides shared by every utility that draws a border/radius,
+   so tones, widths and radii compose regardless of class order. */
+@property --ts-border-current {
+  syntax: "*";
+  inherits: false;
+}
+@property --ts-border-width-current {
+  syntax: "*";
+  inherits: false;
+}
+@property --ts-radius-current {
+  syntax: "*";
+  inherits: false;
+}
+
+/* Stage 3: per-element accent/lit overrides (must not leak into children) */
+@property --ts-surface-layer {
+  syntax: "*";
+  inherits: false;
+}
+@property --ts-selected-layer {
+  syntax: "*";
+  inherits: false;
+}
+@property --ts-hover-border {
+  syntax: "*";
+  inherits: false;
+}
+@property --ts-selected-border {
+  syntax: "*";
+  inherits: false;
+}
+@property --ts-line-light-x {
+  syntax: "*";
+  inherits: false;
+}
+@property --ts-line-light-y {
+  syntax: "*";
+  inherits: false;
+}
+
+/* --- Theme-independent tokens ------------------------------------------- */
+:root {
+  /* Radius scale */
+  --ts-radius-xs: 4px;
+  --ts-radius-sm: 6px;
+  --ts-radius-md: 10px;
+  --ts-radius-lg: 14px;
+  --ts-radius-xl: 18px;
+  --ts-radius-2xl: 24px;
+  --ts-radius-full: 9999px;
+
+  /* Border widths */
+  --ts-border-width-subtle: 1px;
+  --ts-border-width: 1px;
+  --ts-border-width-emphasized: 1.5px;
+  --ts-border-width-marker: 3px;
+
+  /* Architectural primitives (override per element to configure) */
+  --ts-line-thickness: 1px;
+  --ts-line-extension: 64px;
+  --ts-line-extension-long: 128px;
+  --ts-line-length: 128px;
+  --ts-line-fade: 25%;
+  --ts-endpoint-size: 4px;
+  --ts-marker-size: 6px;
+  --ts-section-marker-width: 6px;
+  --ts-section-marker-height: 18px;
+  --ts-glow-radius: 8px;
+
+  /* Surface recipes */
+  --ts-glass-angle: 135deg;
+  --ts-glass-blur: 12px;
+  --ts-frosted-angle: 145deg;
+  --ts-frosted-blur: 18px;
+  --ts-frosted-saturate: 110%;
+  --ts-raised-angle: 145deg;
+
+  /* Interaction states */
+  --ts-state-hover-border-opacity: 0.45;
+  --ts-state-selected-border-opacity: 0.7;
+  --ts-state-disabled-opacity: 0.45;
+  --ts-state-hover-brightness: 1.06;
+  --ts-state-active-brightness: 0.97;
+  --ts-focus-ring-width: 2px;
+  --ts-focus-ring-offset: 2px;
+
+  /* Motion */
+  --ts-duration-instant: 100ms;
+  --ts-duration-fast: 150ms;
+  --ts-duration-default: 200ms;
+  --ts-duration-smooth: 300ms;
+  --ts-duration-surface: 400ms;
+  --ts-duration-theme: 500ms;
+  --ts-duration-extended: 800ms;
+  --ts-duration-atmospheric: 45s;
+  --ts-duration-aurora: 60s;
+  --ts-duration-breathing: 12s;
+  --ts-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ts-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ts-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ts-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ts-ease-atmospheric: cubic-bezier(0.45, 0, 0.55, 1);
+  --ts-motion-lift: 1px;
+  --ts-motion-press-scale: 0.98;
+}
+
+/* --- Light theme (default) ---------------------------------------------- */
+:root {
+  /* Base */
+  --ts-bg: #e6f0fc;
+  --ts-bg-secondary: #dce8f8;
+  --ts-bg-deep: #ceddf1;
+  --ts-surface: #f1f6fd;
+  --ts-surface-elevated: #f8faff;
+  --ts-surface-inset: #d8e4f4;
+  --ts-header: #d7e7f9;
+  --ts-fg: #162440;
+  --ts-fg-secondary: #435674;
+  --ts-fg-muted: #586d8a;
+  --ts-fg-disabled: #8293ac;
+
+  /* Accent */
+  --ts-primary: #5140d9;
+  --ts-primary-hover: #6251e8;
+  --ts-primary-active: #4130bc;
+  --ts-primary-fg: #ffffff;
+  --ts-cyan: #087dab;
+  --ts-blue: #2868d4;
+  --ts-violet: #7042d4;
+  --ts-highlight: #356eb8;
+  --ts-focus: #3976d8;
+
+  /* Semantic */
+  --ts-success: #187d56;
+  --ts-warning: #996015;
+  --ts-destructive: #c53045;
+  --ts-info: #2168bf;
+
+  /* Gradients */
+  --ts-gradient-brand: linear-gradient(
+    110deg,
+    #2868d4 0%,
+    #5140d9 50%,
+    #8038c9 100%
+  );
+  --ts-gradient-action: linear-gradient(
+    135deg,
+    #7564f4 0%,
+    #5742dd 55%,
+    #4935c7 100%
+  );
+  --ts-gradient-line: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(112, 66, 212, 0.15) 20%,
+    rgba(40, 104, 212, 0.45) 50%,
+    rgba(112, 66, 212, 0.15) 80%,
+    transparent 100%
+  );
+  --ts-gradient-line-vertical: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(112, 66, 212, 0.15) 20%,
+    rgba(40, 104, 212, 0.45) 50%,
+    rgba(112, 66, 212, 0.15) 80%,
+    transparent 100%
+  );
+
+  /* Aurora palette (tokens for the future animated background) */
+  --ts-aurora-cyan: #85d9f5;
+  --ts-aurora-blue: #8ab5f7;
+  --ts-aurora-violet: #b1a0f5;
+  --ts-aurora-purple: #d0a7ef;
+  --ts-aurora-cyan-opacity: 0.28;
+  --ts-aurora-blue-opacity: 0.22;
+  --ts-aurora-violet-opacity: 0.24;
+  --ts-aurora-purple-opacity: 0.18;
+  --ts-gradient-aurora: radial-gradient(
+      ellipse at 15% 15%,
+      rgba(177, 160, 245, 0.24),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 85% 20%,
+      rgba(133, 217, 245, 0.28),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 85% 85%,
+      rgba(208, 167, 239, 0.18),
+      transparent 45%
+    );
+
+  /* Particle palette */
+  --ts-particle-primary: #559bcf;
+  --ts-particle-secondary: #9174db;
+  --ts-particle-highlight: #76b5e1;
+  --ts-particle-opacity-min: 0.08;
+  --ts-particle-opacity-max: 0.3;
+
+  /* Borders */
+  --ts-border-subtle: #365e9a14;
+  --ts-border: #365e9a33;
+  --ts-border-strong: #3976d866;
+  --ts-border-illuminated: #3976d899;
+  --ts-border-violet: #7042d44d;
+  --ts-border-inset: #365e9a26;
+
+  /* Shadows & illumination. Glows are padded to two shadows (the second is a
+     no-op) so every layer has the same shape in both themes. */
+  --ts-shadow-elevation-1: 0 2px 6px rgba(43, 77, 125, 0.08),
+    0 6px 16px rgba(43, 77, 125, 0.06);
+  --ts-shadow-elevation-2: 0 4px 12px rgba(43, 77, 125, 0.12),
+    0 12px 32px rgba(43, 77, 125, 0.1);
+  --ts-shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --ts-shadow-inset: inset 2px 3px 8px rgba(70, 102, 150, 0.15),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.7);
+  --ts-shadow-glow-cyan: 0 0 12px rgba(8, 125, 171, 0.1), 0 0 #0000;
+  --ts-shadow-glow-violet: 0 0 12px rgba(112, 66, 212, 0.1), 0 0 #0000;
+  --ts-shadow-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 14px rgba(255, 255, 255, 0.25), 0 0 12px rgba(57, 118, 216, 0.1);
+  --ts-shadow-raised: 3px 4px 10px rgba(77, 108, 157, 0.16),
+    -2px -2px 6px rgba(255, 255, 255, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* Surfaces */
+  --ts-glass-from: #ffffffb3;
+  --ts-glass-to: #dbe8fa80;
+  --ts-glass-saturate: 115%;
+  --ts-glass-fallback-from: #f8fbfe;
+  --ts-glass-fallback-to: #e0ecfb;
+  --ts-frosted-from: #f5f9fff2;
+  --ts-frosted-to: #e5effceb;
+  --ts-frosted-fallback-from: #f4f9ff;
+  --ts-frosted-fallback-to: #e5effc;
+  --ts-raised-from: #f8fbff;
+  --ts-raised-to: #dfeaf9;
+  --ts-inset-bg: #dce7f6;
+}
+
+/* --- Dark theme (must stay after the :root block above) ----------------- */
+.dark {
+  /* Base */
+  --ts-bg: #0d0b21;
+  --ts-bg-secondary: #10132d;
+  --ts-bg-deep: #070b19;
+  --ts-surface: #131831;
+  --ts-surface-elevated: #1b2342;
+  --ts-surface-inset: #090e23;
+  --ts-header: #102039;
+  --ts-fg: #f0f4ff;
+  --ts-fg-secondary: #c3cce2;
+  --ts-fg-muted: #929cb9;
+  --ts-fg-disabled: #646d89;
+
+  /* Accent */
+  --ts-primary: #6550f5;
+  --ts-primary-hover: #7965ff;
+  --ts-primary-active: #4a36db;
+  --ts-primary-fg: #ffffff;
+  /* --ts-cyan: #57d9ff; */
+  --ts-cyan: #3fd4ff;
+  /* --ts-cyan: #3cd3ff; */
+  /* #3fd4ff82 */
+  /* --ts-blue: #4595f5; */
+  --ts-blue: #117dff;
+  --ts-violet: #8960ff;
+  --ts-highlight: #b8edff;
+  --ts-focus: #78caff;
+
+  /* Semantic */
+  --ts-success: #4ed6a0;
+  --ts-warning: #ffc36b;
+  --ts-destructive: #ff6b78;
+  --ts-info: #63baff;
+
+  /* Gradients */
+  --ts-gradient-brand: linear-gradient(
+    110deg,
+    #4595f5 0%,
+    #5b50f5 50%,
+    #a342f5 100%
+  );
+  --ts-gradient-action: linear-gradient(
+    135deg,
+    #7965ff 0%,
+    #5742ed 55%,
+    #4030c9 100%
+  );
+  --ts-gradient-line: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(121, 85, 255, 0.22) 20%,
+    rgba(87, 217, 255, 0.7) 50%,
+    rgba(121, 85, 255, 0.22) 80%,
+    transparent 100%
+  );
+  --ts-gradient-line-vertical: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(121, 85, 255, 0.22) 20%,
+    rgba(87, 217, 255, 0.7) 50%,
+    rgba(121, 85, 255, 0.22) 80%,
+    transparent 100%
+  );
+
+  /* Aurora palette (tokens for the future animated background) */
+  --ts-aurora-cyan: #00b9dd;
+  --ts-aurora-blue: #1759d4;
+  --ts-aurora-violet: #6531cf;
+  --ts-aurora-purple: #9829cf;
+  --ts-aurora-cyan-opacity: 0.22;
+  --ts-aurora-blue-opacity: 0.16;
+  --ts-aurora-violet-opacity: 0.2;
+  --ts-aurora-purple-opacity: 0.12;
+  --ts-gradient-aurora: radial-gradient(
+      ellipse at 15% 15%,
+      rgba(101, 49, 207, 0.2),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 85% 20%,
+      rgba(0, 185, 221, 0.22),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 85% 85%,
+      rgba(101, 49, 207, 0.16),
+      transparent 45%
+    );
+
+  /* Particle palette */
+  --ts-particle-primary: #64d9ff;
+  --ts-particle-secondary: #7955ff;
+  --ts-particle-highlight: #b8edff;
+  --ts-particle-opacity-min: 0.15;
+  --ts-particle-opacity-max: 0.6;
+
+  /* Borders */
+  --ts-border-subtle: #a4b8ff14;
+  --ts-border: #8daeff33;
+  --ts-border-strong: #78caff66;
+  --ts-border-illuminated: #78caffb3;
+  --ts-border-violet: #8960ff66;
+  --ts-border-inset: #8daeff26;
+
+  /* Shadows & illumination */
+  --ts-shadow-elevation-1: 0 2px 6px rgba(0, 0, 0, 0.2),
+    0 6px 16px rgba(0, 0, 0, 0.16);
+  --ts-shadow-elevation-2: 0 4px 12px rgba(0, 0, 0, 0.25),
+    0 12px 32px rgba(0, 0, 0, 0.24);
+  --ts-shadow-highlight: inset 0 1px 0 rgba(184, 237, 255, 0.12);
+  --ts-shadow-inset: inset 0 2px 6px rgba(0, 0, 0, 0.35),
+    inset 0 -1px 0 rgba(141, 174, 255, 0.08);
+  --ts-shadow-glow-cyan: 0 0 8px rgba(87, 217, 255, 0.16),
+    0 0 24px rgba(87, 217, 255, 0.08);
+  --ts-shadow-glow-violet: 0 0 8px rgba(137, 96, 255, 0.18),
+    0 0 24px rgba(137, 96, 255, 0.08);
+  --ts-shadow-edge: inset 0 1px 0 rgba(184, 237, 255, 0.25),
+    inset 0 0 14px rgba(87, 217, 255, 0.06), 0 0 12px rgba(87, 217, 255, 0.12);
+  --ts-shadow-raised: 3px 4px 10px rgba(0, 0, 0, 0.28),
+    inset 0 1px 1px rgba(184, 237, 255, 0.12);
+
+  /* Surfaces */
+  --ts-glass-from: #18254280;
+  --ts-glass-to: #10132d99;
+  --ts-glass-saturate: 120%;
+  --ts-glass-fallback-from: #131832;
+  --ts-glass-fallback-to: #0f1028;
+  --ts-frosted-from: #18213ceb;
+  --ts-frosted-to: #10152ce6;
+  --ts-frosted-fallback-from: #171f3a;
+  --ts-frosted-fallback-to: #10142b;
+  --ts-raised-from: #222c4d;
+  --ts-raised-to: #131b35;
+  --ts-inset-bg: #090e23;
+}
+
+/* --- Derived tokens (re-resolved wherever :root or .dark applies) -------
+   Components should read --ts-accent* instead of --ts-primary*. Future
+   entity accents (Movies, TV Series, Anime, Games) only need to override
+   these few variables on a wrapper, not the whole design system. */
+:root,
+.dark {
+  --ts-accent: var(--ts-primary);
+  --ts-accent-hover: var(--ts-primary-hover);
+  --ts-accent-active: var(--ts-primary-active);
+  --ts-accent-fg: var(--ts-primary-fg);
+  --ts-accent-gradient: var(--ts-gradient-action);
+
+  --ts-border-hover: color-mix(
+    in srgb,
+    var(--ts-focus) calc(var(--ts-state-hover-border-opacity) * 100%),
+    transparent
+  );
+  --ts-border-selected: color-mix(
+    in srgb,
+    var(--ts-focus) calc(var(--ts-state-selected-border-opacity) * 100%),
+    transparent
+  );
+
+  --ts-line-color: var(--ts-border-strong);
+  --ts-marker-color: var(--ts-border-illuminated);
+  --ts-endpoint-color: var(--ts-cyan);
+  --ts-section-marker-bg: linear-gradient(
+      115deg,
+      transparent 25%,
+      color-mix(in srgb, white 65%, transparent) 48%,
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, white 55%, var(--ts-cyan)),
+      var(--ts-cyan) 48%,
+      var(--ts-blue)
+    );
+}
+
+/* --- Tailwind color mapping: bg-ts-surface, text-ts-fg-muted, ... ------- */
+@theme inline {
+  --color-ts-bg: var(--ts-bg);
+  --color-ts-bg-secondary: var(--ts-bg-secondary);
+  --color-ts-bg-deep: var(--ts-bg-deep);
+  --color-ts-surface: var(--ts-surface);
+  --color-ts-surface-elevated: var(--ts-surface-elevated);
+  --color-ts-surface-inset: var(--ts-surface-inset);
+  --color-ts-header: var(--ts-header);
+  --color-ts-fg: var(--ts-fg);
+  --color-ts-fg-secondary: var(--ts-fg-secondary);
+  --color-ts-fg-muted: var(--ts-fg-muted);
+  --color-ts-fg-disabled: var(--ts-fg-disabled);
+
+  --color-ts-primary: var(--ts-primary);
+  --color-ts-primary-hover: var(--ts-primary-hover);
+  --color-ts-primary-active: var(--ts-primary-active);
+  --color-ts-primary-fg: var(--ts-primary-fg);
+  --color-ts-accent: var(--ts-accent);
+  --color-ts-accent-hover: var(--ts-accent-hover);
+  --color-ts-accent-active: var(--ts-accent-active);
+  --color-ts-accent-fg: var(--ts-accent-fg);
+  --color-ts-cyan: var(--ts-cyan);
+  --color-ts-blue: var(--ts-blue);
+  --color-ts-violet: var(--ts-violet);
+  --color-ts-highlight: var(--ts-highlight);
+  --color-ts-focus: var(--ts-focus);
+
+  --color-ts-success: var(--ts-success);
+  --color-ts-warning: var(--ts-warning);
+  --color-ts-destructive: var(--ts-destructive);
+  --color-ts-info: var(--ts-info);
+
+  --color-ts-border-subtle: var(--ts-border-subtle);
+  --color-ts-border: var(--ts-border);
+  --color-ts-border-strong: var(--ts-border-strong);
+  --color-ts-border-illuminated: var(--ts-border-illuminated);
+  --color-ts-border-violet: var(--ts-border-violet);
+  --color-ts-border-inset: var(--ts-border-inset);
+
+  --ease-ts-standard: var(--ts-ease-standard);
+  --ease-ts-smooth: var(--ts-ease-smooth);
+  --ease-ts-enter: var(--ts-ease-enter);
+  --ease-ts-exit: var(--ts-ease-exit);
+  --ease-ts-atmospheric: var(--ts-ease-atmospheric);
+}
+
+/* --- Radius: ts-radius-lg ------------------------------------------------ */
+@utility ts-radius-xs {
+  --ts-radius-current: var(--ts-radius-xs);
+  border-radius: var(--ts-radius-current);
+}
+@utility ts-radius-sm {
+  --ts-radius-current: var(--ts-radius-sm);
+  border-radius: var(--ts-radius-current);
+}
+@utility ts-radius-md {
+  --ts-radius-current: var(--ts-radius-md);
+  border-radius: var(--ts-radius-current);
+}
+@utility ts-radius-lg {
+  --ts-radius-current: var(--ts-radius-lg);
+  border-radius: var(--ts-radius-current);
+}
+@utility ts-radius-xl {
+  --ts-radius-current: var(--ts-radius-xl);
+  border-radius: var(--ts-radius-current);
+}
+@utility ts-radius-2xl {
+  --ts-radius-current: var(--ts-radius-2xl);
+  border-radius: var(--ts-radius-current);
+}
+@utility ts-radius-full {
+  --ts-radius-current: var(--ts-radius-full);
+  border-radius: var(--ts-radius-current);
+}
+
+/* --- Borders: tone + width, all sides, no background/shadow ------------- */
+@utility ts-border {
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current, var(--ts-border));
+}
+@utility ts-border-subtle {
+  --ts-border-current: var(--ts-border-subtle);
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width-subtle));
+  border-color: var(--ts-border-current);
+}
+@utility ts-border-strong {
+  --ts-border-current: var(--ts-border-strong);
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current);
+}
+@utility ts-border-illuminated {
+  --ts-border-current: var(--ts-border-illuminated);
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current);
+}
+@utility ts-border-violet {
+  --ts-border-current: var(--ts-border-violet);
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current);
+}
+/* Width modifier (1.5px); combine with any tone above */
+@utility ts-border-emphasized {
+  --ts-border-width-current: var(--ts-border-width-emphasized);
+  border-style: solid;
+  border-width: var(--ts-border-width-current);
+  border-color: var(--ts-border-current, var(--ts-border));
+}
+
+/* --- Illumination: independently composable box-shadow layers ----------- */
+@utility ts-elevation-1 {
+  --ts-fx-elevation: var(--ts-shadow-elevation-1);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+@utility ts-elevation-2 {
+  --ts-fx-elevation: var(--ts-shadow-elevation-2);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+@utility ts-inner-highlight {
+  --ts-fx-highlight: var(--ts-shadow-highlight);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+@utility ts-inset-shadow {
+  --ts-fx-inset: var(--ts-shadow-inset);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+@utility ts-glow-cyan {
+  --ts-fx-glow: var(--ts-shadow-glow-cyan);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+@utility ts-glow-violet {
+  --ts-fx-glow: var(--ts-shadow-glow-violet);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+/* Illuminated border tone + inner/outer light; adds no background */
+@utility ts-edge-illuminated {
+  --ts-border-current: var(--ts-border-illuminated);
+  --ts-fx-edge: var(--ts-shadow-edge);
+  border-color: var(--ts-border-current);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+
+/* --- Surfaces ------------------------------------------------------------ */
+/* Translucent cards, secondary panels, lightweight containers */
+@utility ts-surface-glass {
+  background-image: linear-gradient(
+    var(--ts-glass-angle),
+    var(--ts-glass-from),
+    var(--ts-glass-to)
+  );
+  -webkit-backdrop-filter: blur(var(--ts-glass-blur))
+    saturate(var(--ts-glass-saturate));
+  backdrop-filter: blur(var(--ts-glass-blur)) saturate(var(--ts-glass-saturate));
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current, var(--ts-border));
+  border-radius: var(--ts-radius-current, var(--ts-radius-lg));
+  --ts-fx-surface: var(--ts-shadow-elevation-1), var(--ts-shadow-highlight);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-image: linear-gradient(
+      var(--ts-glass-angle),
+      var(--ts-glass-fallback-from),
+      var(--ts-glass-fallback-to)
+    );
+  }
+}
+
+/**
+ * Asymmetric crystal surface with procedural mineral veins,
+ * irregular facets and subtle internal material reflections.
+ */
+@utility ts-surface-crystal {
+  --ts-crystal-cut-tl-x: 24px;
+  --ts-crystal-cut-tl-y: 16px;
+
+  --ts-crystal-cut-tr-x: 8px;
+  --ts-crystal-cut-tr-y: 6px;
+
+  --ts-crystal-cut-br-x: 28px;
+  --ts-crystal-cut-br-y: 18px;
+
+  --ts-crystal-cut-bl-x: 12px;
+  --ts-crystal-cut-bl-y: 10px;
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--ts-crystal-padding, 18px 22px);
+  overflow: hidden;
+
+  /* Asymmetric crystal silhouette */
+  clip-path: polygon(
+    min(var(--ts-crystal-cut-tl-x), 20%) 0,
+    calc(100% - min(var(--ts-crystal-cut-tr-x), 20%)) 0,
+
+    100% min(var(--ts-crystal-cut-tr-y), 25%),
+    100% calc(100% - min(var(--ts-crystal-cut-br-y), 25%)),
+    calc(100% - min(var(--ts-crystal-cut-br-x), 20%)) 100%,
+    min(var(--ts-crystal-cut-bl-x), 20%) 100%,
+
+    0 calc(100% - min(var(--ts-crystal-cut-bl-y), 25%)),
+    0 min(var(--ts-crystal-cut-tl-y), 25%)
+  );
+
+  /* #172a6d */
+  /* Base crystal material */
+  --ts-surface-color: #090e1e;
+  /* --ts-surface-color: #081850; */
+  background-color: color-mix(
+    in srgb,
+    var(--ts-surface-color) var(--ts-crystal-surface-opacity, 78%),
+    transparent
+  );
+
+  background-image: linear-gradient(
+      118deg,
+      color-mix(in srgb, var(--ts-blue) 14%, transparent),
+      transparent 32%,
+      color-mix(in srgb, var(--ts-surface-elevated) 8%, transparent) 55%,
+      transparent 74%,
+      color-mix(in srgb, var(--ts-violet) 12%, transparent)
+    ),
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in srgb, var(--ts-cyan) 10%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--ts-violet) 12%, transparent),
+      transparent 55%
+    );
+
+  -webkit-backdrop-filter: blur(8px) saturate(110%);
+  backdrop-filter: blur(8px) saturate(110%);
+
+  /* No continuous inner frame or external glow. */
+  border: none;
+
+  /* Subtle engraved typography */
+  text-shadow:
+    0 1px 1px color-mix(in srgb, var(--ts-bg-deep) 35%, transparent),
+    0 -1px 0 color-mix(in srgb, var(--ts-fg) 8%, transparent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* =========================================
+     PROCEDURAL CRYSTAL TEXTURE
+     Mineral veins and micro-relief.
+     ========================================= */
+
+  &::before {
+    /* Visual pattern */
+    opacity: var(--ts-crystal-texture-opacity, 0.25);
+    mix-blend-mode: soft-light;
+
+    /*
+    Параметр	Що змінює
+    baseFrequency='.004 .012' 	Великі, витягнуті нерівності, схожі на мармур.
+    baseFrequency='.009 .027' 	Середні нерівномірні прожилки.
+    baseFrequency='.025 .045' 	Дрібніші нерівності, схожі на структуру льоду.
+    numOctaves='2' 	 Простіша та м'якша текстура.
+    numOctaves='5' 	 Складніша та деталізованіша текстура.
+    seed='17' 	Випадкова конфігурація візерунка.
+
+    */
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='280' viewBox='0 0 760 280'%3E%3Cfilter id='crystal' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .009' numOctaves='4' seed='17' result='noise'/%3E%3CfeColorMatrix in='noise' type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0' result='height'/%3E%3CfeComponentTransfer in='height' result='veins'%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 .05 .65 .09 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeOffset in='veins' dx='1.3' dy='1.6' result='offset'/%3E%3CfeColorMatrix in='offset' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0' result='recess'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='23' result='grain'/%3E%3CfeColorMatrix in='grain' type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 .22' result='microtexture'/%3E%3CfeMerge%3E%3CfeMergeNode in='microtexture'/%3E%3CfeMergeNode in='recess'/%3E%3CfeMergeNode in='veins'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='760' height='280' filter='url(%23crystal)'/%3E%3C/svg%3E");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  /* =========================================
+     LOCAL CRYSTAL FACETS
+     Independent cuts and internal reflections.
+     ========================================= */
+
+  &::after {
+    opacity: var(--ts-crystal-reflection-intensity, 0.85);
+
+    background:
+      /* Upper-left broad angled facet */
+      linear-gradient(
+          142deg,
+          transparent 23%,
+          color-mix(in srgb, var(--ts-cyan) 15%, transparent) 24%,
+          color-mix(in srgb, var(--ts-blue) 7%, transparent) 48%,
+          transparent 49%
+        )
+        top left / 110px 65px no-repeat,
+      /* Upper-left narrow polished cut */
+        linear-gradient(
+          142deg,
+          transparent 32%,
+          color-mix(in srgb, var(--ts-fg) 26%, transparent) 33%,
+          color-mix(in srgb, var(--ts-cyan) 10%, transparent) 36%,
+          transparent 37%
+        )
+        top left / 65px 42px no-repeat,
+      /* Small upper-right facet */
+        linear-gradient(
+          218deg,
+          color-mix(in srgb, var(--ts-violet) 12%, transparent),
+          transparent 52%
+        )
+        top right / 95px 45px no-repeat,
+      /* Lower-right large crystal cut */
+        linear-gradient(
+          322deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-violet) 18%, transparent) 19%,
+          color-mix(in srgb, var(--ts-blue) 6%, transparent) 43%,
+          transparent 44%
+        )
+        bottom right / 145px 70px no-repeat,
+      /* Lower-right thin reflection */
+        linear-gradient(
+          322deg,
+          transparent 28%,
+          color-mix(in srgb, var(--ts-fg) 22%, transparent) 29%,
+          color-mix(in srgb, var(--ts-violet) 8%, transparent) 32%,
+          transparent 33%
+        )
+        bottom right / 90px 50px no-repeat,
+      /* Lower-left irregular facet */
+        linear-gradient(
+          38deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-blue) 11%, transparent) 19%,
+          transparent 55%
+        )
+        bottom left / 80px 48px no-repeat,
+      /* Broad internal mineral plane */
+        linear-gradient(
+          158deg,
+          transparent 12%,
+          color-mix(in srgb, var(--ts-fg) 3%, transparent) 13%,
+          color-mix(in srgb, var(--ts-blue) 4%, transparent) 29%,
+          transparent 30%
+        )
+        top left / 70% 100% no-repeat,
+      /* Secondary internal plane */
+        linear-gradient(
+          148deg,
+          transparent 62%,
+          color-mix(in srgb, var(--ts-violet) 5%, transparent) 63%,
+          color-mix(in srgb, var(--ts-fg) 3%, transparent) 79%,
+          transparent 80%
+        )
+        bottom right / 75% 100% no-repeat;
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-color: color-mix(in srgb, var(--ts-surface) 92%, transparent);
+  }
+}
+
+/* Content-heavy panels, navigation surfaces, anything needing readability */
+@utility ts-surface-frosted {
+  background-image: linear-gradient(
+    var(--ts-frosted-angle),
+    var(--ts-frosted-from),
+    var(--ts-frosted-to)
+  );
+  -webkit-backdrop-filter: blur(var(--ts-frosted-blur))
+    saturate(var(--ts-frosted-saturate));
+  backdrop-filter: blur(var(--ts-frosted-blur))
+    saturate(var(--ts-frosted-saturate));
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current, var(--ts-border));
+  border-radius: var(--ts-radius-current, var(--ts-radius-xl));
+  --ts-fx-surface: var(--ts-shadow-elevation-2), var(--ts-shadow-highlight);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-image: linear-gradient(
+      var(--ts-frosted-angle),
+      var(--ts-frosted-fallback-from),
+      var(--ts-frosted-fallback-to)
+    );
+  }
+}
+
+/* Buttons, selectors, interactive cards. Lifts on hover, presses on active */
+@utility ts-surface-raised {
+  background-image: var(--ts-surface-layer, none),
+    linear-gradient(
+      var(--ts-raised-angle),
+      var(--ts-raised-from) 0%,
+      var(--ts-raised-to) 100%
+    );
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current, var(--ts-border));
+  border-radius: var(--ts-radius-current, var(--ts-radius-md));
+  --ts-fx-surface: var(--ts-shadow-raised);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+      translate: 0 calc(var(--ts-motion-lift) * -1);
+    }
+  }
+  &:active:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    translate: 0 0;
+    --ts-fx-surface: var(--ts-shadow-inset);
+  }
+}
+
+/* Inputs, recessed controls, slider tracks, selected elements */
+@utility ts-surface-inset {
+  background-color: var(--ts-inset-bg);
+  background-image: var(--ts-surface-layer, none);
+  border-style: solid;
+  border-width: var(--ts-border-width-current, var(--ts-border-width));
+  border-color: var(--ts-border-current, var(--ts-border-inset));
+  border-radius: var(--ts-radius-current, var(--ts-radius-md));
+  --ts-fx-surface: var(--ts-shadow-inset);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+
+/* --- Interaction states (opt-in, works with any surface) ---------------- */
+@utility ts-interactive {
+  &:focus-visible {
+    outline: var(--ts-focus-ring-width) solid var(--ts-focus);
+    outline-offset: var(--ts-focus-ring-offset);
+  }
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+      --ts-border-current: var(--ts-hover-border, var(--ts-border-hover));
+      border-color: var(--ts-border-current);
+      filter: brightness(var(--ts-state-hover-brightness));
+    }
+  }
+  &:active:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    filter: brightness(var(--ts-state-active-brightness));
+  }
+  &:is(
+      [aria-selected="true"],
+      [aria-pressed="true"],
+      [aria-checked="true"],
+      [data-state="on"],
+      [data-state="checked"],
+      [data-state="active"],
+      [data-state="open"],
+      [data-selected="true"]
+    ) {
+    --ts-border-current: var(--ts-selected-border, var(--ts-border-selected));
+    --ts-surface-layer: var(
+      --ts-selected-layer,
+      linear-gradient(
+        color-mix(
+          in srgb,
+          var(--ts-accent) var(--ts-tint-strength),
+          transparent
+        ),
+        color-mix(
+          in srgb,
+          var(--ts-accent) var(--ts-tint-strength),
+          transparent
+        )
+      )
+    );
+    border-color: var(--ts-border-current);
+  }
+  &:is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    opacity: var(--ts-state-disabled-opacity);
+    cursor: not-allowed;
+  }
+}
+
+/* --- Gradients ----------------------------------------------------------- */
+@utility ts-text-gradient-brand {
+  background-image: var(--ts-gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility ts-bg-gradient-brand {
+  background-image: var(--ts-gradient-brand);
+}
+@utility ts-bg-gradient-action {
+  background-image: var(--ts-accent-gradient);
+}
+
+/* --- Architectural primitives (decorative: never intercept pointer events)
+   Extended borders reach beyond the box; wrap full-bleed elements in an
+   ancestor with overflow-x-clip to avoid horizontal page overflow. ------- */
+@utility ts-divider-horizontal {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: var(--ts-line-thickness);
+  background-image: var(--ts-line-light-x, none), var(--ts-gradient-line);
+  pointer-events: none;
+}
+@utility ts-divider-vertical {
+  display: block;
+  flex-shrink: 0;
+  align-self: stretch;
+  width: var(--ts-line-thickness);
+  height: 100%;
+  background-image: var(--ts-line-light-y, none),
+    var(--ts-gradient-line-vertical);
+  pointer-events: none;
+}
+/* Fixed-length lines (--ts-line-length) */
+@utility ts-line-horizontal {
+  display: block;
+  flex-shrink: 0;
+  width: var(--ts-line-length);
+  height: var(--ts-line-thickness);
+  background-image: var(--ts-line-light-x, none), var(--ts-gradient-line);
+  pointer-events: none;
+}
+@utility ts-line-vertical {
+  display: block;
+  flex-shrink: 0;
+  width: var(--ts-line-thickness);
+  height: var(--ts-line-length);
+  background-image: var(--ts-line-light-y, none),
+    var(--ts-gradient-line-vertical);
+  pointer-events: none;
+}
+/* Top/bottom edge lines continue past the left/right sides. Uses ::before/::after */
+@utility ts-border-extended-x {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--ts-line-extension) * -1);
+    right: calc(var(--ts-line-extension) * -1);
+    height: var(--ts-line-thickness);
+    background-repeat: no-repeat;
+    background-size:
+      var(--ts-line-extension) 100%,
+      var(--ts-line-extension) 100%;
+    background-position:
+      left center,
+      right center;
+    background-image: linear-gradient(
+        to right,
+        transparent 0,
+        var(--ts-line-color) var(--ts-line-fade)
+      ),
+      linear-gradient(
+        to left,
+        transparent 0,
+        var(--ts-line-color) var(--ts-line-fade)
+      );
+    pointer-events: none;
+  }
+  &::before {
+    top: calc(var(--ts-line-thickness) * -1);
+  }
+  &::after {
+    bottom: calc(var(--ts-line-thickness) * -1);
+  }
+}
+/* Left/right edge lines continue past the top/bottom. Uses ::before/::after */
+@utility ts-border-extended-y {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--ts-line-extension) * -1);
+    bottom: calc(var(--ts-line-extension) * -1);
+    width: var(--ts-line-thickness);
+    background-repeat: no-repeat;
+    background-size:
+      100% var(--ts-line-extension),
+      100% var(--ts-line-extension);
+    background-position:
+      center top,
+      center bottom;
+    background-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        var(--ts-line-color) var(--ts-line-fade)
+      ),
+      linear-gradient(
+        to top,
+        transparent 0,
+        var(--ts-line-color) var(--ts-line-fade)
+      );
+    pointer-events: none;
+  }
+  &::before {
+    left: calc(var(--ts-line-thickness) * -1);
+  }
+  &::after {
+    right: calc(var(--ts-line-thickness) * -1);
+  }
+}
+/* Longer extension (128px); any value works via [--ts-line-extension:96px] */
+@utility ts-line-long {
+  --ts-line-extension: var(--ts-line-extension-long);
+}
+/* 6px crosshair centered on its top/left offsets, e.g. "ts-intersection top-0 left-0" */
+@utility ts-intersection {
+  position: absolute;
+  display: block;
+  width: var(--ts-marker-size);
+  height: var(--ts-marker-size);
+  translate: -50% -50%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size:
+    100% var(--ts-line-thickness),
+    var(--ts-line-thickness) 100%;
+  background-image: linear-gradient(
+      var(--ts-marker-color),
+      var(--ts-marker-color)
+    ),
+    linear-gradient(var(--ts-marker-color), var(--ts-marker-color));
+  pointer-events: none;
+}
+/* 4px glowing dot, e.g. at the tip of an extended line */
+@utility ts-endpoint {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--ts-endpoint-size);
+  height: var(--ts-endpoint-size);
+  border-radius: var(--ts-radius-full);
+  background-color: var(--ts-endpoint-color);
+  --ts-fx-glow: 0 0 var(--ts-glow-radius)
+    color-mix(in srgb, var(--ts-endpoint-color) 70%, transparent);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+  pointer-events: none;
+}
+/* Put on a heading to prefix it with a glowing crystal marker */
+@utility ts-section-marker {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: var(--ts-section-marker-width);
+    height: var(--ts-section-marker-height);
+    border-radius: 2px;
+    background-image: var(--ts-section-marker-bg);
+    box-shadow:
+      inset 1px 0 0 color-mix(in srgb, white 60%, transparent),
+      inset -1px 0 0 color-mix(in srgb, var(--ts-blue) 45%, transparent),
+      0 0 4px color-mix(in srgb, var(--ts-cyan) 65%, transparent),
+      0 0 var(--ts-glow-radius)
+        color-mix(in srgb, var(--ts-cyan) 35%, transparent);
+  }
+}
+
+/* --- Motion (opt-in; transform/opacity first, never `transition: all`) --- */
+@keyframes ts-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ts-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes ts-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-3%, 2%, 0) scale(1.08);
+  }
+}
+
+@utility ts-transition-interactive {
+  transition-property: translate, scale, filter, border-color, background-color,
+    color, box-shadow, opacity;
+  transition-duration: var(--ts-duration-default);
+  transition-timing-function: var(--ts-ease-standard);
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+  }
+}
+@utility ts-transition-surface {
+  transition-property: translate, filter, border-color, background-color,
+    box-shadow, opacity;
+  transition-duration: var(--ts-duration-surface);
+  transition-timing-function: var(--ts-ease-smooth);
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+  }
+}
+@utility ts-transition-border {
+  transition-property: border-color, outline-color;
+  transition-duration: var(--ts-duration-default);
+  transition-timing-function: var(--ts-ease-standard);
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+  }
+}
+/* Soft illumination: pair with hover:ts-glow-cyan, hover:ts-edge-illuminated ... */
+@utility ts-transition-glow {
+  transition-property: box-shadow, opacity;
+  transition-duration: var(--ts-duration-smooth);
+  transition-timing-function: var(--ts-ease-smooth);
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+  }
+}
+/* Subtle elevation: 1px lift on hover, back on press (max displacement 2px) */
+@utility ts-hover-lift {
+  @media (hover: hover) {
+    &:hover:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+      translate: 0 calc(var(--ts-motion-lift) * -1);
+    }
+  }
+  &:active:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    translate: 0 0;
+  }
+}
+@utility ts-press-scale {
+  &:active:where(:not(:disabled, [aria-disabled="true"], [data-disabled])) {
+    scale: var(--ts-motion-press-scale);
+  }
+}
+@utility ts-animate-fade-in {
+  animation: ts-fade-in var(--ts-duration-smooth) var(--ts-ease-enter) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+/* 12s opacity 0.65 -> 1 -> 0.65, seamless loop */
+@utility ts-animate-breathe {
+  animation: ts-breathe var(--ts-duration-breathing) var(--ts-ease-atmospheric)
+    infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+/* Slow transform-only drift for a decorative gradient layer (45s) */
+@utility ts-animate-drift {
+  animation: ts-drift var(--ts-duration-atmospheric) var(--ts-ease-atmospheric)
+    infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+/* Same drift at aurora speed (60s) */
+@utility ts-animate-drift-aurora {
+  animation: ts-drift var(--ts-duration-aurora) var(--ts-ease-atmospheric)
+    infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Stage 2: Global background (see components/layout/background)
+   ========================================================================== */
+
+/* Static, theme-aware fallback for the Aurora canvas: shown before the first
+   WebGL frame, when WebGL is unavailable, or after a lost context. */
+@utility ts-background-fallback {
+  background-color: var(--ts-bg);
+  background-image: radial-gradient(
+      ellipse at 50% 50%,
+      transparent 35%,
+      color-mix(in srgb, var(--ts-bg-deep) 70%, transparent) 100%
+    ),
+    var(--ts-gradient-aurora),
+    linear-gradient(180deg, var(--ts-bg) 0%, var(--ts-bg-secondary) 100%);
+}
+
+/* ==========================================================================
+   Stage 3: Global UI components
+   Extensions of the Stage 1 Design System used by the Header and the shared
+   shadcn/ui components. All utilities stay opt-in and composable.
+   ========================================================================== */
+
+/* Strength of tints/illumination per theme: strong in dark, soft in light */
+:root {
+  --ts-tint-strength: 14%;
+  --ts-edge-light-strength: 0.55;
+}
+.dark {
+  --ts-tint-strength: 24%;
+  --ts-edge-light-strength: 1;
+}
+
+/* --- Interaction ---------------------------------------------------------- */
+/* The one focus ring for every shared control (replaces shadcn ring classes) */
+@utility ts-focus-ring {
+  &:focus-visible {
+    outline: var(--ts-focus-ring-width) solid var(--ts-focus);
+    outline-offset: var(--ts-focus-ring-offset);
+  }
+}
+
+/* Highlighted/selected row inside menus, selects and command lists */
+@utility ts-menu-item {
+  border-radius: var(--ts-radius-sm);
+  transition-property: background-color, color;
+  transition-duration: var(--ts-duration-fast);
+  transition-timing-function: var(--ts-ease-standard);
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+  }
+  &:is([data-highlighted], [data-selected="true"], [data-state="open"]) {
+    background-color: color-mix(
+      in srgb,
+      var(--ts-accent) var(--ts-tint-strength),
+      transparent
+    );
+    color: var(--ts-fg);
+  }
+}
+
+/* --- Accent variants for raised/inset surfaces ----------------------------
+   Tint, border and (for cyan/violet) glow in one class. They only set
+   variables read by ts-surface-raised, ts-surface-inset and ts-interactive. */
+@utility ts-accent-cyan {
+  --ts-surface-layer: none;
+  --ts-selected-layer: none;
+  --ts-border-current: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--ts-cyan) 80%, white) 80%,
+    transparent
+  );
+  --ts-hover-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--ts-cyan) 65%, white) 65%,
+    transparent
+  );
+  --ts-selected-border: var(--ts-hover-border);
+  --ts-fx-edge: inset 0 0 17px 8px
+      color-mix(
+        in srgb,
+        var(--ts-cyan) calc(var(--ts-edge-light-strength) * 45%),
+        transparent
+      ),
+    0 0 6px
+      color-mix(
+        in srgb,
+        var(--ts-cyan) calc(var(--ts-edge-light-strength) * 30%),
+        transparent
+      );
+  --ts-fx-glow: var(--ts-shadow-glow-cyan);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+@utility ts-accent-violet {
+  --ts-surface-layer: linear-gradient(
+    color-mix(in srgb, var(--ts-violet) var(--ts-tint-strength), transparent),
+    color-mix(in srgb, var(--ts-violet) var(--ts-tint-strength), transparent)
+  );
+  --ts-selected-layer: var(--ts-surface-layer);
+  --ts-border-current: color-mix(in srgb, var(--ts-violet) 65%, transparent);
+  --ts-hover-border: color-mix(in srgb, var(--ts-violet) 90%, transparent);
+  --ts-selected-border: var(--ts-hover-border);
+  --ts-fx-glow: var(--ts-shadow-glow-violet);
+  box-shadow: var(--ts-fx-edge), var(--ts-fx-glow), var(--ts-fx-inset),
+    var(--ts-fx-highlight), var(--ts-fx-elevation), var(--ts-fx-surface);
+}
+/* Primary action: solid accent gradient (follows --ts-accent-* overrides) */
+@utility ts-accent-action {
+  --ts-surface-layer: var(--ts-accent-gradient);
+  --ts-selected-layer: var(--ts-surface-layer);
+  --ts-border-current: color-mix(
+    in srgb,
+    var(--ts-accent-hover) 70%,
+    transparent
+  );
+  --ts-hover-border: var(--ts-accent-hover);
+  --ts-selected-border: var(--ts-accent-hover);
+  color: var(--ts-accent-fg);
+}
+@utility ts-accent-destructive {
+  --ts-surface-layer: linear-gradient(
+    color-mix(
+      in srgb,
+      var(--ts-destructive) var(--ts-tint-strength),
+      transparent
+    ),
+    color-mix(
+      in srgb,
+      var(--ts-destructive) var(--ts-tint-strength),
+      transparent
+    )
+  );
+  --ts-selected-layer: var(--ts-surface-layer);
+  --ts-border-current: color-mix(
+    in srgb,
+    var(--ts-destructive) 55%,
+    transparent
+  );
+  --ts-hover-border: color-mix(in srgb, var(--ts-destructive) 85%, transparent);
+  --ts-selected-border: var(--ts-hover-border);
+  color: var(--ts-destructive);
+}
+
+/* --- Architectural: localized illumination -------------------------------
+   Light that appears to travel along the top and bottom borders: a 1px lit
+   ring plus a soft inner bloom, both following one horizontal gradient whose
+   colour and intensity vary along the edge. Fades to nothing at the corners.
+   Host must be positioned (relative/absolute). Uses ::before/::after, so do
+   not combine with ts-border-extended-*. Put it on a decorative layer, not an
+   ancestor of overlays: backdrop-filter surfaces trap fixed descendants. */
+@utility ts-edge-light-x {
+  isolation: isolate;
+  --ts-edge-light-gradient: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(
+        in srgb,
+        var(--ts-violet) calc(var(--ts-edge-light-strength) * 55%),
+        transparent
+      )
+      6%,
+    color-mix(
+        in srgb,
+        var(--ts-cyan) calc(var(--ts-edge-light-strength) * 95%),
+        transparent
+      )
+      22%,
+    color-mix(
+        in srgb,
+        var(--ts-blue) calc(var(--ts-edge-light-strength) * 35%),
+        transparent
+      )
+      40%,
+    color-mix(
+        in srgb,
+        var(--ts-violet) calc(var(--ts-edge-light-strength) * 70%),
+        transparent
+      )
+      58%,
+    color-mix(
+        in srgb,
+        var(--ts-cyan) calc(var(--ts-edge-light-strength) * 100%),
+        transparent
+      )
+      76%,
+    color-mix(
+        in srgb,
+        var(--ts-blue) calc(var(--ts-edge-light-strength) * 45%),
+        transparent
+      )
+      92%,
+    transparent 100%
+  );
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: var(--ts-edge-light-gradient);
+  }
+  /* Lit ring: only the border area is painted */
+  &::before {
+    inset: calc(var(--ts-border-width-current, var(--ts-border-width)) * -1);
+    padding: var(--ts-border-width-current, var(--ts-border-width));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  /* Inner bloom: fades out within 2x the glow radius from top and bottom */
+  &::after {
+    inset: 0;
+    z-index: -1;
+    opacity: calc(var(--ts-edge-light-strength) * 0.32);
+    -webkit-mask-image: linear-gradient(
+        180deg,
+        #000,
+        transparent calc(var(--ts-glow-radius) * 2)
+      ),
+      linear-gradient(0deg, #000, transparent calc(var(--ts-glow-radius) * 2));
+    mask-image: linear-gradient(
+        180deg,
+        #000,
+        transparent calc(var(--ts-glow-radius) * 2)
+      ),
+      linear-gradient(0deg, #000, transparent calc(var(--ts-glow-radius) * 2));
+  }
+}
+
+/* A bright segment travelling along a divider/line. Position and size are
+   configurable per element: [--ts-lit-at:30%] [--ts-lit-size:20%] */
+@utility ts-line-lit {
+  --ts-line-light-x: linear-gradient(
+    90deg,
+    transparent calc(var(--ts-lit-at, 50%) - var(--ts-lit-size, 22%)),
+    var(--ts-lit-color, var(--ts-highlight)) var(--ts-lit-at, 50%),
+    transparent calc(var(--ts-lit-at, 50%) + var(--ts-lit-size, 22%))
+  );
+  --ts-line-light-y: linear-gradient(
+    180deg,
+    transparent calc(var(--ts-lit-at, 50%) - var(--ts-lit-size, 22%)),
+    var(--ts-lit-color, var(--ts-highlight)) var(--ts-lit-at, 50%),
+    transparent calc(var(--ts-lit-at, 50%) + var(--ts-lit-size, 22%))
+  );
+}
+
+/* --- Navigation link: text control with a subtle active indicator ------- */
+@utility ts-nav-link {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.375rem;
+  color: var(--ts-fg-secondary);
+  transition-property: color;
+  transition-duration: var(--ts-duration-default);
+  transition-timing-function: var(--ts-ease-standard);
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: var(--ts-radius-full);
+    background-image: var(--ts-gradient-line);
+    transform: scaleX(0);
+    transition: transform var(--ts-duration-smooth) var(--ts-ease-smooth);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ts-fg);
+    }
+    &:hover::after {
+      transform: scaleX(0.55);
+    }
+  }
+  &[aria-current="page"] {
+    color: var(--ts-fg);
+  }
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  &:focus-visible {
+    outline: var(--ts-focus-ring-width) solid var(--ts-focus);
+    outline-offset: var(--ts-focus-ring-offset);
+    border-radius: var(--ts-radius-sm);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+    &::after {
+      transition-duration: 0.01ms;
+    }
+  }
+}
+
+/**
+ * Vertical actor layout:
+ * avatar on top, crystal nameplate below.
+ */
+@utility ts-actor-crystal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 220px);
+}
+
+/**
+ * Thin glass / ice circular frame for actor avatar.
+ * No spotlight effects here — only material and subtle crystal rim.
+ */
+@utility ts-actor-crystal-avatar {
+  --ts-actor-avatar-size: 104px;
+  --ts-actor-avatar-ring: 4px;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: var(--ts-actor-avatar-size);
+  height: var(--ts-actor-avatar-size);
+  padding: var(--ts-actor-avatar-ring);
+  border-radius: 9999px;
+  overflow: hidden;
+
+  background-color: color-mix(in srgb, var(--ts-bg-deep) 72%, transparent);
+
+  background-image: radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--ts-cyan) 18%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 75% 78%,
+      color-mix(in srgb, var(--ts-violet) 16%, transparent),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ts-fg) 12%, transparent),
+      color-mix(in srgb, var(--ts-blue) 10%, transparent) 35%,
+      color-mix(in srgb, var(--ts-surface-inset) 18%, transparent) 100%
+    );
+
+  -webkit-backdrop-filter: blur(8px) saturate(112%);
+  backdrop-filter: blur(8px) saturate(112%);
+
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--ts-fg) 16%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--ts-bg-deep) 40%, transparent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Thin icy rim */
+  &::before {
+    inset: 1px;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--ts-fg) 64%, transparent),
+      color-mix(in srgb, var(--ts-cyan) 40%, transparent) 28%,
+      color-mix(in srgb, var(--ts-blue) 22%, transparent) 55%,
+      color-mix(in srgb, var(--ts-violet) 36%, transparent) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.8;
+  }
+
+  /* Subtle internal crystal streaks */
+  &::after {
+    opacity: 0.55;
+    mix-blend-mode: soft-light;
+    background:
+      linear-gradient(
+          128deg,
+          transparent 24%,
+          color-mix(in srgb, var(--ts-fg) 12%, transparent) 25%,
+          color-mix(in srgb, var(--ts-cyan) 6%, transparent) 28%,
+          transparent 29%
+        )
+        top left / 62px 42px no-repeat,
+      linear-gradient(
+          318deg,
+          transparent 26%,
+          color-mix(in srgb, var(--ts-violet) 10%, transparent) 27%,
+          transparent 30%
+        )
+        bottom right / 58px 40px no-repeat,
+      radial-gradient(
+        circle at 20% 18%,
+        color-mix(in srgb, var(--ts-fg) 10%, transparent),
+        transparent 50%
+      );
+  }
+}
+
+/**
+ * Avatar image inside the crystal ring.
+ */
+@utility ts-actor-crystal-avatar-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+  display: block;
+}
+
+/**
+ * Crystal nameplate for actor name + role.
+ * Similar logic to synopsis crystal surface,
+ * but more compact, slightly more "raised", and with stronger linear facet patterns.
+ */
+@utility ts-surface-crystal-actor {
+  --ts-actor-plate-cut-tl-x: 18px;
+  --ts-actor-plate-cut-tl-y: 18px;
+  --ts-actor-plate-cut-tr-x: 18px;
+  --ts-actor-plate-cut-tr-y: 18px;
+  --ts-actor-plate-cut-br-x: 18px;
+  --ts-actor-plate-cut-br-y: 18px;
+  --ts-actor-plate-cut-bl-x: 18px;
+  --ts-actor-plate-cut-bl-y: 18px;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 78px;
+  padding: 14px 16px 12px;
+  overflow: hidden;
+  text-align: center;
+
+  clip-path: polygon(
+    min(var(--ts-actor-plate-cut-tl-x), 20%) 0,
+    calc(100% - min(var(--ts-actor-plate-cut-tr-x), 20%)) 0,
+    100% min(var(--ts-actor-plate-cut-tr-y), 22%),
+    100% calc(100% - min(var(--ts-actor-plate-cut-br-y), 22%)),
+    calc(100% - min(var(--ts-actor-plate-cut-br-x), 20%)) 100%,
+    min(var(--ts-actor-plate-cut-bl-x), 20%) 100%,
+    0 calc(100% - min(var(--ts-actor-plate-cut-bl-y), 22%)),
+    0 min(var(--ts-actor-plate-cut-tl-y), 22%)
+  );
+
+  --ts-bg-ice-color: #08143ba1;
+  /* --ts-bg-ice-color: #1a254dba; */
+
+  background-color: color-mix(in srgb, var(--ts-bg-ice-color) 76%, transparent);
+
+  background-image: linear-gradient(
+      138deg,
+      color-mix(in srgb, var(--ts-blue) 10%, transparent),
+      transparent 28%,
+      color-mix(in srgb, var(--ts-fg) 4%, transparent) 52%,
+      transparent 68%,
+      color-mix(in srgb, var(--ts-violet) 8%, transparent)
+    ),
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in srgb, var(--ts-cyan) 8%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--ts-violet) 10%, transparent),
+      transparent 56%
+    );
+
+  -webkit-backdrop-filter: blur(8px) saturate(112%);
+  backdrop-filter: blur(8px) saturate(112%);
+
+  text-shadow:
+    0 1px 1px color-mix(in srgb, var(--ts-bg-deep) 35%, transparent),
+    0 -1px 0 color-mix(in srgb, var(--ts-fg) 8%, transparent);
+
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ts-fg) 14%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--ts-bg-deep) 42%, transparent);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Main material texture: linear crystal patterns, not smooth glass */
+  &::before {
+    opacity: 0.64;
+    mix-blend-mode: soft-light;
+    background:
+      linear-gradient(
+          128deg,
+          transparent 18%,
+          color-mix(in srgb, var(--ts-fg) 11%, transparent) 19%,
+          color-mix(in srgb, var(--ts-blue) 8%, transparent) 22%,
+          transparent 23%
+        )
+        top left / 94px 58px no-repeat,
+      linear-gradient(
+          130deg,
+          transparent 46%,
+          color-mix(in srgb, var(--ts-fg) 6%, transparent) 47%,
+          color-mix(in srgb, var(--ts-cyan) 5%, transparent) 50%,
+          transparent 51%
+        )
+        top left / 100% 100% no-repeat,
+      linear-gradient(
+          318deg,
+          transparent 22%,
+          color-mix(in srgb, var(--ts-violet) 12%, transparent) 23%,
+          color-mix(in srgb, var(--ts-fg) 6%, transparent) 28%,
+          transparent 29%
+        )
+        bottom right / 108px 62px no-repeat,
+      linear-gradient(
+          322deg,
+          transparent 52%,
+          color-mix(in srgb, var(--ts-blue) 6%, transparent) 53%,
+          transparent 56%
+        )
+        bottom right / 100% 100% no-repeat;
+  }
+
+  /* Subtle edge facets without spotlight effect */
+  &::after {
+    opacity: 0.72;
+    background:
+      linear-gradient(
+          142deg,
+          transparent 24%,
+          color-mix(in srgb, var(--ts-fg) 24%, transparent) 25%,
+          transparent 28%
+        )
+        top left / 74px 48px no-repeat,
+      linear-gradient(
+          322deg,
+          transparent 20%,
+          color-mix(in srgb, var(--ts-violet) 12%, transparent) 21%,
+          transparent 26%
+        )
+        bottom right / 86px 52px no-repeat,
+      linear-gradient(
+          0deg,
+          color-mix(in srgb, var(--ts-fg) 7%, transparent),
+          transparent 14%
+        )
+        top / 100% 100% no-repeat;
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-color: color-mix(in srgb, var(--ts-surface) 92%, transparent);
+  }
+}
+
+@utility ts-actor-crystal-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ts-fg);
+}
+
+@utility ts-actor-crystal-role {
+  margin-top: 6px;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  color: var(--ts-fg-secondary);
+}
+
+/**
+ * Thin asymmetric crystal frame. Both outer layers are perimeter-only;
+ * the center stays open so the page background can reach the inner panel.
+ */
+@utility ts-rating-frame {
+  --_cut-tl: var(--ts-rating-frame-cut-tl, 22px);
+  --_cut-tr: var(--ts-rating-frame-cut-tr, 12px);
+  --_cut-br: var(--ts-rating-frame-cut-br, 26px);
+  --_cut-bl: var(--ts-rating-frame-cut-bl, 14px);
+  --_ring: var(--ts-rating-frame-ring, 4px);
+
+  --_shape: polygon(
+    var(--_cut-tl) 0,
+    calc(100% - var(--_cut-tr)) 0,
+    100% var(--_cut-tr),
+    100% calc(100% - var(--_cut-br)),
+    calc(100% - var(--_cut-br)) 100%,
+    var(--_cut-bl) 100%,
+    0 calc(100% - var(--_cut-bl)),
+    0 var(--_cut-tl)
+  );
+
+  /* A hollow polygon follows the diagonal corners, unlike a rectangular mask. */
+  --_hollow-shape: polygon(
+    evenodd,
+    var(--_cut-tl) 0,
+    calc(100% - var(--_cut-tr)) 0,
+    100% var(--_cut-tr),
+    100% calc(100% - var(--_cut-br)),
+    calc(100% - var(--_cut-br)) 100%,
+    var(--_cut-bl) 100%,
+    0 calc(100% - var(--_cut-bl)),
+    0 var(--_cut-tl),
+    var(--_cut-tl) 0,
+    calc(var(--_cut-tl) + var(--_ring) * 0.4142) var(--_ring),
+    var(--_ring) calc(var(--_cut-tl) + var(--_ring) * 0.4142),
+    var(--_ring) calc(100% - var(--_cut-bl) - var(--_ring) * 0.4142),
+    calc(var(--_cut-bl) + var(--_ring) * 0.4142) calc(100% - var(--_ring)),
+    calc(100% - var(--_cut-br) - var(--_ring) * 0.4142)
+      calc(100% - var(--_ring)),
+    calc(100% - var(--_ring))
+      calc(100% - var(--_cut-br) - var(--_ring) * 0.4142),
+    calc(100% - var(--_ring)) calc(var(--_cut-tr) + var(--_ring) * 0.4142),
+    calc(100% - var(--_cut-tr) - var(--_ring) * 0.4142) var(--_ring),
+    calc(var(--_cut-tl) + var(--_ring) * 0.4142) var(--_ring),
+    var(--_cut-tl) 0
+  );
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--ts-rating-frame-padding, 7px);
+  background: transparent;
+
+  &:not(.ts-rating-frame-inner)::before,
+  &:not(.ts-rating-frame-inner)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    clip-path: var(--_hollow-shape);
+  }
+
+  /* Outer illuminated contour. */
+  &:not(.ts-rating-frame-inner)::before {
+    inset: 0;
+    z-index: -2;
+    background: var(
+      --ts-rating-frame-edge,
+      linear-gradient(
+        132deg,
+        color-mix(in srgb, var(--ts-rating-ice-highlight) 42%, transparent) 0%,
+        color-mix(in srgb, var(--ts-rating-ice-cyan) 28%, transparent) 18%,
+        color-mix(in srgb, var(--ts-rating-ice-blue) 18%, transparent) 36%,
+        color-mix(in srgb, var(--ts-rating-ice-violet-soft) 18%, transparent)
+          62%,
+        color-mix(in srgb, var(--ts-rating-ice-violet) 28%, transparent) 82%,
+        color-mix(in srgb, var(--ts-rating-ice-sheen) 36%, transparent) 100%
+      )
+    );
+  }
+
+  /* Thin polished crystal bevel. */
+  &:not(.ts-rating-frame-inner)::after {
+    inset: 1px;
+    z-index: -1;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ts-rating-ice-highlight) 58%, transparent),
+      color-mix(in srgb, var(--ts-rating-ice-cyan) 18%, transparent) 24%,
+      color-mix(in srgb, var(--ts-rating-ice-blue) 14%, transparent) 46%,
+      color-mix(in srgb, var(--ts-rating-ice-violet-soft) 15%, transparent) 68%,
+      color-mix(in srgb, var(--ts-rating-ice-violet) 24%, transparent) 100%
+    );
+    opacity: 0.92;
+  }
+}
+
+/**
+ * Transparent inner crystal. Apply together with ts-rating-frame.
+ * The decorative pseudo-elements never alter the opacity of controls.
+ */
+@utility ts-rating-frame-inner {
+  --ts-rating-frame-cut-tl: 18px;
+  --ts-rating-frame-cut-tr: 10px;
+  --ts-rating-frame-cut-br: 22px;
+  --ts-rating-frame-cut-bl: 12px;
+  --ts-rating-frame-padding: 22px 18px 24px;
+  --ts-rating-frame-ring: 1px;
+
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  background: transparent;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* Inner contour: no solid fill underneath the ice surface. */
+  &::before {
+    inset: 0;
+    z-index: -2;
+    clip-path: var(--_hollow-shape);
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ts-rating-ice-highlight) 36%, transparent),
+      color-mix(in srgb, var(--ts-rating-ice-cyan) 10%, transparent) 24%,
+      color-mix(in srgb, var(--ts-rating-ice-blue) 8%, transparent) 48%,
+      color-mix(in srgb, var(--ts-rating-ice-violet-soft) 8%, transparent) 72%,
+      color-mix(in srgb, var(--ts-rating-ice-sheen) 22%, transparent)
+    );
+  }
+
+  &::after {
+    inset: 1px;
+    z-index: -1;
+    clip-path: var(--_shape);
+
+    background:
+      /* Fine mineral texture, retained from the previous design. */
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .03' numOctaves='3' seed='17'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.03'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+        center / 420px 420px repeat,
+      /* Upper ice reflection. */
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--ts-rating-ice-highlight) 12%, transparent),
+          transparent 18%
+        ),
+      /* Broad icy plane. */
+        linear-gradient(
+          148deg,
+          transparent 10%,
+          color-mix(in srgb, var(--ts-rating-ice-blue) 8%, transparent) 11%,
+          color-mix(in srgb, var(--ts-rating-ice-highlight) 3%, transparent) 23%,
+          transparent 24%
+        ),
+      /* Lower violet refraction. */
+        linear-gradient(
+          322deg,
+          transparent 8%,
+          color-mix(in srgb, var(--ts-rating-ice-violet-soft) 8%, transparent)
+            9%,
+          color-mix(in srgb, var(--ts-rating-ice-blue) 3%, transparent) 22%,
+          transparent 23%
+        ),
+      /* Ambient ice tint. */
+        radial-gradient(
+          ellipse 72% 40% at 0% 0%,
+          color-mix(in srgb, var(--ts-rating-ice-cyan) 9%, transparent),
+          transparent 82%
+        ),
+      radial-gradient(
+        ellipse 60% 44% at 100% 100%,
+        color-mix(in srgb, var(--ts-rating-ice-violet) 10%, transparent),
+        transparent 82%
+      ),
+      /* Main transparent crystal body. */
+        linear-gradient(
+          155deg,
+          color-mix(
+            in srgb,
+            var(--ts-rating-ice-night) var(--ts-rating-ice-surface-opacity),
+            transparent
+          ),
+          color-mix(
+              in srgb,
+              var(--ts-rating-ice-night-deep)
+                var(--ts-rating-ice-surface-center-opacity),
+              transparent
+            )
+            48%,
+          color-mix(
+              in srgb,
+              var(--ts-rating-ice-night-core)
+                var(--ts-rating-ice-surface-opacity),
+              transparent
+            )
+            100%
+        );
+
+    -webkit-backdrop-filter: var(--ts-rating-ice-backdrop);
+    backdrop-filter: var(--ts-rating-ice-backdrop);
+  }
+}
+
+/**
+ * Two asymmetric polished ice inclusions. No full-width terminal-like plates.
+ * Usage: <div className="ts-rating-frame-facets" aria-hidden="true" />
+ */
+@utility ts-rating-frame-facets {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    opacity: var(--ts-rating-facet-intensity, 0.72);
+  }
+
+  &::before {
+    top: 6px;
+    left: 18px;
+    width: min(120px, 38%);
+    height: 18px;
+    clip-path: polygon(0 100%, 10px 0, 100% 0, calc(100% - 14px) 100%);
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ts-rating-ice-highlight) 45%, transparent),
+        transparent 22%
+      ),
+      linear-gradient(
+        130deg,
+        color-mix(in srgb, var(--ts-rating-ice-cyan) 22%, transparent),
+        color-mix(in srgb, var(--ts-rating-ice-blue) 10%, transparent) 45%,
+        transparent 85%
+      );
+  }
+
+  &::after {
+    right: 22px;
+    bottom: 10px;
+    width: min(96px, 30%);
+    height: 16px;
+    clip-path: polygon(16px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    background: linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--ts-rating-ice-highlight) 35%, transparent),
+        transparent 24%
+      ),
+      linear-gradient(
+        310deg,
+        color-mix(in srgb, var(--ts-rating-ice-violet) 20%, transparent),
+        color-mix(in srgb, var(--ts-rating-ice-blue) 8%, transparent) 48%,
+        transparent 86%
+      );
+  }
+}
+
+/**
+ * Subtle structural divider between rating criteria.
+ */
+@utility ts-rating-row-divider {
+  position: relative;
+  padding-block: 10px;
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    pointer-events: none;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ts-blue) 24%, transparent) 12%,
+      color-mix(in srgb, var(--ts-violet) 18%, transparent) 65%,
+      color-mix(in srgb, var(--ts-blue) 12%, transparent) 90%,
+      transparent
+    );
+  }
+}
+
+/**
+ * Architectural energy separator between major sections.
+ */
+@utility ts-rating-section-divider {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  margin-block: 16px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ts-blue) 25%, transparent) 12%,
+    color-mix(in srgb, var(--ts-cyan) 48%, transparent) 46%,
+    color-mix(in srgb, var(--ts-blue) 48%, transparent) 54%,
+    color-mix(in srgb, var(--ts-violet) 25%, transparent) 88%,
+    transparent 100%
+  );
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -3px 10%;
+    pointer-events: none;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ts-cyan) 8%, transparent),
+      transparent
+    );
+
+    filter: blur(3px);
+  }
+}
+/**
+ * Small architectural ornament at the bottom of the frame.
+ */
+@utility ts-rating-frame-terminal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 48%;
+  height: 10px;
+  margin: 16px auto 0;
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+  }
+
+  &::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ts-cyan) 45%, transparent)
+    );
+  }
+
+  &::after {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ts-violet) 45%, transparent),
+      transparent
+    );
+  }
+}
+
+@utility ts-rating-frame-terminal-core {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  transform: rotate(45deg);
+
+  border: 1px solid color-mix(in srgb, var(--ts-cyan) 45%, transparent);
+
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ts-cyan) 40%, var(--ts-surface)),
+    var(--ts-surface),
+    color-mix(in srgb, var(--ts-violet) 35%, var(--ts-surface))
+  );
+
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / 25%);
+}
+
+/* =========================================================
+   Main crystal frame
+   ========================================================= */
+
+@utility ts-last-seen-frame {
+  --_shape: polygon(
+    34px 0,
+    calc(100% - 24px) 0,
+    100% 18px,
+    100% calc(100% - 30px),
+    calc(100% - 36px) 100%,
+    18px 100%,
+    0 calc(100% - 22px),
+    0 34px
+  );
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 80rem;
+  min-width: 0;
+  margin: 8px auto;
+  padding: 18px 22px 22px;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Transparent crystal body */
+  &::before {
+    clip-path: var(--_shape);
+
+    background:
+      radial-gradient(
+        ellipse at 0% 0%,
+        color-mix(in srgb, var(--ts-last-seen-ice-cyan) 8%, transparent),
+        transparent 40%
+      ),
+      radial-gradient(
+        ellipse at 100% 100%,
+        color-mix(in srgb, var(--ts-last-seen-ice-violet) 9%, transparent),
+        transparent 44%
+      ),
+      linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--ts-rating-ice-night) 14%, transparent),
+        transparent 30% 70%,
+        color-mix(in srgb, var(--ts-rating-ice-violet) 14%, transparent)
+      ),
+      /* main transparent material */
+        linear-gradient(
+          145deg,
+          color-mix(
+            in srgb,
+            var(--ts-last-seen-surface) var(--ts-last-seen-surface-opacity),
+            transparent
+          ),
+          color-mix(in srgb, var(--ts-last-seen-shadow) 8%, transparent) 48%,
+          color-mix(
+            in srgb,
+            var(--ts-last-seen-surface-deep) var(--ts-last-seen-surface-opacity),
+            transparent
+          )
+        );
+  }
+
+  /* Thin crystal perimeter */
+  &::after {
+    /* Trace both edges so the outline follows the clipped corners too. */
+    clip-path: polygon(
+      evenodd,
+      34px 0,
+      calc(100% - 24px) 0,
+      100% 18px,
+      100% calc(100% - 30px),
+      calc(100% - 36px) 100%,
+      18px 100%,
+      0 calc(100% - 22px),
+      0 34px,
+      34px 0,
+      34.4px 1px,
+      1px 34.4px,
+      1px calc(100% - 22.4px),
+      18.5px calc(100% - 1px),
+      calc(100% - 36.4px) calc(100% - 1px),
+      calc(100% - 1px) calc(100% - 30.5px),
+      calc(100% - 1px) 18.5px,
+      calc(100% - 24.3px) 1px,
+      34.4px 1px
+    );
+
+    background: linear-gradient(
+      90deg,
+      var(--ts-last-seen-ice-cyan),
+      var(--ts-last-seen-ice-light) 12%,
+      var(--ts-last-seen-ice-blue) 16%,
+      color-mix(in srgb, var(--ts-last-seen-ice-blue) 35%, transparent) 37%,
+      var(--ts-last-seen-ice-cyan) 49%,
+      color-mix(in srgb, var(--ts-last-seen-ice-violet) 45%, transparent) 62%,
+      var(--ts-last-seen-ice-violet) 86%,
+      var(--ts-last-seen-ice-light) 93%,
+      var(--ts-last-seen-ice-violet)
+    );
+  }
+}
+
+/* =========================================================
+   Crystal corner facets
+   ========================================================= */
+
+@utility ts-last-seen-corner-facets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--_shape);
+    background:
+      linear-gradient(
+          90deg,
+          transparent,
+          var(--ts-last-seen-ice-cyan) 30%,
+          var(--ts-last-seen-ice-light) 50%,
+          transparent
+        )
+        8% 1px / 18% 1px no-repeat,
+      linear-gradient(
+          90deg,
+          transparent,
+          var(--ts-last-seen-ice-violet) 45%,
+          var(--ts-last-seen-ice-light) 60%,
+          transparent
+        )
+        91% calc(100% - 1px) / 20% 1px no-repeat;
+    filter: drop-shadow(0 0 4px var(--ts-last-seen-ice-blue));
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--_shape);
+    background:
+      linear-gradient(
+          135deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-cyan) 70%, transparent) 50%,
+          transparent 55%
+        )
+        left 35% / 16px 12px no-repeat,
+      linear-gradient(
+          35deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-blue) 70%, transparent) 50%,
+          transparent 55%
+        )
+        left 70% / 12px 15px no-repeat,
+      linear-gradient(
+          45deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-violet) 75%, transparent)
+            50%,
+          transparent 55%
+        )
+        right 32% / 15px 12px no-repeat,
+      linear-gradient(
+          145deg,
+          transparent 45%,
+          color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent) 50%,
+          transparent 55%
+        )
+        right 68% / 12px 15px no-repeat;
+  }
+
+  & > span {
+    --_cut-x: 34px;
+    --_cut-y: 34px;
+    --_facet-color: var(--ts-last-seen-ice-cyan);
+    --_facet-depth: var(--ts-rating-ice-night);
+
+    position: absolute;
+    width: min(30%, 190px);
+    height: min(42%, 95px);
+    clip-path: polygon(
+      var(--_cut-x) 0,
+      100% 0,
+      42% 34%,
+      0 100%,
+      0 var(--_cut-y)
+    );
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ts-last-seen-ice-light) 35%, transparent),
+      color-mix(in srgb, var(--_facet-color) 24%, transparent) 40%,
+      transparent 85%
+    );
+  }
+
+  & > span::before,
+  & > span::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  & svg {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  & .ts-last-seen-facet-depth {
+    fill: color-mix(in srgb, var(--_facet-depth) 42%, transparent);
+  }
+
+  & .ts-last-seen-facet-shade {
+    fill: color-mix(in srgb, var(--_facet-depth) 24%, transparent);
+  }
+
+  & .ts-last-seen-facet-lines,
+  & .ts-last-seen-facet-glints {
+    fill: none;
+    stroke: color-mix(in srgb, var(--_facet-color) 65%, transparent);
+    stroke-width: 0.7;
+  }
+
+  & .ts-last-seen-facet-glints {
+    stroke: color-mix(in srgb, var(--ts-last-seen-ice-light) 80%, transparent);
+    stroke-width: 1;
+  }
+
+  & > span::before {
+    clip-path: polygon(var(--_cut-x) 0, 100% 0, 42% 34%, 10% 27%);
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent),
+      color-mix(in srgb, var(--_facet-color) 18%, transparent) 50%,
+      transparent 90%
+    );
+  }
+
+  & > span::after {
+    clip-path: polygon(0 var(--_cut-y), 10% 27%, 42% 34%, 0 100%);
+    background: linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--_facet-color) 40%, transparent),
+      color-mix(in srgb, var(--ts-last-seen-ice-light) 18%, transparent) 42%,
+      transparent 80%
+    );
+  }
+
+  & > span:nth-child(1) {
+    top: 0;
+    left: 0;
+  }
+
+  & > span:nth-child(2) {
+    --_cut-x: 24px;
+    --_cut-y: 18px;
+    --_facet-color: var(--ts-last-seen-ice-violet);
+    --_facet-depth: var(--ts-rating-ice-violet);
+
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  & > span:nth-child(3) {
+    --_cut-x: 18px;
+    --_cut-y: 22px;
+
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  & > span:nth-child(4) {
+    --_cut-x: 36px;
+    --_cut-y: 30px;
+    --_facet-color: var(--ts-last-seen-ice-violet);
+    --_facet-depth: var(--ts-rating-ice-violet);
+
+    right: 0;
+    bottom: 0;
+    transform: scale(-1);
+  }
+}
+
+/* =========================================================
+   Heading
+   ========================================================= */
+
+@utility ts-last-seen-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 24px);
+
+  margin-bottom: 18px;
+
+  color: var(--ts-fg);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: "";
+    width: clamp(20px, 9vw, 120px);
+    height: 1px;
+    flex-shrink: 1;
+  }
+
+  &::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ts-last-seen-ice-blue) 55%,
+      var(--ts-last-seen-ice-light2) 88%,
+      transparent
+    );
+  }
+
+  &::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ts-last-seen-ice-light2) 12%,
+      var(--ts-last-seen-ice-violet2) 45%,
+      transparent
+    );
+  }
+}
+
+/* =========================================================
+   Scroll area / list
+   ========================================================= */
+
+@utility ts-last-seen-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(
+      in srgb,
+      var(--ts-last-seen-ice-blue) 40%,
+      transparent
+    )
+    transparent;
+}
+
+@utility ts-last-seen-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: max-content;
+  min-width: 100%;
+  gap: 20px;
+  padding: 6px;
+}
+
+@utility ts-last-seen-item {
+  position: relative;
+  flex: none;
+  width: var(--ts-last-seen-poster-width);
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    bottom: 12%;
+    right: -11px;
+    width: 1px;
+
+    pointer-events: none;
+
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--ts-last-seen-ice-blue) 30%, transparent) 25%,
+      var(--ts-last-seen-ice-cyan) 48%,
+      var(--ts-last-seen-ice-light2) 50%,
+      var(--ts-last-seen-ice-blue) 52%,
+      color-mix(in srgb, var(--ts-last-seen-ice-violet2) 20%, transparent) 75%,
+      transparent
+    );
+  }
+}
+
+/* =========================================================
+   Poster crystal frame
+   ========================================================= */
+
+@utility ts-last-seen-poster {
+  --_poster-shape: polygon(
+    7px 0,
+    calc(100% - 5px) 0,
+    100% 5px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    4px 100%,
+    0 calc(100% - 4px),
+    0 7px
+  );
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 2px;
+
+  transition: transform 220ms ease;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: var(--_poster-shape);
+    pointer-events: none;
+  }
+
+  /* polished ice frame */
+  &::before {
+    z-index: -1;
+
+    background: linear-gradient(
+      135deg,
+      var(--ts-last-seen-ice-light2) 0%,
+      var(--ts-last-seen-ice-cyan) 9%,
+      var(--ts-last-seen-ice-blue) 22%,
+      var(--ts-last-seen-shadow) 43%,
+      var(--ts-last-seen-ice-violet) 74%,
+      var(--ts-last-seen-ice-light) 92%,
+      var(--ts-last-seen-ice-blue) 100%
+    );
+  }
+
+  /* local reflections */
+  &::after {
+    background:
+      linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent),
+          transparent 48%
+        )
+        top left / 24px 24px no-repeat,
+      linear-gradient(
+          315deg,
+          color-mix(in srgb, var(--ts-last-seen-ice-violet) 42%, transparent),
+          transparent 50%
+        )
+        bottom right / 28px 28px no-repeat;
+
+    opacity: 0.65;
+    transition: opacity 220ms ease;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &:hover::after {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--ts-last-seen-ice-cyan);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+@utility ts-last-seen-poster-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  clip-path: polygon(
+    6px 0,
+    calc(100% - 4px) 0,
+    100% 4px,
+    100% calc(100% - 7px),
+    calc(100% - 7px) 100%,
+    3px 100%,
+    0 calc(100% - 3px),
+    0 6px
+  );
+}
+
+@layer components {
+  /* =========================================
+       FILTER DESIGN TOKENS
+       ========================================= */
+
+  .ts-filter-block {
+    --ts-filter-panel-padding: 16px;
+    --ts-filter-section-gap: 12px;
+    --ts-filter-category-gap: 20px;
+    --ts-filter-heading-gap: 8px;
+    --ts-filter-heading-margin: 12px;
+    --ts-filter-item-gap: 12px;
+    --ts-filter-brick-gap: 8px;
+    --ts-filter-brick-content-gap: 8px;
+    --ts-filter-brick-padding: 9px 12px 10px;
+    --ts-filter-brick-min-width: 130px;
+    --ts-filter-brick-max-width: 310px;
+    --ts-filter-panel-cut: 17px;
+    --ts-filter-panel-facet-size: 30px;
+    --ts-filter-brick-cut: 9px;
+    --ts-filter-brick-facet-size: 16px;
+    --ts-filter-progress-height: 7px;
+    --ts-filter-percentage-display: block;
+
+    --ts-filter-color: #7c8ee5;
+
+    --ts-filter-text: #23314e;
+    --ts-filter-glass-top: #f4f8ffeb;
+    --ts-filter-glass-bottom: #dce7f8e0;
+    --ts-filter-track: #7185ad30;
+
+    --ts-filter-heading-mix: #18243e;
+    --ts-filter-highlight: #ffffff;
+
+    --ts-filter-glow-strength: 12%;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-filter-section-gap);
+    padding: var(--ts-filter-panel-padding);
+    color: var(--ts-filter-text);
+  }
+
+  .ts-filter-block[data-density="compact"] {
+    --ts-filter-panel-padding: 14px;
+    --ts-filter-section-gap: 10px;
+    --ts-filter-category-gap: 16px;
+    --ts-filter-heading-gap: 7px;
+    --ts-filter-heading-margin: 9px;
+    --ts-filter-item-gap: 9px;
+    --ts-filter-brick-gap: 6px;
+    --ts-filter-brick-content-gap: 6px;
+    --ts-filter-brick-padding: 7px 10px 8px;
+    --ts-filter-brick-min-width: 120px;
+    --ts-filter-brick-max-width: 270px;
+    --ts-filter-panel-cut: 15px;
+    --ts-filter-panel-facet-size: 26px;
+    --ts-filter-brick-cut: 8px;
+    --ts-filter-brick-facet-size: 14px;
+    --ts-filter-progress-height: 6px;
+  }
+
+  .ts-filter-block[data-density="dense"] {
+    --ts-filter-panel-padding: 12px;
+    --ts-filter-section-gap: 8px;
+    --ts-filter-category-gap: 12px;
+    --ts-filter-heading-gap: 6px;
+    --ts-filter-heading-margin: 6px;
+    --ts-filter-item-gap: 6px;
+    --ts-filter-brick-gap: 4px;
+    --ts-filter-brick-content-gap: 5px;
+    --ts-filter-brick-padding: 6px 8px;
+    --ts-filter-brick-min-width: 100px;
+    --ts-filter-brick-max-width: 220px;
+    --ts-filter-panel-cut: 13px;
+    --ts-filter-panel-facet-size: 22px;
+    --ts-filter-brick-cut: 7px;
+    --ts-filter-brick-facet-size: 12px;
+    --ts-filter-progress-height: 5px;
+    --ts-filter-percentage-display: none;
+  }
+
+  .dark .ts-filter-block {
+    --ts-filter-color: #8c93ff;
+
+    --ts-filter-text: #f5f7ff;
+    --ts-filter-glass-top: #19264cdb;
+    --ts-filter-glass-bottom: #0c142bd9;
+    --ts-filter-track: #05091d80;
+
+    --ts-filter-heading-mix: #ffffff;
+    --ts-filter-highlight: #ffffff;
+
+    --ts-filter-glow-strength: 24%;
+  }
+
+  /* =========================================
+       CATEGORY COLORS
+       ========================================= */
+
+  .ts-filter-group[data-filter-type="genre"] {
+    --ts-filter-color: var(--color-genre, #4a3aff);
+  }
+
+  .ts-filter-group[data-filter-type="subgenre"] {
+    --ts-filter-color: var(--color-subgenre, #9d4eff);
+  }
+
+  .ts-filter-group[data-filter-type="specification"] {
+    --ts-filter-color: var(--color-specification, #64fcfe);
+  }
+
+  .ts-filter-group[data-filter-type="keyword"] {
+    --ts-filter-color: var(--color-keyword, #ffc55c);
+  }
+
+  .ts-filter-group[data-filter-type="action-time"] {
+    --ts-filter-color: var(--color-action-time, #92a8d1);
+  }
+
+  /* =========================================
+       SHARED CRYSTAL SURFACE
+
+       ::before — glass surface and corner facets
+       ::after  — precise polygonal crystal border
+       ========================================= */
+
+  .ts-filter-crystal {
+    --ts-filter-cut: 10px;
+    --ts-filter-edge: 1px;
+    --ts-filter-facet-size: 18px;
+
+    --ts-filter-edge-bright: color-mix(
+      in srgb,
+      var(--ts-filter-color) 45%,
+      white
+    );
+
+    --ts-filter-edge-dim: color-mix(
+      in srgb,
+      var(--ts-filter-color) 48%,
+      transparent
+    );
+
+    --ts-filter-facet-light: color-mix(
+      in srgb,
+      var(--ts-filter-edge-bright) 65%,
+      transparent
+    );
+
+    --ts-filter-facet-dark: color-mix(
+      in srgb,
+      var(--ts-filter-color) 35%,
+      transparent
+    );
+
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Glass surface */
+
+  .ts-filter-crystal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+
+    clip-path: polygon(
+      var(--ts-filter-cut) 0,
+      calc(100% - var(--ts-filter-cut)) 0,
+      100% var(--ts-filter-cut),
+      100% calc(100% - var(--ts-filter-cut)),
+      calc(100% - var(--ts-filter-cut)) 100%,
+      var(--ts-filter-cut) 100%,
+      0 calc(100% - var(--ts-filter-cut)),
+      0 var(--ts-filter-cut)
+    );
+
+    background:
+            /* Top-left crystal facet */
+      linear-gradient(
+          135deg,
+          transparent 25%,
+          var(--ts-filter-facet-light) 28%,
+          var(--ts-filter-facet-dark) 48%,
+          transparent 72%
+        )
+        top left / var(--ts-filter-facet-size) var(--ts-filter-facet-size)
+        no-repeat,
+      /* Top-right crystal facet */
+        linear-gradient(
+          225deg,
+          transparent 20%,
+          var(--ts-filter-facet-light) 24%,
+          var(--ts-filter-facet-dark) 52%,
+          transparent 76%
+        )
+        top right / calc(var(--ts-filter-facet-size) * 1.25)
+        var(--ts-filter-facet-size) no-repeat,
+      /* Bottom-left crystal facet */
+        linear-gradient(
+          45deg,
+          transparent 22%,
+          var(--ts-filter-facet-light) 28%,
+          var(--ts-filter-facet-dark) 54%,
+          transparent 74%
+        )
+        bottom left / var(--ts-filter-facet-size)
+        calc(var(--ts-filter-facet-size) * 1.15) no-repeat,
+      /* Bottom-right crystal facet */
+        linear-gradient(
+          315deg,
+          transparent 20%,
+          var(--ts-filter-facet-light) 25%,
+          var(--ts-filter-facet-dark) 45%,
+          transparent 70%
+        )
+        bottom right / calc(var(--ts-filter-facet-size) * 1.2)
+        var(--ts-filter-facet-size) no-repeat,
+      /* Reflected light on the upper surface */
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--ts-filter-color) 22%, transparent),
+          transparent 42%,
+          transparent 72%,
+          color-mix(in srgb, var(--ts-filter-color) 10%, transparent)
+        ),
+      /* Main glass body */
+        linear-gradient(
+          145deg,
+          var(--ts-filter-surface-top),
+          var(--ts-filter-surface-bottom)
+        );
+  }
+
+  /* Crystal border.
+       The polygon contains an outer and inner contour,
+       leaving only the thin illuminated perimeter. */
+
+  .ts-filter-crystal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    clip-path: polygon(
+      evenodd,
+      /* Outer contour */ var(--ts-filter-cut) 0,
+      calc(100% - var(--ts-filter-cut)) 0,
+      100% var(--ts-filter-cut),
+      100% calc(100% - var(--ts-filter-cut)),
+      calc(100% - var(--ts-filter-cut)) 100%,
+      var(--ts-filter-cut) 100%,
+      0 calc(100% - var(--ts-filter-cut)),
+      0 var(--ts-filter-cut),
+      var(--ts-filter-cut) 0,
+
+      /* Inner contour */ calc(var(--ts-filter-cut) + var(--ts-filter-edge))
+        var(--ts-filter-edge),
+      var(--ts-filter-edge) calc(var(--ts-filter-cut) + var(--ts-filter-edge)),
+      var(--ts-filter-edge)
+        calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge)),
+      calc(var(--ts-filter-cut) + var(--ts-filter-edge))
+        calc(100% - var(--ts-filter-edge)),
+      calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge))
+        calc(100% - var(--ts-filter-edge)),
+      calc(100% - var(--ts-filter-edge))
+        calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge)),
+      calc(100% - var(--ts-filter-edge))
+        calc(var(--ts-filter-cut) + var(--ts-filter-edge)),
+      calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge))
+        var(--ts-filter-edge),
+      calc(var(--ts-filter-cut) + var(--ts-filter-edge)) var(--ts-filter-edge)
+    );
+
+    background: linear-gradient(
+      125deg,
+      var(--ts-filter-edge-bright) 0%,
+      var(--ts-filter-color) 12%,
+      var(--ts-filter-edge-dim) 30%,
+      var(--ts-filter-edge-bright) 48%,
+      var(--ts-filter-edge-dim) 65%,
+      var(--ts-filter-color) 85%,
+      var(--ts-filter-edge-bright) 100%
+    );
+  }
+
+  /* =========================================
+       MAIN CRYSTAL PANEL
+       ========================================= */
+
+  .ts-filter-panel {
+    --ts-filter-cut: var(--ts-filter-panel-cut, 17px);
+    --ts-filter-edge: 1px;
+    --ts-filter-facet-size: var(--ts-filter-panel-facet-size, 30px);
+
+    --ts-filter-surface-top: var(--ts-filter-glass-top);
+    --ts-filter-surface-bottom: var(--ts-filter-glass-bottom);
+
+    border-radius: 15px;
+
+    box-shadow:
+      0 8px 24px #080e291c,
+      0 0 18px color-mix(in srgb, var(--ts-filter-color) 10%, transparent);
+  }
+
+  .ts-filter-main-icon {
+    color: color-mix(
+      in srgb,
+      var(--ts-filter-color) 65%,
+      var(--ts-filter-heading-mix)
+    );
+  }
+
+  .ts-filter-title-line {
+    flex: 1;
+    min-width: 0;
+    height: 1px;
+
+    background: linear-gradient(
+      90deg,
+      var(--ts-filter-color),
+      #a6baff,
+      transparent 90%
+    );
+  }
+
+  /* =========================================
+       CATEGORY HEADING
+       ========================================= */
+
+  .ts-filter-heading {
+    gap: var(--ts-filter-heading-gap, 8px);
+    margin-bottom: var(--ts-filter-heading-margin, 12px);
+
+    color: color-mix(
+      in srgb,
+      var(--ts-filter-color) 30%,
+      var(--ts-filter-heading-mix)
+    );
+  }
+
+  .ts-filter-category-icon {
+    color: color-mix(
+      in srgb,
+      var(--ts-filter-color) 65%,
+      var(--ts-filter-heading-mix)
+    );
+  }
+
+  .ts-filter-heading-line {
+    flex: 1;
+    min-width: 0;
+    height: 1px;
+
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ts-filter-color) 85%, transparent),
+      color-mix(in srgb, var(--ts-filter-color) 30%, transparent) 55%,
+      transparent
+    );
+  }
+
+  .dark .ts-filter-heading {
+    text-shadow: 0 0 8px
+      color-mix(in srgb, var(--ts-filter-color) 30%, transparent);
+  }
+
+  .ts-filter-categories {
+    gap: var(--ts-filter-category-gap, 20px);
+  }
+
+  .ts-filter-categories[data-layout="four-filters"]
+    > .ts-filter-group:not([data-filter-type="specification"]) {
+    flex: 1 1 12rem;
+  }
+
+  .ts-filter-items {
+    gap: var(--ts-filter-item-gap, 12px);
+  }
+
+  /* =========================================
+       INDIVIDUAL FILTER BRICK
+       ========================================= */
+
+  .ts-filter-brick {
+    --ts-filter-cut: var(--ts-filter-brick-cut, 9px);
+    --ts-filter-edge: 1px;
+    --ts-filter-facet-size: var(--ts-filter-brick-facet-size, 16px);
+
+    --ts-filter-surface-top: color-mix(
+      in srgb,
+      var(--ts-filter-color) 20%,
+      var(--ts-filter-glass-top)
+    );
+
+    --ts-filter-surface-bottom: color-mix(
+      in srgb,
+      var(--ts-filter-color) 7%,
+      var(--ts-filter-glass-bottom)
+    );
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-filter-brick-gap, 8px);
+
+    width: fit-content;
+    min-width: min(var(--ts-filter-brick-min-width, 130px), 100%);
+    max-width: min(var(--ts-filter-brick-max-width, 310px), 100%);
+
+    padding: var(--ts-filter-brick-padding, 9px 12px 10px);
+    border-radius: 8px;
+
+    box-shadow:
+      0 3px 8px #05081c18,
+      0 0 10px
+        color-mix(
+          in srgb,
+          var(--ts-filter-color) var(--ts-filter-glow-strength),
+          transparent
+        );
+
+    color: var(--ts-filter-text);
+  }
+
+  .ts-filter-brick-content {
+    gap: var(--ts-filter-brick-content-gap, 8px);
+  }
+
+  /* =========================================
+       PERCENTAGE VALUE
+       ========================================= */
+
+  .ts-filter-percentage {
+    display: var(--ts-filter-percentage-display, block);
+    padding: 3px 6px;
+    border-radius: 5px;
+
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    color: color-mix(
+      in srgb,
+      var(--ts-filter-color) 24%,
+      var(--ts-filter-heading-mix)
+    );
+
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ts-filter-color) 20%, transparent),
+      color-mix(in srgb, var(--ts-filter-color) 5%, transparent)
+    );
+
+    box-shadow: inset 0 1px 0
+      color-mix(in srgb, var(--ts-filter-edge-bright) 25%, transparent);
+  }
+
+  .ts-filter-value-divider {
+    display: block;
+    flex-shrink: 0;
+    width: 1px;
+    height: 19px;
+
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--ts-filter-edge-dim) 40%,
+      var(--ts-filter-edge-dim) 60%,
+      transparent
+    );
+  }
+
+  /* =========================================
+       PERCENTAGE FILL / ENERGY CORE
+       ========================================= */
+
+  .ts-filter-progress {
+    position: relative;
+    width: 100%;
+    height: var(--ts-filter-progress-height, 7px);
+
+    overflow: hidden;
+    border-radius: 20px;
+
+    background: color-mix(
+      in srgb,
+      var(--ts-filter-color) 12%,
+      var(--ts-filter-track)
+    );
+
+    box-shadow:
+      inset 0 1px 3px #05091e30,
+      inset 0 0 0 1px
+        color-mix(in srgb, var(--ts-filter-color) 25%, transparent);
+  }
+
+  .ts-filter-progress-fill {
+    position: relative;
+    width: var(--ts-filter-fill, 0%);
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: linear-gradient(
+      90deg,
+      var(--ts-filter-color) 0%,
+      color-mix(in srgb, var(--ts-filter-color) 78%, white) 55%,
+      color-mix(in srgb, var(--ts-filter-color) 48%, white) 92%,
+      var(--ts-filter-edge-bright) 100%
+    );
+
+    box-shadow:
+      inset 0 1px 1px #ffffff80,
+      inset 0 -1px 1px #ffffff20,
+      0 0 6px color-mix(in srgb, var(--ts-filter-color) 65%, transparent);
+  }
+
+  /* Thin reflected light inside the energy core */
+
+  .ts-filter-progress-fill::before {
+    content: "";
+    position: absolute;
+
+    top: 1px;
+    left: 3px;
+    right: 3px;
+    height: 1px;
+
+    border-radius: inherit;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #ffffffa0 35%,
+      #ffffffd0 80%,
+      transparent
+    );
+  }
+
+  /* =========================================
+       INFO BUTTON
+       ========================================= */
+
+  .ts-filter-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: inherit;
+    opacity: 0.65;
+    cursor: help;
+
+    transition: opacity 150ms ease;
+  }
+
+  .ts-filter-info:hover,
+  .ts-filter-info:focus-visible {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ts-filter-info {
+      transition: none;
+    }
+  }
 }

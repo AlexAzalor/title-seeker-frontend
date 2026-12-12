@@ -1,0 +1,265 @@
+/**
+ * Continuous energy separator.
+ *
+ * Creates a seamless animated energy field with
+ * multiple optical layers and fading endpoints.
+ *
+ * Usage:
+ * className="ts-energy-flow"
+ * className="ts-energy-flow [--ts-flow-duration:45s]"
+ */
+.ts-energy-flow {
+  --ts-flow-duration: 32s;
+  --ts-flow-thickness: 0.4px;
+  --ts-flow-intensity: 0.6;
+  --ts-flow-bloom: 7px;
+  --ts-flow-direction: alternate;
+  --ts-flow-angle: 90deg;
+  /* --ts-flow-direction: normal; */
+
+  --ts-flow-gradient: linear-gradient(
+    var(--ts-flow-angle),
+    #426ac8 0%,
+    #679aff 5%,
+    #ac8cff 11%,
+    #7868df 18%,
+    #559eee 24%,
+    #8beaff 29%,
+    #d9faff 32%,
+    #67c5ff 36%,
+    #4865c4 43%,
+    #9269e4 50%,
+    #c4a9ff 55%,
+    #7879ed 60%,
+    #64b5ff 68%,
+    #b4efff 74%,
+    #5291e8 80%,
+    #8468dd 88%,
+    #6293f0 95%,
+    #426ac8 100%
+  );
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: var(--ts-flow-thickness);
+  overflow: visible;
+}
+
+.separator {
+  --ts-flow-fade: 6%;
+
+  width: calc(100% + var(--ts-flow-extension) * 2);
+  margin-inline: calc(var(--ts-flow-extension) * -1);
+}
+
+.ts-energy-flow-track {
+  position: absolute;
+  inset: -40px 0;
+  pointer-events: none;
+
+  /* mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.08) 3%,
+    rgb(0 0 0 / 0.3) 7%,
+    rgb(0 0 0 / 0.7) 12%,
+    black 18%,
+    black 82%,
+    rgb(0 0 0 / 0.7) 88%,
+    rgb(0 0 0 / 0.3) 93%,
+    rgb(0 0 0 / 0.08) 97%,
+    transparent 100%
+  ); */
+  mask-image: linear-gradient(
+    var(--ts-flow-angle),
+    transparent 0%,
+    rgb(0 0 0 / 0.08) calc(var(--ts-flow-fade) * 0.17),
+    rgb(0 0 0 / 0.3) calc(var(--ts-flow-fade) * 0.39),
+    rgb(0 0 0 / 0.7) calc(var(--ts-flow-fade) * 0.67),
+    black var(--ts-flow-fade),
+    black calc(100% - var(--ts-flow-fade)),
+    rgb(0 0 0 / 0.7) calc(100% - var(--ts-flow-fade) * 0.67),
+    rgb(0 0 0 / 0.3) calc(100% - var(--ts-flow-fade) * 0.39),
+    rgb(0 0 0 / 0.08) calc(100% - var(--ts-flow-fade) * 0.17),
+    transparent 100%
+  );
+}
+
+.ts-energy-flow-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  background-image: var(--ts-flow-gradient);
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+
+  animation: ts-continuous-energy var(--ts-flow-duration) linear infinite;
+
+  animation-direction: var(--ts-flow-direction);
+}
+
+@keyframes ts-continuous-energy {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 200% 50%;
+  }
+}
+/* 01 — Wide atmospheric aura */
+.ts-energy-flow-aura {
+  height: calc(var(--ts-flow-bloom) * 1.2);
+
+  filter: blur(var(--ts-flow-bloom));
+
+  opacity: calc(var(--ts-flow-intensity) * 0.42);
+}
+
+/* 02 — Colored light diffusion */
+.ts-energy-flow-bloom {
+  height: 6px;
+
+  filter: blur(5px) saturate(1.3);
+
+  opacity: calc(var(--ts-flow-intensity) * 0.65);
+}
+
+/* 03 — Concentrated halo */
+.ts-energy-flow-halo {
+  height: 1px;
+
+  filter: blur(1.8px) brightness(1.2);
+
+  opacity: calc(var(--ts-flow-intensity) * 0.85);
+}
+
+/* 04 — Volumetric energy body */
+.ts-energy-flow-body {
+  height: calc(var(--ts-flow-thickness) * 2.2);
+
+  filter: blur(0.8px) brightness(1.35);
+
+  opacity: var(--ts-flow-intensity);
+}
+
+/* 05 — Emissive core */
+.ts-energy-flow-core {
+  height: var(--ts-flow-thickness);
+
+  filter: brightness(2);
+
+  opacity: var(--ts-flow-intensity);
+}
+
+:root:not(.dark) .ts-energy-flow {
+  --ts-flow-gradient: linear-gradient(
+    var(--ts-flow-angle),
+    #5578b8,
+    #6197dc 10%,
+    #9276d6 20%,
+    #429cce 30%,
+    #81cce8 35%,
+    #6686ce 45%,
+    #9578d8 55%,
+    #5ba6d8 65%,
+    #8bc9e6 75%,
+    #846fc8 90%,
+    #5578b8 100%
+  );
+
+  --ts-flow-intensity: 0.8;
+}
+
+:root:not(.dark) .ts-energy-flow-core {
+  filter: brightness(0.85) saturate(1.4);
+}
+
+.ts-energy-flow-vertical {
+  --ts-flow-angle: 180deg;
+  --ts-flow-fade: 18%;
+  --ts-flow-gradient: linear-gradient(
+    var(--ts-flow-angle),
+    #426ac8 0%,
+    #ac8cff 25%,
+    #8beaff 50%,
+    #9269e4 75%,
+    #426ac8 100%
+  );
+
+  width: var(--ts-flow-thickness);
+  height: 100%;
+  margin-inline: 0;
+}
+
+:root:not(.dark) .ts-energy-flow-vertical {
+  --ts-flow-gradient: linear-gradient(
+    var(--ts-flow-angle),
+    #5578b8 0%,
+    #9276d6 25%,
+    #81cce8 50%,
+    #9578d8 75%,
+    #5578b8 100%
+  );
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-track {
+  inset: 0 -40px;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-layer {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: auto;
+  height: auto;
+  transform: translateX(-50%);
+  background-size: 100% 200%;
+  background-repeat: repeat-y;
+  animation-name: ts-continuous-energy-vertical;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-aura {
+  width: calc(var(--ts-flow-bloom) * 1.2);
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-bloom {
+  width: 6px;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-halo {
+  width: 1px;
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-body {
+  width: calc(var(--ts-flow-thickness) * 2.2);
+}
+
+.ts-energy-flow-vertical .ts-energy-flow-core {
+  width: var(--ts-flow-thickness);
+}
+
+@keyframes ts-continuous-energy-vertical {
+  from {
+    background-position: 50% 0%;
+  }
+
+  to {
+    background-position: 50% 200%;
+  }
+}
+
+.ts-energy-flow-static .ts-energy-flow-layer {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-energy-flow-layer {
+    animation-play-state: paused;
+  }
+}

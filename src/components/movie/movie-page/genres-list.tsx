@@ -27,8 +27,13 @@ export const GenresList = ({ movieKey, genres, subgenres, isOwner }: Props) => {
 
   return (
     <div
-      className="flex flex-wrap justify-center gap-4 xl:justify-start"
+      className="ts-filter-categories flex flex-wrap items-start"
       aria-label="genres-list"
+      data-layout={
+        genres.length + (subgenres?.length ?? 0) <= 4
+          ? "four-filters"
+          : undefined
+      }
     >
       <GenreContext
         value={{

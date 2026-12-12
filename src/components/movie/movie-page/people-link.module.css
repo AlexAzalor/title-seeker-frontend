@@ -1,0 +1,63 @@
+.directorRow {
+  min-width: 0;
+  color: var(--ts-fg);
+}
+
+.directorPortrait {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: none;
+  padding: 2px;
+  background: linear-gradient(120deg, var(--ts-cyan), var(--ts-violet));
+  box-shadow: var(--ts-shadow-glow-cyan), var(--ts-shadow-glow-violet);
+}
+
+.directorPortrait::after {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 3px;
+  border-radius: var(--ts-radius-full);
+  background: linear-gradient(90deg, var(--ts-cyan), var(--ts-violet));
+  box-shadow: var(--ts-shadow-glow-cyan), var(--ts-shadow-glow-violet);
+  content: "";
+}
+
+.directorName {
+  min-width: 0;
+  flex: 1;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--ts-radius-sm);
+  background:
+    linear-gradient(
+        110deg,
+        color-mix(in srgb, var(--ts-cyan) 20%, var(--ts-surface)),
+        var(--ts-surface) 55%,
+        color-mix(in srgb, var(--ts-violet) 25%, var(--ts-surface))
+      )
+      padding-box,
+    linear-gradient(110deg, var(--ts-cyan), var(--ts-violet)) border-box;
+  box-shadow:
+    inset 0 0 10px color-mix(in srgb, var(--ts-cyan) 20%, transparent),
+    var(--ts-shadow-glow-cyan),
+    var(--ts-shadow-glow-violet);
+  font-size: 1rem;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.directorRow:hover .directorName {
+  border-color: var(--ts-focus);
+}
+
+.directorRow:focus-visible {
+  border-radius: var(--ts-radius-sm);
+  outline: 2px solid var(--ts-focus);
+  outline-offset: 4px;
+}

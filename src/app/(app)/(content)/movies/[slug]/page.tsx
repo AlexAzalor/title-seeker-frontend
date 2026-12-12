@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { auth } from "@/auth";
 import dynamic from "next/dynamic";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 
 import { checkIfAdmin, checkIfOwner } from "@/proxy";
 import { AVATAR_URL, backendURL, POSTER_URL } from "@/lib/constants";
@@ -20,6 +20,11 @@ import { ShareLinkButtons } from "@/components/movie/movie-page/components/share
 import type { PageProps } from "@/types/general";
 import type { Metadata } from "next";
 import { CopyButton } from "@/components/movie/movie-page/components/copy-button";
+import { RatingSection } from "@/components/movie/movie-page/components/rating-section";
+import { MoviePageSurface } from "@/components/movie/movie-page/components/movie-page-surface";
+import { ArchitecturalDivider } from "@/components/my-custom-ui/architectural-divider/architectural-divider";
+
+import { EnergySeparator } from "@/components/my-custom-ui/energy-separator/energy-separator";
 
 const SimilarMoviesFetcher = dynamic(
   () => import("@/components/movie/movie-page/similar-movies-fetcher"),
@@ -66,7 +71,6 @@ export default async function MoviePage({ params }: PageProps) {
   const { slug: movie_key } = await params;
 
   const session = await auth();
-  const t = await getTranslations("Rating");
   const locale = await getLocale();
   const lang = Language[locale as keyof typeof Language];
 
@@ -77,92 +81,110 @@ export default async function MoviePage({ params }: PageProps) {
 
   return (
     <LastWatchedWrapper movieKey={movie_key} poster={movie.poster}>
-      <div className="container min-h-screen max-w-320 px-4 lg:px-0">
-        <div className="flex items-center justify-center py-2 text-center md:justify-between lg:py-3 xl:text-left">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-3xl">{movie.title}</h1>
-              <CopyButton label={movie.title} />
-            </div>
-            {movie.title_en && (
-              <div className="flex items-center gap-2">
-                <span className="text-light-gray text-lg font-medium">
-                  ({movie.title_en})
-                </span>
-                <CopyButton label={movie.title_en} />
+      <div className="w-full min-w-0 overflow-x-clip">
+        <div className="container mx-auto w-full max-w-450 min-w-0 px-4 py-3 lg:px-0">
+          <div className="mb-5 flex items-center gap-3">
+            <ArchitecturalDivider
+              className="relative flex-1"
+              leftClassName="absolute top-1/2 right-full w-32 max-w-32 -translate-y-1/2 mr-2"
+              rightClassName="hidden sm:block"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="ts-section-marker min-w-0 text-2xl leading-tight font-bold sm:text-3xl">
+                    {movie.title}
+                  </h1>
+                  <CopyButton label={movie.title} />
+                  {movie.title_en && <CopyButton label={movie.title_en} />}
+                </div>
               </div>
+            </ArchitecturalDivider>
+            <ShareLinkButtons
+              movieKey={movie_key}
+              movieTitle={movie.title}
+              createdAt={movie.created_at}
+              updatedAt={movie.updated_at}
+              posterUrl={posterUrl}
+              avatarUrl={avatarUrl}
+              isAdmin={isAdmin}
+              movieData={{
+                budget: movie.budget,
+                domestic_gross: movie.domestic_gross,
+                worldwide_gross: movie.worldwide_gross,
+                actors: movie.actors,
+                directors: movie.directors,
+                poster: movie.poster,
+                related_movies: movie.related_movies,
+              }}
+            />
+          </div>
+          <main className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(19rem,1fr)]">
+            <div className="flex min-w-0 flex-col gap-6">
+              <MoviePageSurface className="p-3 sm:p-4">
+                <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-[minmax(9rem,0.32fr)_minmax(0,0.68fr)]">
+                  <MoviePoster
+                    movieKey={movie_key}
+                    isAdmin={isAdmin}
+                    posterUrl={posterUrl}
+                    poster={movie.poster}
+                    title={movie.title}
+                  />
+                  <div className="flex min-w-0 flex-col justify-between">
+                    <MovieFiltersdata
+                      movieKey={movie_key}
+                      genres={movie.genres}
+                      subgenres={movie.subgenres}
+                      specifications={movie.specifications}
+                      keywords={movie.keywords}
+                      actionTimes={movie.action_times}
+                      isOwner={isOwner}
+                    />
+                    <EnergySeparator className="my-2" />
+                    <MovieInfo
+                      data={movie}
+                      lang={lang}
+                      isOwner={isOwner}
+                      avatarURL={avatarUrl}
+                    />
+                  </div>
+                </div>
+              </MoviePageSurface>
+              <MovieContent
+                data={movie}
+                avatarUrl={avatarUrl}
+                isOwner={isOwner}
+              />
+            </div>
+            <aside className="flex min-w-0 flex-col gap-4">
+              <RelatedMoviesSidebar
+                relatedMovies={movie.related_movies}
+                posterUrl={posterUrl}
+                currentMovieKey={movie.key}
+                movieKey={movie_key}
+              />
+              <RatingSection data={movie} isOwner={isOwner} isAdmin={isAdmin} />
+            </aside>
+          </main>
+
+          <div className="mt-6 flex flex-col justify-between gap-5 xl:flex-row">
+            <SharedUniverseSection
+              sharedUniverse={movie.shared_universe}
+              sharedUniverseOrder={movie.shared_universe_order}
+              movieKey={movie.key}
+              posterUrl={posterUrl}
+            />
+            {!!movie.related_movies?.length && (
+              <MoviePageSurface className="mx-auto mb-4 flex w-full min-w-0 flex-col p-4">
+                <SimilarMoviesFetcher
+                  movieKey={movie_key}
+                  bottom
+                  hasSharedUniverse={!!movie.shared_universe}
+                />
+              </MoviePageSurface>
             )}
           </div>
-          <ShareLinkButtons
-            movieKey={movie_key}
-            movieTitle={movie.title}
-            createdAt={movie.created_at}
-            updatedAt={movie.updated_at}
-            posterUrl={posterUrl}
-            avatarUrl={avatarUrl}
-            isAdmin={isAdmin}
-            movieData={{
-              budget: movie.budget,
-              domestic_gross: movie.domestic_gross,
-              worldwide_gross: movie.worldwide_gross,
-              actors: movie.actors,
-              directors: movie.directors,
-              poster: movie.poster,
-              related_movies: movie.related_movies,
-            }}
-          />
-        </div>
 
-        <div className="flex flex-col items-center xl:flex-row">
-          <MoviePoster
-            movieKey={movie_key}
-            isAdmin={isAdmin}
-            posterUrl={posterUrl}
-            poster={movie.poster}
-            title={movie.title}
-          />
-
-          <MovieFiltersdata
-            movieKey={movie_key}
-            genres={movie.genres}
-            subgenres={movie.subgenres}
-            specifications={movie.specifications}
-            keywords={movie.keywords}
-            actionTimes={movie.action_times}
-            isOwner={isOwner}
-          />
-
-          <RelatedMoviesSidebar
-            relatedMovies={movie.related_movies}
-            posterUrl={posterUrl}
-            currentMovieKey={movie.key}
-            movieKey={movie_key}
-          />
-        </div>
-
-        <MovieInfo data={movie} lang={lang} isOwner={isOwner} />
-
-        <MovieContent
-          data={movie}
-          avatarUrl={avatarUrl}
-          t={t}
-          isOwner={isOwner}
-          isAdmin={isAdmin}
-        />
-
-        <div className="flex flex-col justify-between xl:flex-row xl:gap-6">
-          <SharedUniverseSection
-            sharedUniverse={movie.shared_universe}
-            sharedUniverseOrder={movie.shared_universe_order}
-            movieKey={movie.key}
-            posterUrl={posterUrl}
-          />
-
-          {!!movie.related_movies?.length && (
-            <div className="shadow-form-layout dark:shadow-dark-form-layout dark:border-dark-border border-light-border mx-auto mb-4 flex max-w-82 flex-col rounded-4xl border p-5 md:w-full md:max-w-none">
-              <SimilarMoviesFetcher movieKey={movie_key} bottom />
-            </div>
-          )}
+          <EnergySeparator className="my-8 [--ts-flow-extension:0px] lg:[--ts-flow-extension:168px]" />
         </div>
       </div>
     </LastWatchedWrapper>

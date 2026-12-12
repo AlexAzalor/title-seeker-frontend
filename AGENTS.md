@@ -130,6 +130,14 @@ Example:
 - Do not test individual colors, spacing values, Tailwind classes, or minor decorative details unless explicitly required or critical to functionality.
 - Avoid brittle tests tied to incidental implementation details.
 
+## Code Documentation
+
+- When introducing a new function, method, hook, utility, configuration, or setting that implements complex, non-obvious, or project-specific behavior, ALWAYS include a JSDoc comment (`/** ... */`).
+- The documentation MUST briefly explain its purpose, important behavior, and include a practical usage example using `@example`.
+- Document relevant parameters, return values, and constraints where necessary.
+- Do not add documentation to trivial or self-explanatory code. Focus on explaining behavior that cannot be easily understood from the implementation alone.
+- Keep documentation concise and update it whenever the documented behavior changes.
+
 ## Restrictions
 
 - Do not install new dependencies without explicit approval.

@@ -1,0 +1,173 @@
+/* Decorative layer aligned with the content without intercepting interaction. */
+.surface {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ts-radius-xl);
+  filter: brightness(var(--surface-setting-intensity));
+  pointer-events: none;
+}
+
+.spotlightsOnly {
+  z-index: 0;
+}
+
+/* Keep the material, inner lighting, aura, and edge on the same rounded bounds. */
+.material,
+.spill,
+.starAura,
+.starSpill,
+.starBloom,
+.refraction,
+.starHalo,
+.volume,
+.edge,
+.starCore,
+.starPeak {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* Use the shared glass recipe so illuminated surfaces adapt to both themes. */
+.material {
+  /* Replaced the previous dark-only fill:
+  background: rgb(2 6 23 / 90%);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  */
+  background-image: linear-gradient(
+    var(--ts-glass-angle),
+    var(--ts-glass-from),
+    var(--ts-glass-to)
+  );
+  -webkit-backdrop-filter: blur(var(--ts-glass-blur))
+    saturate(var(--ts-glass-saturate));
+  backdrop-filter: blur(var(--ts-glass-blur)) saturate(var(--ts-glass-saturate));
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background-image: linear-gradient(
+      var(--ts-glass-angle),
+      var(--ts-glass-fallback-from),
+      var(--ts-glass-fallback-to)
+    );
+  }
+}
+
+/* Soft light from each configured source spreads inward across the glass. */
+.spill {
+  background-image: var(--surface-spill-lights);
+}
+
+/* Broad, soft energy builds around the selected bottom-edge source. */
+.starAura {
+  background-image: var(--surface-star-aura);
+  filter: blur(3px);
+  opacity: var(--surface-setting-aura);
+}
+
+/* Dense internal diffusion layers over the broader ambient aura. */
+.starSpill {
+  background-image: var(--surface-star-spill);
+  opacity: var(--surface-setting-spill);
+}
+
+/* Colored exterior bloom uses the same inset as the general perimeter bloom. */
+.starBloom {
+  inset: calc(0px - var(--surface-bloom-inset));
+  border-radius: calc(var(--ts-radius-xl) + var(--surface-bloom-inset));
+  background-image: var(--surface-star-bloom);
+  filter: blur(1px);
+  opacity: var(--surface-setting-bloom);
+}
+
+/* Repeat the edge highlights just inside the surface for a refracted transition. */
+.refraction {
+  background-image: var(--surface-edge-lights);
+  opacity: 0.4;
+}
+
+/* Brighter, tighter layer bridges the soft aura and the white-hot core. */
+.starHalo {
+  background-image: var(--surface-star-halo);
+  filter: blur(1px);
+  opacity: var(--surface-setting-halo);
+}
+
+/* Extend the source blooms beyond the surface while keeping them aligned with the edge. */
+.bloom {
+  position: absolute;
+  inset: calc(0px - var(--surface-bloom-inset));
+  background-image: var(--surface-bloom-lights);
+}
+
+/* Cut out the center so the gradient paints only the 1px border. */
+.edge {
+  padding: 1px;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Blur both perimeter rings evenly inward and outward, without a directional shadow. */
+.volume {
+  filter: blur(3px);
+}
+
+/* Mask the colored gradients into rings that follow the perimeter. */
+.volume::before,
+.volume::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--ts-blue) 70%, transparent),
+    color-mix(in srgb, var(--ts-cyan) 65%, transparent),
+    color-mix(in srgb, var(--ts-violet) 65%, transparent),
+    color-mix(in srgb, var(--ts-blue) 70%, transparent)
+  );
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+/* Narrow, brighter ring centered on the border gives the edge its core volume. */
+.volume::before {
+  inset: -1px;
+  border-radius: calc(var(--ts-radius-xl) + 1px);
+  padding: 2px;
+}
+
+/* Wider, dimmer ring centered on the border creates the surrounding aura. */
+.volume::after {
+  inset: -3px;
+  border-radius: calc(var(--ts-radius-xl) + 3px);
+  padding: 6px;
+  opacity: 0.25;
+}
+
+/* Combine the localized highlights with the continuous base border gradient. */
+.edge {
+  background-image: var(--surface-edge-lights),
+    linear-gradient(
+      110deg,
+      var(--ts-border-strong),
+      var(--ts-border-violet),
+      var(--ts-border-strong)
+    );
+}
+
+/* Crisp white center makes the bottom spotlight read as a concentrated source. */
+.starCore {
+  background-image: var(--surface-star-core);
+  opacity: var(--surface-setting-core);
+}
+
+/* Tiny white peak sits above the elongated core as the source's brightest point. */
+.starPeak {
+  background-image: var(--surface-star-peak);
+  opacity: var(--surface-setting-peak);
+}
