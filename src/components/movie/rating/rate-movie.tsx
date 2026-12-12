@@ -350,7 +350,7 @@ const RateMovie = ({
 
   return (
     <div
-      className="ts-rating-frame w-full max-w-[594px]"
+      className="ts-rating-frame mx-auto w-full max-w-[594px]"
       aria-label="rate-movie"
     >
       <div className="ts-rating-frame-facets" aria-hidden="true" />
@@ -501,26 +501,18 @@ const RateMovie = ({
           {session.status === "authenticated" && (
             <>
               <div className="ts-rating-section-divider" aria-hidden="true" />
-              <div className="mt-3 flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <Switch id="show-values" onCheckedChange={handleShowValues} />
-                  <Label htmlFor="show-values">{t("showValues")}</Label>
-                </div>
 
-                {showValues && (
-                  <div>
-                    {t("total")}: {calculateRating()}
-                  </div>
-                )}
+              <div className="flex items-center gap-2">
+                <Switch id="show-values" onCheckedChange={handleShowValues} />
+
+                <button
+                  type="button"
+                  className="bg-main-ui-purple hover:bg-dark-blue dark:hover:bg-main-ui-purple/70 w-full rounded-2xl p-2 text-white transition-colors duration-200"
+                  onClick={handleRateMovie}
+                >
+                  {t("saveRating")}
+                </button>
               </div>
-
-              <button
-                type="button"
-                className="bg-main-ui-purple hover:bg-dark-blue dark:hover:bg-main-ui-purple/70 mt-5 w-full rounded-2xl p-2 text-white transition-colors duration-200"
-                onClick={handleRateMovie}
-              >
-                {t("saveRating")}
-              </button>
             </>
           )}
 

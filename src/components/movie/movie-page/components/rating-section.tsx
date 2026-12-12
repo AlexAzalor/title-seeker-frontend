@@ -15,16 +15,14 @@ export const RatingSection = ({ data, isOwner, isAdmin }: Props) => {
         <RatingDisplay data={data} isOwner={isOwner} />
       </MoviePageSurface>
 
-      <MoviePageSurface className="w-full p-4">
-        <MovieRateBox
-          movieKey={data.key}
-          ratingType={data.rating_criterion}
-          isAdmin={isAdmin}
-          isUserRated={!!data.user_rating}
-          userRatingData={data.user_rating_criteria}
-          overallRatingCriteria={data.overall_average_rating_criteria}
-        />
-      </MoviePageSurface>
+      <MovieRateBox
+        movieKey={data.key}
+        ratingType={data.rating_criterion}
+        isAdmin={isAdmin}
+        isUserRated={!!data.user_rating}
+        userRatingData={data.user_rating_criteria}
+        overallRatingCriteria={data.overall_average_rating_criteria}
+      />
     </>
   );
 };
