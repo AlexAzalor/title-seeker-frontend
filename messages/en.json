@@ -268,6 +268,8 @@
     },
     "visualProfile": {
       "name": "Visual profile",
+      "movieProfile": "Movie profile",
+      "edit": "Edit visual profile",
       "description": "A visual profile is a graphic form or “imprint” that helps you quickly understand what a title is about. Minimizes Fast & Furious syndrome and false expectations. Highlights the emotional state and helps you choose a title that matches your mood.",
       "shape": "The difference in form between titles does NOT mean they are good or bad! Form is not about evaluation, but about ideological depth and richness, which can be expressed in ideas, impressions, emotions, etc.",
       "difference": "And the difference is that the small form does not fully reveal itself in a specific category. In other words, a title with a small (or minimal) form claims several categories of visual profile, but the current one reveals it best. That is, a comedy film will not be completely light or funny, but will raise, for example, heavy / dramatic topics, BUT in the end it will still be a movie where the main concept is a comedic component.",

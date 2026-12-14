@@ -315,6 +315,50 @@
 
   --ts-last-seen-surface-opacity: 20%;
   --ts-last-seen-poster-width: 100px;
+
+  --ts-vp-surface: #11192de8;
+  --ts-vp-surface-secondary: #15142ce6;
+
+  --ts-vp-text: #e4ecff;
+  --ts-vp-muted: #a2b2d2;
+
+  --ts-vp-cyan: #46d5ff;
+  --ts-vp-blue: #6275ff;
+  --ts-vp-violet: #a66cff;
+
+  --ts-vp-border: #465b93;
+  --ts-vp-inner-border: #8aa5ff18;
+  --ts-vp-grid: #8ca9f32e;
+
+  --ts-vp-facet-light: #b5dcff40;
+  --ts-vp-facet-dark: #5360cb18;
+
+  --ts-vp-row-bg: #7287e00b;
+  --ts-vp-row-border: #879fff20;
+
+  --ts-vp-glow: #537dff24;
+  --ts-vp-node: #e5f3ff;
+
+  --ts-glass-surface-top: #e6f2ff65;
+  --ts-glass-surface-bottom: #b8c8ed40;
+
+  --ts-glass-reflection: #ffffff55;
+  --ts-glass-refraction: #7599df18;
+
+  --ts-glass-inner-light: #ffffff60;
+  --ts-glass-inner-shadow: #496ba515;
+}
+
+.dark {
+  --ts-glass-surface-top: #111c3855;
+  --ts-glass-surface-bottom: #10132b75;
+
+  --ts-glass-reflection: #2f8bd01f;
+  /* --ts-glass-reflection: #b5dfff12; */
+  --ts-glass-refraction: #7164df15;
+
+  --ts-glass-inner-light: #a4c8ff20;
+  --ts-glass-inner-shadow: #03061940;
 }
 
 .movie-duration {
@@ -878,6 +922,14 @@
   --ts-ease-atmospheric: cubic-bezier(0.45, 0, 0.55, 1);
   --ts-motion-lift: 1px;
   --ts-motion-press-scale: 0.98;
+
+  --ts-facet-light: #e0f5ff;
+  --ts-facet-ice: #78d4ff;
+  --ts-facet-blue: #4169df;
+  --ts-facet-violet: #a68bff;
+  --ts-facet-shadow: #111d6440;
+  --ts-facet-edge: #c7e6ff;
+  --ts-facet-opacity: 0.85;
 }
 
 /* --- Light theme (default) ---------------------------------------------- */
@@ -4071,4 +4123,258 @@
       transition: none;
     }
   }
+}
+
+@utility ts-vp-frame {
+  position: relative;
+  isolation: isolate;
+
+  border: 1px solid transparent;
+  border-radius: 20px;
+
+  background:
+    linear-gradient(
+        145deg,
+        var(--ts-vp-surface),
+        var(--ts-vp-surface-secondary)
+      )
+      padding-box,
+    linear-gradient(
+        135deg,
+        var(--ts-vp-cyan) 0%,
+        var(--ts-vp-border) 18%,
+        var(--ts-vp-border) 36%,
+        var(--ts-vp-violet) 49%,
+        var(--ts-vp-border) 65%,
+        var(--ts-vp-blue) 86%,
+        var(--ts-vp-cyan) 100%
+      )
+      border-box;
+
+  box-shadow:
+    0 0 22px var(--ts-vp-glow),
+    inset 0 0 24px var(--ts-vp-glow),
+    0 12px 32px #00000015;
+
+  /* Internal crystal contour and corner facets */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+    pointer-events: none;
+
+    border: 1px solid var(--ts-vp-inner-border);
+    border-radius: 15px;
+  }
+
+  /* Localized light reflections along the frame */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    border-radius: inherit;
+
+    background:
+      radial-gradient(ellipse at 14% 0%, var(--ts-vp-cyan), transparent 65%) top
+        left / 130px 2px no-repeat,
+      radial-gradient(ellipse at 72% 0%, var(--ts-vp-violet), transparent 65%)
+        top right / 170px 2px no-repeat,
+      radial-gradient(ellipse at 50% 100%, var(--ts-vp-violet), transparent 70%)
+        bottom center / 150px 2px no-repeat,
+      radial-gradient(ellipse at 100% 50%, var(--ts-vp-cyan), transparent 70%)
+        right bottom / 2px 110px no-repeat;
+  }
+}
+
+/**
+ * Decorative asymmetric crystal facets.
+ * Requires a relative-positioned parent.
+ */
+@utility ts-crystal-facets {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+
+  opacity: var(--ts-facet-opacity);
+
+  & > svg {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Large, deep crystal cut */
+  & > [data-corner="top-left"] {
+    top: 0;
+    left: 0;
+
+    width: var(--ts-facet-tl-size, 88px);
+    height: var(--ts-facet-tl-size, 88px);
+  }
+
+  /* Narrower elongated cut */
+  & > [data-corner="top-right"] {
+    top: 0;
+    right: 0;
+
+    width: var(--ts-facet-tr-width, 76px);
+    height: var(--ts-facet-tr-height, 56px);
+
+    transform: scaleX(-1);
+  }
+
+  /* Wide lower crystal fragments */
+  & > [data-corner="bottom-left"] {
+    bottom: 0;
+    left: 0;
+
+    width: var(--ts-facet-bl-width, 96px);
+    height: var(--ts-facet-bl-height, 72px);
+
+    transform: scaleY(-1);
+  }
+
+  /* Deep angular cut */
+  & > [data-corner="bottom-right"] {
+    bottom: 0;
+    right: 0;
+
+    width: var(--ts-facet-br-width, 68px);
+    height: var(--ts-facet-br-height, 84px);
+
+    transform: scale(-1);
+  }
+}
+
+@utility ts-vp-header {
+  position: relative;
+
+  background: linear-gradient(110deg, var(--ts-vp-row-bg), transparent 65%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--ts-vp-cyan) 12%,
+      var(--ts-vp-border) 30%,
+      var(--ts-vp-inner-border) 65%,
+      var(--ts-vp-violet) 90%,
+      transparent
+    );
+  }
+}
+
+@utility ts-vp-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  color: var(--ts-vp-blue);
+
+  background: linear-gradient(
+    145deg,
+    var(--ts-vp-facet-light),
+    var(--ts-vp-row-bg) 70%,
+    var(--ts-vp-facet-dark)
+  );
+
+  clip-path: polygon(50% 0%, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%);
+}
+
+@utility ts-vp-metric-row {
+  position: relative;
+  border: 1px solid var(--ts-vp-row-border);
+  border-radius: 9px;
+
+  background: linear-gradient(110deg, var(--ts-vp-row-bg), transparent);
+
+  box-shadow:
+    inset 0 1px 0 var(--ts-vp-inner-border),
+    inset 0 -1px 0 #00000008;
+
+  color: var(--ts-vp-text);
+
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+
+  &:hover {
+    border-color: var(--ts-vp-border);
+    background-color: var(--ts-vp-row-bg);
+  }
+}
+
+@utility ts-vp-metric-icon {
+  color: var(--ts-vp-muted);
+}
+
+@utility ts-vp-divider {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--ts-vp-border) 20%,
+    var(--ts-vp-inner-border) 50%,
+    var(--ts-vp-border) 80%,
+    transparent
+  );
+}
+
+/**
+ * Translucent crystal surface with static light refraction.
+ * Preserves full opacity of child elements.
+ *
+ * Usage: className="ts-surface-glass"
+ */
+@utility ts-surface-glass {
+  background:
+    /* Soft reflection from the upper edge */
+    radial-gradient(
+      ellipse at 15% 0%,
+      var(--ts-glass-reflection),
+      transparent 55%
+    ),
+    /* Internal violet refraction */
+      radial-gradient(
+        ellipse at 100% 100%,
+        var(--ts-glass-refraction),
+        transparent 60%
+      ),
+    /* Diagonal polished glass reflection */
+      linear-gradient(
+        125deg,
+        transparent 15%,
+        var(--ts-glass-reflection) 28%,
+        transparent 45%,
+        transparent 75%,
+        var(--ts-glass-refraction) 100%
+      ),
+    /* Main translucent surface */
+      linear-gradient(
+        155deg,
+        var(--ts-glass-surface-top),
+        var(--ts-glass-surface-bottom)
+      );
+
+  box-shadow:
+    inset 0 1px 1px var(--ts-glass-inner-light),
+    inset 1px 0 1px var(--ts-glass-inner-light),
+    inset 0 -12px 32px -16px var(--ts-glass-inner-shadow),
+    inset 0 0 24px var(--ts-glass-refraction);
 }

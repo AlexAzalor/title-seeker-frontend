@@ -2,10 +2,7 @@ import type { MovieOut } from "@/orval_api/model";
 import { MovieDescription } from "@/components/my-custom-ui/expandable-text";
 import { MovieCrew } from "@/components/movie/movie-page/movie-crew";
 import { useTranslations } from "next-intl";
-import {
-  MoviePageSectionHeading,
-  MoviePageSurface,
-} from "@/components/movie/movie-page/components/movie-page-surface";
+import { MoviePageSectionHeading } from "@/components/movie/movie-page/components/movie-page-surface";
 import {
   IlluminatedSurface,
   type SurfaceLight,
@@ -105,13 +102,12 @@ export const MovieContent = ({ data, avatarUrl, isOwner }: Props) => {
 
         <MovieCrew avatarURL={avatarUrl} actors={data.actors} />
       </div>
-      <MoviePageSurface className="min-w-0 p-4">
-        <VisualProfile
-          movieKey={data.key}
-          radarData={data.visual_profile}
-          isOwner={isOwner}
-        />
-      </MoviePageSurface>
+
+      <VisualProfile
+        movieKey={data.key}
+        radarData={data.visual_profile}
+        isOwner={isOwner}
+      />
     </div>
   );
 };
