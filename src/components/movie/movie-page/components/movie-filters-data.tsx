@@ -41,7 +41,7 @@ export const MovieFiltersdata = ({
   isOwner,
 }: Props) => (
   <div
-    className="ts-filter-block ts-filter-panel ts-filter-crystal"
+    className="ts-filter-block"
     data-density={getFilterDensity(
       genres.length +
         (subgenres?.length ?? 0) +

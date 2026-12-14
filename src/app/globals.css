@@ -3521,7 +3521,9 @@
     --ts-filter-heading-mix: #18243e;
     --ts-filter-highlight: #ffffff;
 
-    --ts-filter-glow-strength: 12%;
+    --ts-filter-glow-strength: 28%;
+    --ts-filter-brick-top-tint: 28%;
+    --ts-filter-brick-bottom-tint: 16%;
 
     display: flex;
     flex-direction: column;
@@ -3580,7 +3582,9 @@
     --ts-filter-heading-mix: #ffffff;
     --ts-filter-highlight: #ffffff;
 
-    --ts-filter-glow-strength: 24%;
+    --ts-filter-glow-strength: 48%;
+    --ts-filter-brick-top-tint: 18%;
+    --ts-filter-brick-bottom-tint: 12%;
   }
 
   /* =========================================
@@ -3667,55 +3671,42 @@
       0 var(--ts-filter-cut)
     );
 
+    /* The square corner layers keep the 45-degree bevel aligned with the cut. */
+    --ts-facet-bevel-start: calc(var(--ts-filter-cut) * 0.7071);
+    --ts-facet-bevel-width: calc(var(--ts-filter-cut) * 0.55);
+    --ts-facet-light-stops: transparent var(--ts-facet-bevel-start),
+      var(--ts-filter-facet-light) calc(var(--ts-facet-bevel-start) + 1.5px),
+      color-mix(in srgb, var(--ts-filter-edge-bright) 48%, transparent)
+        calc(var(--ts-facet-bevel-start) + 2.5px),
+      transparent
+        calc(var(--ts-facet-bevel-start) + var(--ts-facet-bevel-width));
+    --ts-facet-shadow-stops: transparent var(--ts-facet-bevel-start),
+      var(--ts-filter-facet-dark) calc(var(--ts-facet-bevel-start) + 1.5px),
+      color-mix(in srgb, var(--ts-filter-edge-bright) 45%, transparent)
+        calc(var(--ts-facet-bevel-start) + 2.5px),
+      transparent
+        calc(var(--ts-facet-bevel-start) + var(--ts-facet-bevel-width));
+
+    --ts-facet-corner-size: max(
+      var(--ts-filter-facet-size),
+      calc(var(--ts-filter-cut) * 1.9)
+    );
     background:
-            /* Top-left crystal facet */
+      linear-gradient(135deg, var(--ts-facet-light-stops)) top left /
+        var(--ts-facet-corner-size) var(--ts-facet-corner-size) no-repeat,
+      linear-gradient(225deg, var(--ts-facet-light-stops)) top right /
+        var(--ts-facet-corner-size) var(--ts-facet-corner-size) no-repeat,
+      linear-gradient(45deg, var(--ts-facet-shadow-stops)) bottom left /
+        var(--ts-facet-corner-size) var(--ts-facet-corner-size) no-repeat,
+      linear-gradient(315deg, var(--ts-facet-shadow-stops)) bottom right /
+        var(--ts-facet-corner-size) var(--ts-facet-corner-size) no-repeat,
       linear-gradient(
-          135deg,
-          transparent 25%,
-          var(--ts-filter-facet-light) 28%,
-          var(--ts-filter-facet-dark) 48%,
-          transparent 72%
-        )
-        top left / var(--ts-filter-facet-size) var(--ts-filter-facet-size)
-        no-repeat,
-      /* Top-right crystal facet */
-        linear-gradient(
-          225deg,
-          transparent 20%,
-          var(--ts-filter-facet-light) 24%,
-          var(--ts-filter-facet-dark) 52%,
-          transparent 76%
-        )
-        top right / calc(var(--ts-filter-facet-size) * 1.25)
-        var(--ts-filter-facet-size) no-repeat,
-      /* Bottom-left crystal facet */
-        linear-gradient(
-          45deg,
-          transparent 22%,
-          var(--ts-filter-facet-light) 28%,
-          var(--ts-filter-facet-dark) 54%,
-          transparent 74%
-        )
-        bottom left / var(--ts-filter-facet-size)
-        calc(var(--ts-filter-facet-size) * 1.15) no-repeat,
-      /* Bottom-right crystal facet */
-        linear-gradient(
-          315deg,
-          transparent 20%,
-          var(--ts-filter-facet-light) 25%,
-          var(--ts-filter-facet-dark) 45%,
-          transparent 70%
-        )
-        bottom right / calc(var(--ts-filter-facet-size) * 1.2)
-        var(--ts-filter-facet-size) no-repeat,
-      /* Reflected light on the upper surface */
-        linear-gradient(
-          180deg,
-          color-mix(in srgb, var(--ts-filter-color) 22%, transparent),
-          transparent 42%,
-          transparent 72%,
-          color-mix(in srgb, var(--ts-filter-color) 10%, transparent)
-        ),
+        180deg,
+        color-mix(in srgb, var(--ts-filter-color) 22%, transparent),
+        transparent 42%,
+        transparent 72%,
+        color-mix(in srgb, var(--ts-filter-color) 10%, transparent)
+      ),
       /* Main glass body */
         linear-gradient(
           145deg,
@@ -3735,6 +3726,10 @@
     z-index: -1;
     pointer-events: none;
 
+    --ts-filter-inner-cut: calc(
+      var(--ts-filter-cut) + var(--ts-filter-edge) * 0.4142
+    );
+
     clip-path: polygon(
       evenodd,
       /* Outer contour */ var(--ts-filter-cut) 0,
@@ -3747,22 +3742,15 @@
       0 var(--ts-filter-cut),
       var(--ts-filter-cut) 0,
 
-      /* Inner contour */ calc(var(--ts-filter-cut) + var(--ts-filter-edge))
-        var(--ts-filter-edge),
-      var(--ts-filter-edge) calc(var(--ts-filter-cut) + var(--ts-filter-edge)),
-      var(--ts-filter-edge)
-        calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge)),
-      calc(var(--ts-filter-cut) + var(--ts-filter-edge))
-        calc(100% - var(--ts-filter-edge)),
-      calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge))
-        calc(100% - var(--ts-filter-edge)),
-      calc(100% - var(--ts-filter-edge))
-        calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge)),
-      calc(100% - var(--ts-filter-edge))
-        calc(var(--ts-filter-cut) + var(--ts-filter-edge)),
-      calc(100% - var(--ts-filter-cut) - var(--ts-filter-edge))
-        var(--ts-filter-edge),
-      calc(var(--ts-filter-cut) + var(--ts-filter-edge)) var(--ts-filter-edge)
+      /* Inner contour */ var(--ts-filter-inner-cut) var(--ts-filter-edge),
+      var(--ts-filter-edge) var(--ts-filter-inner-cut),
+      var(--ts-filter-edge) calc(100% - var(--ts-filter-inner-cut)),
+      var(--ts-filter-inner-cut) calc(100% - var(--ts-filter-edge)),
+      calc(100% - var(--ts-filter-inner-cut)) calc(100% - var(--ts-filter-edge)),
+      calc(100% - var(--ts-filter-edge)) calc(100% - var(--ts-filter-inner-cut)),
+      calc(100% - var(--ts-filter-edge)) var(--ts-filter-inner-cut),
+      calc(100% - var(--ts-filter-inner-cut)) var(--ts-filter-edge),
+      var(--ts-filter-inner-cut) var(--ts-filter-edge)
     );
 
     background: linear-gradient(
@@ -3876,20 +3864,40 @@
        ========================================= */
 
   .ts-filter-brick {
+    --ts-filter-edge: 1.5px;
     --ts-filter-cut: var(--ts-filter-brick-cut, 9px);
-    --ts-filter-edge: 1px;
     --ts-filter-facet-size: var(--ts-filter-brick-facet-size, 16px);
+    --ts-filter-edge-dim: color-mix(
+      in srgb,
+      var(--ts-filter-color) 80%,
+      transparent
+    );
+    --ts-filter-facet-light: color-mix(
+      in srgb,
+      var(--ts-filter-edge-bright) 90%,
+      transparent
+    );
+    --ts-filter-bg-color: color-mix(
+      in srgb,
+      var(--ts-filter-color) 24%,
+      transparent
+    );
+    --ts-filter-facet-dark: color-mix(
+      in srgb,
+      var(--ts-filter-color) 70%,
+      transparent
+    );
 
     --ts-filter-surface-top: color-mix(
       in srgb,
-      var(--ts-filter-color) 20%,
-      var(--ts-filter-glass-top)
+      var(--ts-filter-color) var(--ts-filter-brick-top-tint, 28%),
+      var(--ts-filter-bg-color)
     );
 
     --ts-filter-surface-bottom: color-mix(
       in srgb,
-      var(--ts-filter-color) 7%,
-      var(--ts-filter-glass-bottom)
+      var(--ts-filter-color) var(--ts-filter-brick-bottom-tint, 16%),
+      var(--ts-filter-bg-color)
     );
 
     display: flex;
@@ -3901,11 +3909,12 @@
     max-width: min(var(--ts-filter-brick-max-width, 310px), 100%);
 
     padding: var(--ts-filter-brick-padding, 9px 12px 10px);
-    border-radius: 8px;
+    border-radius: 14px;
 
     box-shadow:
       0 3px 8px #05081c18,
-      0 0 10px
+      0 0 6px color-mix(in srgb, var(--ts-filter-color) 45%, transparent),
+      0 0 18px
         color-mix(
           in srgb,
           var(--ts-filter-color) var(--ts-filter-glow-strength),
@@ -3913,6 +3922,11 @@
         );
 
     color: var(--ts-filter-text);
+  }
+
+  .ts-filter-brick::before {
+    box-shadow: inset 0 0 12px
+      color-mix(in srgb, var(--ts-filter-color) 28%, transparent);
   }
 
   .ts-filter-brick-content {
@@ -3941,8 +3955,8 @@
 
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--ts-filter-color) 20%, transparent),
-      color-mix(in srgb, var(--ts-filter-color) 5%, transparent)
+      color-mix(in srgb, var(--ts-filter-color) 30%, transparent),
+      color-mix(in srgb, var(--ts-filter-color) 10%, transparent)
     );
 
     box-shadow: inset 0 1px 0
@@ -4004,9 +4018,9 @@
     );
 
     box-shadow:
-      inset 0 1px 1px #ffffff80,
+      inset 0 1px 1px #ffffffc0,
       inset 0 -1px 1px #ffffff20,
-      0 0 6px color-mix(in srgb, var(--ts-filter-color) 65%, transparent);
+      0 0 8px color-mix(in srgb, var(--ts-filter-color) 85%, transparent);
   }
 
   /* Thin reflected light inside the energy core */
