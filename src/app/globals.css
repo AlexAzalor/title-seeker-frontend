@@ -4378,3 +4378,28 @@
     inset 0 -12px 32px -16px var(--ts-glass-inner-shadow),
     inset 0 0 24px var(--ts-glass-refraction);
 }
+
+/* Crystal carousel surfaces and reflected light */
+:root {
+  --ts-carousel-face: #f9fbff;
+  --ts-carousel-depth: #dee8fa;
+  --ts-carousel-side: #e5edfa;
+  --ts-carousel-rim: #829bc8;
+  --ts-carousel-violet: #9276cb;
+  --ts-carousel-rose: #d3a0d5;
+  --ts-carousel-gold: #e1c4a6;
+  --ts-carousel-ice: #77b8e9;
+  --ts-carousel-flash: #fff;
+  --ts-carousel-muted: var(--ts-fg-secondary);
+}
+
+.dark {
+  --ts-carousel-face: #0c1227;
+  --ts-carousel-depth: #171d35;
+  --ts-carousel-side: #10172c;
+  --ts-carousel-rim: #6c89b8;
+  --ts-carousel-violet: #9b7bd4;
+  --ts-carousel-ice: #8bc9f5;
+  --ts-carousel-flash: #dceaff;
+  --ts-carousel-muted: #aeb8cb;
+}

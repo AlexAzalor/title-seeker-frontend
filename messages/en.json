@@ -35,6 +35,9 @@
     "addMovie": "Add Movie",
     "quicklyAddMovie": "Quickly add Movie",
     "randomMovies": "Random Movies",
+    "carouselPrevious": "Previous slide",
+    "carouselNext": "Next slide",
+    "carouselGoToSlide": "Go to slide {number}",
     "topActorsCarousel": "Top Actors by movies count",
     "topDirectorsCarousel": "Top Directors by movies count",
     "theme": {

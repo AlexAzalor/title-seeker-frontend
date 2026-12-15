@@ -35,6 +35,9 @@
     "addMovie": "Додати кіно",
     "quicklyAddMovie": "Швидко додати кіно",
     "randomMovies": "Випадкові фільми",
+    "carouselPrevious": "Попередній слайд",
+    "carouselNext": "Наступний слайд",
+    "carouselGoToSlide": "Перейти до слайда {number}",
     "topActorsCarousel": "Найкращі актори за кількістю фільмів",
     "topDirectorsCarousel": "Найкращі режисери за кількістю фільмів",
     "theme": {
