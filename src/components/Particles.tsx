@@ -1,5 +1,6 @@
 'use client';
 
+import { useTheme } from 'next-themes';
 import { useEffect, useRef, type CSSProperties } from 'react';
 
 export type ParticlesShape = 'circle' | 'square' | 'ring' | 'sparkle';
@@ -382,6 +383,7 @@ const Particles = ({
   className = '',
   style
 }: ParticlesProps) => {
+  const theme = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
@@ -415,7 +417,7 @@ const Particles = ({
     variation: Math.max(0, Math.round(variation)),
     intro,
     opacity: clamp(opacity, 0, 1),
-    lightMode,
+    lightMode: theme?.resolvedTheme === "light",
     paused
   };
   const settingsRef = useRef(settings);
