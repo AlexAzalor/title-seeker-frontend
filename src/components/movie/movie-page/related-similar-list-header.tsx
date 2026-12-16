@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { checkIfAdmin } from "@/proxy";
+import { MoviePageSectionHeading } from "@/components/movie/movie-page/components/movie-page-surface";
 
 type Props = {
   type: "related" | "similar";
@@ -17,11 +18,7 @@ type Props = {
   currentMovieKey: string;
 };
 
-export const RelatedSimilarListHeader = ({
-  type,
-  bottom,
-  currentMovieKey,
-}: Props) => {
+export const RelatedSimilarListHeader = ({ type, currentMovieKey }: Props) => {
   const t = useTranslations("MovieParts");
   const router = useRouter();
   const session = useSession();
@@ -51,13 +48,13 @@ export const RelatedSimilarListHeader = ({
   };
 
   return (
-    <div className="flex items-center justify-between">
-      <h4 className={cn("text-lg", bottom && "p-2 text-2xl")}>
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <MoviePageSectionHeading className="min-w-0 flex-1">
         {type === "related" ? t("related") : t("similar")}
-      </h4>
+      </MoviePageSectionHeading>
 
       {type === "similar" && checkIfAdmin(session.data?.user.role) && (
-        <Button variant="ghost" onClick={handleRefresh}>
+        <Button variant="ghost" className="shrink-0" onClick={handleRefresh}>
           <RefreshCw className={cn(isRefreshing && "animate-spin")} />
         </Button>
       )}

@@ -1,14 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import type { MovieActorOut, MoviePersonOut } from "@/orval_api/model";
+import styles from "./people-link.module.css";
 
 type Props = {
   person: MovieActorOut | MoviePersonOut;
   linkQueryParam: string;
   type: "actors" | "directors";
   avatarURL: string;
+  variant?: "director-row";
 };
 
 export const PersonLink = ({
@@ -16,6 +18,7 @@ export const PersonLink = ({
   person,
   type,
   avatarURL,
+  variant,
 }: Props) => {
   const t = useTranslations("Form.personFields");
 
@@ -27,26 +30,55 @@ export const PersonLink = ({
   const alt = `${type === "actors" ? "Actor" : "Director"} Avatar`;
 
   const isCharacter = type === "actors" && "character_name" in person;
+  const isDirectorRow = variant === "director-row";
 
   return (
     <Link
       href={`/super-search/?${linkQueryParam}=${person.key}`}
-      key={person.key}
-      className="flex flex-col items-center justify-start gap-3"
+      className={cn(
+        isDirectorRow
+          ? cn("flex items-center justify-start gap-3", styles.directorRow)
+          : "ts-actor-crystal-card",
+      )}
     >
-      <div title={tooltip} className="size-18 rounded-full">
+      {/* Avatar */}
+      <div
+        title={tooltip}
+        className={cn(
+          isDirectorRow
+            ? cn("rounded-full", styles.directorPortrait)
+            : "ts-actor-crystal-avatar",
+        )}
+      >
         <Image
           src={`${avatarURL}/${type}/${person.avatar_url}`}
           alt={alt}
-          className="size-18 rounded-full object-cover"
+          className={cn(
+            isDirectorRow
+              ? "size-full rounded-full object-cover"
+              : "ts-actor-crystal-avatar-image",
+          )}
           height={72}
           width={72}
         />
       </div>
-      <div className="w-[152px] text-center lg:w-auto">
-        <div className="text-xl font-bold">{person.full_name}</div>
+
+      {/* Crystal nameplate */}
+      <div
+        className={cn(
+          isDirectorRow ? styles.directorName : "ts-surface-crystal-actor",
+        )}
+      >
+        <div className={cn(!isDirectorRow && "ts-actor-crystal-name")}>
+          {person.full_name}
+        </div>
+
         {isCharacter && (
-          <span className="text-sm">{person.character_name}</span>
+          <span
+            className={cn(isDirectorRow ? "text-sm" : "ts-actor-crystal-role")}
+          >
+            {person.character_name}
+          </span>
         )}
       </div>
     </Link>

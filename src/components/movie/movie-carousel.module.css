@@ -1,0 +1,463 @@
+.stage {
+  --ice: var(--ts-carousel-ice);
+  --rose: var(--ts-carousel-rose);
+  --gold: var(--ts-carousel-gold);
+  --violet: var(--ts-carousel-violet);
+  --flash: var(--ts-carousel-flash);
+  --rim: var(--ts-carousel-rim);
+  --side: var(--ts-carousel-side);
+  --cut: polygon(
+    14px 0,
+    calc(100% - 16px) 0,
+    100% 14px,
+    100% calc(100% - 13px),
+    calc(100% - 17px) 100%,
+    13px 100%,
+    0 calc(100% - 16px),
+    0 15px
+  );
+  --height: 154px;
+  container-type: inline-size;
+  overflow: clip;
+  isolation: isolate;
+}
+.stage [data-slot="carousel-content"] {
+  position: relative;
+  margin-inline: auto;
+  overflow: visible;
+}
+.slide.slide {
+  --offset: 2;
+  --distance: max(var(--offset), calc(-1 * var(--offset)));
+  --depth: min(1, var(--distance));
+  --focus: calc(1 - var(--depth));
+  --turn: clamp(-1, var(--offset), 1);
+  /* Spread the rim over several source pixels before perspective reduces it. */
+  --edge: transparent, var(--rim) 1.4px, transparent 3.2px;
+  --bevel: transparent 9px, var(--rim) 11.5px, transparent 14px;
+  --rails: linear-gradient(to bottom, var(--edge)),
+    linear-gradient(to top, var(--edge)), linear-gradient(135deg, var(--bevel)),
+    linear-gradient(225deg, var(--bevel)), linear-gradient(45deg, var(--bevel)),
+    linear-gradient(315deg, var(--bevel));
+  position: relative;
+  padding: 18px 0 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  z-index: calc(100 * var(--focus));
+  opacity: clamp(0, calc(3.08 - 2.08 * var(--distance)), 1);
+}
+.slide[data-focused="true"] {
+  --offset: 0;
+}
+.slide[inert] {
+  visibility: hidden;
+}
+.panel {
+  position: relative;
+  width: min(calc(100% - 12px), 480px);
+  min-width: 0;
+  height: var(--height);
+  transform: perspective(790px) scale(calc(1 - 0.3 * var(--depth)))
+    rotateY(calc(-18deg * var(--turn)));
+}
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+  pointer-events: none;
+  background: var(--rails),
+    linear-gradient(
+      90deg,
+      var(--rim),
+      color-mix(in srgb, var(--ice) 25%, var(--side)) 2%,
+      var(--side) 12% 88%,
+      color-mix(in srgb, var(--violet) 28%, var(--side)) 98%,
+      var(--rim)
+    );
+  mask-image: linear-gradient(90deg, black 10%, transparent 18% 82%, black 90%);
+  transform: translateX(calc(6% * var(--turn))) scaleY(0.85);
+  opacity: calc(0.72 * var(--depth));
+}
+.panel::after {
+  transform: translateX(calc(11% * var(--turn))) scaleY(0.73);
+  opacity: calc(0.5 * var(--depth));
+}
+.cardLink {
+  display: block;
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  border-radius: 16px;
+}
+.cardLink:focus-visible {
+  outline: 2px solid var(--ts-focus);
+  outline-offset: 3px;
+}
+.cardLink::before,
+.cardLink::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: var(--focus);
+}
+.cardLink::before {
+  inset: 1px;
+  opacity: calc(0.32 + 0.68 * var(--focus));
+  border-radius: 19px;
+  box-shadow:
+    -3px 0 15px color-mix(in srgb, var(--violet) 40%, transparent),
+    4px 1px 17px color-mix(in srgb, var(--ice) 33%, transparent);
+}
+.cardLink::after {
+  inset: -12px 0;
+  z-index: 3;
+  --top: 13px;
+  --bottom: calc(100% - 13px);
+  background: radial-gradient(
+      ellipse 8% 3px at 19% var(--top),
+      white,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 10% 6px at 50% var(--top),
+      white,
+      var(--violet) 10%,
+      transparent 78%
+    ),
+    radial-gradient(ellipse 5% 2px at 19% var(--bottom), white 8%, transparent),
+    radial-gradient(
+      ellipse 9% 8px at 19% var(--bottom),
+      var(--gold),
+      transparent 75%
+    ),
+    radial-gradient(ellipse 5% 3px at 94% var(--bottom), white, transparent),
+    radial-gradient(
+      ellipse 10% 12px at 92% var(--bottom),
+      var(--ice),
+      transparent 75%
+    );
+}
+.card.card {
+  --ts-facet-tl-size: 56px;
+  --ts-facet-tr-width: 74px;
+  --ts-facet-tr-height: 70px;
+  --ts-facet-bl-width: 56px;
+  --ts-facet-bl-height: 52px;
+  --ts-facet-br-width: 58px;
+  --ts-facet-br-height: 63px;
+  --ts-facet-ice: var(--ice);
+  --ts-facet-violet: var(--violet);
+  --ts-facet-light: var(--flash);
+  --ts-facet-opacity: calc(0.14 + 0.86 * var(--focus));
+  position: relative;
+  height: 100%;
+  isolation: isolate;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ts-fg);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--side) 88%, transparent),
+    color-mix(in srgb, var(--ts-carousel-depth) 74%, transparent)
+  );
+  clip-path: var(--cut);
+}
+.card :global(.ts-crystal-facets) [data-corner$="left"] {
+  --ts-facet-ice: var(--rose);
+  --ts-facet-blue: var(--violet);
+  --ts-facet-edge: var(--gold);
+}
+/* Keep the small cuts at a fixed scale while the glass pane stretches. */
+.card :global(.ts-crystal-facets)::before,
+.card :global(.ts-crystal-facets)::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 100px;
+  mask: url("../my-custom-ui/crystal-carousel/refraction.svg") center/100% 100%
+    no-repeat;
+  background: linear-gradient(white, var(--violet) 28%, var(--ice) 75%, white);
+}
+.card :global(.ts-crystal-facets)::before {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+  background: linear-gradient(
+    white,
+    var(--violet) 24%,
+    var(--rose) 68%,
+    var(--gold) 90%,
+    white
+  );
+}
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+}
+.card::before {
+  --reflection: color-mix(
+    in srgb,
+    var(--ice) calc(50% - 50% * var(--turn)),
+    var(--violet)
+  );
+  --glint: calc(50% + 36% * var(--turn));
+  opacity: var(--depth);
+  background: var(--rails),
+    linear-gradient(
+      90deg,
+      var(--rim),
+      transparent 2.5px calc(100% - 2.5px),
+      var(--rim)
+    ),
+    radial-gradient(
+      ellipse 26% 13% at var(--glint) 100%,
+      color-mix(in srgb, var(--reflection) 54%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 30% 12% at var(--glint) 0,
+      color-mix(in srgb, var(--reflection) 32%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      118deg,
+      transparent 62%,
+      color-mix(in srgb, var(--rim) 8%, transparent) 81%,
+      transparent 81.3%
+    ),
+    linear-gradient(
+      144deg,
+      color-mix(in srgb, var(--ice) 18%, var(--side)),
+      var(--side) 35%,
+      var(--ts-carousel-depth) 77%,
+      color-mix(in srgb, var(--violet) 18%, var(--side))
+    );
+}
+.card::after {
+  opacity: var(--focus);
+  background:
+    linear-gradient(
+        90deg,
+        var(--rose),
+        white 18%,
+        var(--violet) 43%,
+        white 50%,
+        var(--violet) 58%,
+        var(--flash) 89%,
+        white
+      )
+      top/100% 1.5px no-repeat,
+    linear-gradient(
+        90deg,
+        var(--rose),
+        var(--gold) 19%,
+        var(--rose) 36%,
+        var(--flash) 64%,
+        var(--ice) 85%,
+        white 96%
+      )
+      bottom/100% 1.5px no-repeat,
+    radial-gradient(
+      ellipse 32% 20% at 18% 100%,
+      color-mix(in srgb, var(--gold) 40%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 44% 24% at 78% 105%,
+      color-mix(in srgb, var(--violet) 42%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 23% 62% at 98% 104%,
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--ice), var(--ts-blue)) 65%,
+        transparent
+      ),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 26% 48% at 103% 0%,
+      color-mix(in srgb, var(--violet) 50%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      112deg,
+      color-mix(in srgb, var(--rose) 36%, transparent),
+      transparent 34% 72%,
+      color-mix(in srgb, var(--ice) 14%, transparent)
+    ),
+    color-mix(in srgb, var(--ts-carousel-face) 85%, transparent);
+  box-shadow:
+    inset 1.5px 0 var(--rose),
+    inset -1.5px 0 var(--ice),
+    inset 0 0 7px color-mix(in srgb, var(--violet) 48%, transparent),
+    inset 0 0 25px color-mix(in srgb, var(--violet) 32%, transparent);
+}
+.cardLink:hover .card::after {
+  opacity: 1;
+}
+.content.content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 11px 17px 11px 12px;
+  gap: 4%;
+  font-size: 13px;
+  line-height: 1.22;
+}
+.poster {
+  width: 32%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--ts-surface-inset);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--flash) 30%, transparent),
+    inset 0 0 9px #10172c55;
+}
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 3px;
+}
+.details h3 {
+  font-size: clamp(17px, 1.7cqw, 23px);
+}
+.metadata {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--ts-carousel-muted);
+}
+.metadata:empty {
+  display: none;
+}
+.avatar {
+  border: 1px solid var(--rim);
+}
+.arrow.arrow {
+  position: absolute;
+  top: calc(var(--height) / 2 + 18px);
+  translate: 0 -50%;
+  left: 0;
+  z-index: 110;
+  display: none;
+  width: 37px;
+  height: 40px;
+  clip-path: polygon(
+    30% 0,
+    78% 0,
+    100% 21%,
+    100% 79%,
+    73% 100%,
+    23% 100%,
+    0 74%,
+    0 29%
+  );
+  background: linear-gradient(
+    135deg,
+    var(--flash),
+    var(--violet),
+    var(--rim),
+    var(--ice)
+  );
+  color: var(--ts-fg);
+}
+.arrow + .arrow {
+  left: auto;
+  right: 0;
+}
+.arrow::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  clip-path: inherit;
+  background: linear-gradient(
+    138deg,
+    var(--rim),
+    var(--side) 30%,
+    var(--ts-carousel-depth)
+  );
+}
+.arrow:hover::before,
+.arrow:focus-visible::before {
+  inset: 2px;
+}
+.arrow.arrow svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 4px var(--violet));
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.dot.dot {
+  width: 21px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+}
+.dot span {
+  width: 8px;
+  height: 8px;
+  border-radius: 40% 55%;
+  rotate: 45deg;
+  border: 1px solid var(--rim);
+  background: color-mix(in srgb, var(--violet) 55%, transparent);
+}
+.dot[aria-current="true"] span,
+.dot:hover span,
+.dot:focus-visible span {
+  border-color: var(--ice);
+  background: white;
+  box-shadow:
+    0 0 5px var(--ice),
+    0 0 12px 2px var(--ts-blue);
+}
+@container (min-width: 580px) {
+  .panel {
+    width: min(78%, 540px);
+  }
+  .arrow.arrow {
+    display: flex;
+  }
+}
+@container (min-width: 920px) {
+  /* Two slide widths inside the viewport keep Embla looping even with just three titles. */
+  .stage[data-trio="true"] [data-slot="carousel-content"] {
+    width: 60%;
+  }
+  .stage[data-trio="true"] [data-slot="carousel-content"] > :not([style]) {
+    transform: translateX(24.95%);
+  }
+  .stage[data-trio="true"] .slide {
+    flex-basis: 50.1%;
+  }
+  .stage[data-trio="true"] .panel {
+    width: 114%;
+  }
+  .content.content {
+    font-size: 14px;
+  }
+}

@@ -12,9 +12,10 @@ import type {
 type Props = {
   movieKey: string;
   bottom?: boolean;
+  hasSharedUniverse?: boolean;
 };
 
-function SimilarMoviesFetcher({ movieKey, bottom }: Props) {
+function SimilarMoviesFetcher({ movieKey, bottom, hasSharedUniverse }: Props) {
   const { aPIGetSimilarMovies } = getMovies();
 
   return (
@@ -34,6 +35,7 @@ function SimilarMoviesFetcher({ movieKey, bottom }: Props) {
             posterUrl={POSTER_URL || "NO URL!!!"}
             currentMovieKey={movieKey}
             bottom={bottom}
+            hasSharedUniverse={hasSharedUniverse}
           />
         )}
       </FetchWrapper>

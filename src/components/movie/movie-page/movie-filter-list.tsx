@@ -18,8 +18,11 @@ export const MovieFilterList = ({
 }: Props) => {
   return (
     <div
-      className="my-4 flex flex-wrap justify-center gap-4 xl:justify-start"
+      className="ts-filter-categories flex flex-wrap items-start"
       aria-label="movie-filter-list"
+      data-layout={
+        keywords.length + action_times.length <= 4 ? "four-filters" : undefined
+      }
     >
       <MovieFilter
         movieKey={movieKey}

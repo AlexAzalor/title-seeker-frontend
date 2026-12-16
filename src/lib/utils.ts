@@ -1,6 +1,6 @@
 import { ReadonlyURLSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import { clsx, type ClassValue } from "clsx";
 
 import {
@@ -44,6 +44,31 @@ export type SearchFormValue = {
   action_times: SearchValue[];
   duration?: number[];
 };
+
+// Teaches tailwind-merge the Design System (ts-) utilities so a later class
+// replaces an earlier one from the same group instead of fighting it in the cascade
+const twMerge = extendTailwindMerge<
+  "ts-radius" | "ts-surface" | "ts-accent" | "ts-border-tone"
+>({
+  extend: {
+    classGroups: {
+      "ts-radius": [
+        { "ts-radius": ["xs", "sm", "md", "lg", "xl", "2xl", "full"] },
+      ],
+      "ts-surface": [{ "ts-surface": ["glass", "frosted", "raised", "inset"] }],
+      "ts-accent": [
+        { "ts-accent": ["cyan", "violet", "action", "destructive"] },
+      ],
+      "ts-border-tone": [
+        { "ts-border": ["subtle", "strong", "illuminated", "violet"] },
+      ],
+    },
+    conflictingClassGroups: {
+      "ts-radius": ["rounded"],
+      rounded: ["ts-radius"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

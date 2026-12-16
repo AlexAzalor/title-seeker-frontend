@@ -151,7 +151,9 @@ test.describe("Test Mobile view (385x851)", () => {
     page,
   }) => {
     await page.goto("/movies/the-shawshank-redemption");
-    const panel = page.getByRole("button", { name: "Copy link" }).locator("..");
+    const panel = page
+      .getByRole("button", { name: /copy link|копіювати посилання/i })
+      .locator("..");
 
     for (const width of [385, 767]) {
       await page.setViewportSize({ width, height: 800 });

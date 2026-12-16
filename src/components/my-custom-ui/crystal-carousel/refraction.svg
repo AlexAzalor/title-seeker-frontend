@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 154" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade" x1="1" y1="0" x2="0" y2="0">
+      <stop stop-color="white"/>
+      <stop offset=".35" stop-color="white" stop-opacity=".48"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#fade)">
+    <path opacity=".66" d="M25 0 84 0 73 5 62 4 54 10 50 4Z"/>
+    <path opacity=".48" d="M84 0 100 14 86 9 79 10 73 5Z"/>
+    <path opacity=".29" d="M73 5 79 10 85 26 63 9 40 2Z"/>
+    <path opacity=".52" d="M86 9 100 14 94 22 90 15 79 10Z"/>
+    <path opacity=".2" d="M95 18 100 14 100 62 95 44 82 29 97 35Z"/>
+    <path opacity=".35" d="M100 24 99 45 91 30 94 32Z"/>
+    <path opacity=".13" d="M100 37 69 65 97 49 88 76 100 64Z"/>
+    <path opacity=".22" d="M100 83 92 101 98 96 100 122 87 128 94 118Z"/>
+    <path opacity=".6" d="M100 108 94 116 97 126 99 117Z"/>
+    <path opacity=".38" d="M100 124 98 141 88 142 95 130 91 126Z"/>
+    <path opacity=".76" d="M100 141 83 154 88 142 94 137 95 141Z"/>
+    <path opacity=".36" d="M93 128 88 142 67 151 76 140 85 137Z"/>
+    <path opacity=".74" d="M88 142 83 154 66 152 77 149Z"/>
+    <path opacity=".46" d="M88 141 76 150 52 154 58 149 70 149Z"/>
+    <path opacity=".3" d="M68 147 49 154 14 154 40 148 54 143 47 150Z"/>
+  </g>
+  <g fill="none" stroke="url(#fade)" stroke-linejoin="round">
+    <path stroke-width="1.8" d="M0 1 84 1 99 14 99 35M99 116 99 141 83 153 0 153"/>
+    <path stroke-width=".65" opacity=".76" d="M32 0 64 5 68 3 82 8 98 19 99 56M73 0 81 6 85 3 92 14 99 16M99 132 88 143 71 149 66 147 57 153M97 123 89 136 85 137 83 142 67 147 55 149 51 153"/>
+    <path stroke-width=".5" opacity=".42" d="M14 1 53 5 66 10 78 23 67 5M96 14 92 18 96 33 78 15 66 11M98 42 87 56 66 66M99 89 96 109 90 119 88 133 76 141 66 141 52 149 28 152"/>
+  </g>
+</svg>

@@ -23,6 +23,43 @@ availability also generates the pool used when the tournament starts. Popular
 movie exclusions apply to the individual suggested titles, not whole franchises.
 Shared-universe exclusions separately remove movies belonging to selected universes.
 
+### Illuminated surfaces
+
+The shared defaults and slider values live in
+[`surface-config.ts`](src/components/my-custom-ui/illuminated-surface/surface-config.ts).
+Values are percentages. Set `HEADER_SURFACE_SETTINGS` in
+[`header.tsx`](src/components/layout/header.tsx) or
+`MOVIE_PAGE_SURFACE_SETTINGS` in
+[`movie-page-surface.tsx`](src/components/movie/movie-page/components/movie-page-surface.tsx)
+to override only those surfaces, for example `{ intensity: 120, bloom: 25 }`.
+Unspecified values follow the shared settings controls. Individual
+`IlluminatedSurface` and `MoviePageSurface` instances also accept `settings`
+and `lights` props.
+
+Surfaces have no individual light sources by default. The header defines its
+own sources in `HEADER_SURFACE_LIGHTS`; edit that array to add, remove, or
+adjust them. Other components can supply their own `lights` array, for example:
+
+```tsx
+const MOVIE_PAGE_SURFACE_LIGHTS: readonly SurfaceLight[] = [
+  {
+    side: "bottom",
+    position: 25,
+    color: "var(--ts-cyan)",
+    intensity: 0.7,
+    spread: 80,
+    inwardDepth: 20,
+    bloom: 6,
+    layered: true,
+  },
+];
+```
+
+Each source supports `side`, `position` (percent along the edge), `color`,
+`intensity` (0–1), `spread`, `inwardDepth`, `bloom` (pixels), and `layered`.
+Use an empty array for no individual light sources; the base border remains.
+An instance's `lights` prop replaces its component's array.
+
 ---
 
 ## 🛠️ Tech Stack

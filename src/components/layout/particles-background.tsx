@@ -1,3 +1,4 @@
+// Legacy: no longer rendered. Replaced by components/layout/background (Stage 2).
 import Particles from "../Particles";
 
 export function ParticlesBackground() {

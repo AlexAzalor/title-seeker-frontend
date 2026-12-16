@@ -1,16 +1,17 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Autoplay from "embla-carousel-autoplay";
+import { useTranslations } from "next-intl";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Carousel,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
@@ -19,7 +20,10 @@ import type {
   MovieCarouselListMovieFilter,
 } from "@/orval_api/model";
 import { TooltipWrapper } from "../my-custom-ui/tooltip-wrapper";
-import { InfoIcon } from "lucide-react";
+import { CrystalFacets } from "@/components/my-custom-ui/crystal-facets/crystal-facets";
+import { useCarouselDepth } from "@/components/my-custom-ui/crystal-carousel/use-carousel-depth";
+import { ChevronLeft, ChevronRight, InfoIcon } from "lucide-react";
+import styles from "./movie-carousel.module.css";
 
 type Props = {
   name: string;
@@ -34,15 +38,15 @@ function PosterImage({ src }: { src?: string }) {
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <div className="relative h-full w-[110px] shrink-0">
+    <div className={`${styles.poster} relative h-full shrink-0`}>
       {src && !loaded && <Skeleton className="absolute inset-0" />}
       {src && (
         <Image
           src={src}
-          alt="Movie poster"
-          className={`object-contain transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+          alt=""
+          className={`object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
           fill
-          sizes="110px"
+          sizes="(min-width: 768px) 140px, 110px"
           ref={(img) => {
             if (img?.complete) setLoaded(true);
           }}
@@ -63,12 +67,34 @@ export function MoviesCarousel({
   type,
   delay = 12000,
 }: Props) {
-  // wrapper?
+  const t = useTranslations("HomePage");
+  const [api, setApi] = useState<CarouselApi>();
+  const [selectedSnap, setSelectedSnap] = useState(0);
+  const [snapCount, setSnapCount] = useState(0);
   const plugin = useRef(Autoplay({ delay }));
 
+  useCarouselDepth(api);
+
+  useEffect(() => {
+    if (!api) return;
+
+    const update = () => {
+      setSnapCount(api.scrollSnapList().length);
+      setSelectedSnap(api.selectedScrollSnap());
+    };
+
+    update();
+    api.on("select", update);
+    api.on("reInit", update);
+    return () => {
+      api.off("select", update);
+      api.off("reInit", update);
+    };
+  }, [api]);
+
   return (
-    <div className="w-full" aria-label="movies-carousel">
-      <h2 className="mb-3 flex items-center gap-2">
+    <div className="w-full min-w-0" aria-label="movies-carousel">
+      <h2 className="ts-section-marker text-ts-fg mb-3 text-lg font-semibold sm:text-xl">
         <span>{movieFilter ? `${type}: ${movieFilter.name}` : name}</span>
 
         {movieFilter && (
@@ -79,24 +105,42 @@ export function MoviesCarousel({
       </h2>
 
       <Carousel
-        className="w-full"
+        className={styles.stage}
+        data-trio={movies.length >= 3}
+        setApi={setApi}
         plugins={[plugin.current]}
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={() => plugin.current.play()}
-        opts={{ loop: true, align: "start" }}
+        onMouseEnter={() => snapCount > 1 && plugin.current.stop()}
+        onMouseLeave={() => snapCount > 1 && plugin.current.play()}
+        opts={{
+          loop: true,
+          align: "center",
+          containScroll: false,
+          duration: 22,
+          breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+        }}
       >
-        <CarouselContent className="max-w-[340px] xl:max-w-none">
-          {movies.map((movie) => (
-            <CarouselItem key={movie.key} className="xl:basis-[806px]">
-              <div className="p-1">
+        <CarouselContent className="relative ml-0">
+          {movies.map((movie, index) => (
+            <CarouselItem
+              key={movie.key}
+              className={styles.slide}
+              data-focused={index === selectedSnap}
+            >
+              <div className={styles.panel}>
                 <Link
-                  key={movie.key}
-                  className=" "
+                  className={styles.cardLink}
                   prefetch={false}
                   href={`/movies/${movie.key}`}
                 >
-                  <Card className="dark:border-dark-border w-full">
-                    <CardContent className="flex aspect-square h-52 w-full items-center justify-center gap-2 p-2">
+                  <Card className={styles.card}>
+                    {/* Limit detailed SVG facets to the focused card and its neighbors. */}
+                    {(index === selectedSnap ||
+                      index === (selectedSnap + 1) % movies.length ||
+                      index ===
+                        (selectedSnap + movies.length - 1) % movies.length) && (
+                      <CrystalFacets />
+                    )}
+                    <CardContent className={styles.content}>
                       <PosterImage
                         src={
                           movie.poster
@@ -104,54 +148,36 @@ export function MoviesCarousel({
                             : undefined
                         }
                       />
-                      <div className="flex h-full min-w-0 flex-1 flex-col justify-center gap-2">
+                      <div className={styles.details}>
                         <h3
                           title={movie.title}
-                          className="min-w-0 truncate text-xl font-bold"
+                          className="truncate leading-tight font-semibold"
                         >
                           {movie.title}
                         </h3>
-
-                        <div className="flex flex-col gap-1 xl:flex-row">
-                          <div>
-                            {movie.release_date
-                              ? new Date(movie.release_date).getFullYear()
-                              : "no date"}
-                          </div>
-                          <span className="hidden xl:inline">|</span>
-                          <div>{movie.duration}</div>
-                          <span className="hidden xl:inline">|</span>
-                          <div className="hidden xl:block">
-                            {movie.location.length > 40
-                              ? movie.location.slice(0, 40) + "..."
-                              : movie.location}
-                          </div>
-                        </div>
-
-                        <p className="hidden min-w-0 truncate xl:block">
-                          {movie.description}
+                        <p className={styles.metadata}>
+                          {[
+                            movie.release_date &&
+                              new Date(movie.release_date).getFullYear(),
+                            movie.duration,
+                            movie.location,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </p>
-
-                        <div className="flex flex-wrap gap-1">
-                          {movie.genres.map((genre) => (
-                            <div
-                              key={genre.key}
-                              className="flex gap-1 rounded-lg border p-1"
-                            >
-                              {genre.name}
-                            </div>
-                          ))}
-                        </div>
-
-                        <div className="hidden gap-1 xl:flex">
-                          <div className="flex gap-1">
+                        <p className="line-clamp-2">{movie.description}</p>
+                        <p className={styles.metadata}>
+                          {movie.genres.map((genre) => genre.name).join(" · ")}
+                        </p>
+                        <div className="flex min-w-0 items-center gap-1 overflow-hidden">
+                          <div className="flex gap-0.5">
                             {movie.directors.map((director) => (
                               <Image
                                 key={director.key}
                                 title={director.full_name}
                                 src={`${avatarURL}/directors/${director.avatar_url}`}
-                                alt="Director Avatar"
-                                className="size-12 rounded-full object-cover"
+                                alt={director.full_name}
+                                className={`${styles.avatar} size-6 shrink-0 rounded-full object-cover`}
                                 height={50}
                                 width={50}
                                 blurDataURL="/static/blur-image.webp"
@@ -160,18 +186,21 @@ export function MoviesCarousel({
                               />
                             ))}
                           </div>
-                          <Separator
-                            className="mx-2 h-auto"
-                            orientation="vertical"
-                          />
-                          <div className="flex gap-1">
+                          {!!movie.directors.length &&
+                            !!movie.actors.length && (
+                              <Separator
+                                className="mx-1 h-4"
+                                orientation="vertical"
+                              />
+                            )}
+                          <div className="flex gap-0.5">
                             {movie.actors.slice(0, 5).map((actor) => (
                               <Image
                                 key={actor.key}
                                 title={actor.full_name}
                                 src={`${avatarURL}/actors/${actor.avatar_url}`}
-                                alt="Actor Avatar"
-                                className="size-12 rounded-full object-cover"
+                                alt={actor.full_name}
+                                className={`${styles.avatar} size-6 shrink-0 rounded-full object-cover`}
                                 height={50}
                                 width={50}
                                 blurDataURL="/static/blur-image.webp"
@@ -189,8 +218,44 @@ export function MoviesCarousel({
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="hidden xl:flex" />
-        <CarouselNext className="hidden xl:flex" />
+        {snapCount > 1 && (
+          <>
+            <Button
+              variant="transparent"
+              size="icon"
+              className={styles.arrow}
+              aria-label={t("carouselPrevious")}
+              onClick={() => api?.scrollPrev()}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="transparent"
+              size="icon"
+              className={styles.arrow}
+              aria-label={t("carouselNext")}
+              onClick={() => api?.scrollNext()}
+            >
+              <ChevronRight />
+            </Button>
+            <div className={styles.dots}>
+              {Array.from({ length: snapCount }, (_, index) => (
+                <Button
+                  key={index}
+                  type="button"
+                  variant="transparent"
+                  size="icon"
+                  className={styles.dot}
+                  aria-label={t("carouselGoToSlide", { number: index + 1 })}
+                  aria-current={index === selectedSnap ? "true" : undefined}
+                  onClick={() => api?.scrollTo(index)}
+                >
+                  <span />
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
       </Carousel>
     </div>
   );
