@@ -302,18 +302,13 @@
   /* Set to blur(8px) saturate(118%) to restore the optional frosted effect. */
   --ts-rating-ice-backdrop: none;
 
-  --ts-last-seen-ice-light: #01020c;
   --ts-last-seen-ice-light2: #ffffff;
   --ts-last-seen-ice-blue: #779fdf;
   --ts-last-seen-ice-cyan: #68c9ec;
-  --ts-last-seen-ice-violet: #0f0529;
   --ts-last-seen-ice-violet2: #9c8bd9;
 
-  --ts-last-seen-surface: #b9c9eb;
-  --ts-last-seen-surface-deep: #8499ce;
   --ts-last-seen-shadow: #495e9c;
 
-  --ts-last-seen-surface-opacity: 20%;
   --ts-last-seen-poster-width: 100px;
 
   --ts-vp-surface: #11192de8;
@@ -3029,297 +3024,122 @@
    ========================================================= */
 
 @utility ts-last-seen-frame {
+  --_ice: var(--ts-last-seen-ice-cyan);
+  --_lilac: var(--ts-last-seen-ice-violet2);
+  --_glint: var(--ts-last-seen-ice-light2);
+  --_rim: color-mix(in srgb, var(--ts-last-seen-ice-blue) 48%, transparent);
+  /* Match the four cuts to the vertices in CrystalFacets. */
+  --ts-facet-tl-size: 67px;
+  --ts-facet-tr-width: 70px;
+  --ts-facet-tr-height: 55px;
+  --ts-facet-bl-width: 56px;
+  --ts-facet-bl-height: 44px;
+  --ts-facet-br-width: 62px;
+  --ts-facet-br-height: 72px;
+  --ts-facet-ice: var(--_ice);
+  --ts-facet-violet: var(--_lilac);
+  --ts-facet-opacity: 0.82;
   --_shape: polygon(
-    34px 0,
-    calc(100% - 24px) 0,
-    100% 18px,
-    100% calc(100% - 30px),
-    calc(100% - 36px) 100%,
-    18px 100%,
-    0 calc(100% - 22px),
-    0 34px
+    18px 0,
+    calc(100% - 16px) 0,
+    100% 11px,
+    100% calc(100% - 16px),
+    calc(100% - 20px) 100%,
+    14px 100%,
+    0 calc(100% - 14px),
+    0 18px
   );
 
   position: relative;
   isolation: isolate;
-  width: 100%;
-  max-width: 80rem;
+  width: min(100% - 24px, 80rem);
   min-width: 0;
-  margin: 8px auto;
-  padding: 18px 22px 22px;
+  margin: 16px auto;
+  padding: 18px clamp(12px, 2vw, 26px) 22px;
+  background: radial-gradient(
+      ellipse 12% 6px at 16% 0,
+      var(--_rim),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 14% 7px at 84% 100%,
+      color-mix(in srgb, var(--_lilac) 38%, transparent),
+      transparent
+    );
 
   &::before,
-  &::after {
-    content: "";
+  &::after,
+  & > .ts-crystal-facets {
     position: absolute;
     inset: 0;
     pointer-events: none;
+    clip-path: var(--_shape);
     z-index: -1;
   }
 
-  /* Transparent crystal body */
-  &::before {
-    clip-path: var(--_shape);
-
-    background:
-      radial-gradient(
-        ellipse at 0% 0%,
-        color-mix(in srgb, var(--ts-last-seen-ice-cyan) 8%, transparent),
-        transparent 40%
-      ),
-      radial-gradient(
-        ellipse at 100% 100%,
-        color-mix(in srgb, var(--ts-last-seen-ice-violet) 9%, transparent),
-        transparent 44%
-      ),
-      linear-gradient(
-        115deg,
-        color-mix(in srgb, var(--ts-rating-ice-night) 14%, transparent),
-        transparent 30% 70%,
-        color-mix(in srgb, var(--ts-rating-ice-violet) 14%, transparent)
-      ),
-      /* main transparent material */
-        linear-gradient(
-          145deg,
-          color-mix(
-            in srgb,
-            var(--ts-last-seen-surface) var(--ts-last-seen-surface-opacity),
-            transparent
-          ),
-          color-mix(in srgb, var(--ts-last-seen-shadow) 8%, transparent) 48%,
-          color-mix(
-            in srgb,
-            var(--ts-last-seen-surface-deep) var(--ts-last-seen-surface-opacity),
-            transparent
-          )
-        );
-  }
-
-  /* Thin crystal perimeter */
-  &::after {
-    /* Trace both edges so the outline follows the clipped corners too. */
-    clip-path: polygon(
-      evenodd,
-      34px 0,
-      calc(100% - 24px) 0,
-      100% 18px,
-      100% calc(100% - 30px),
-      calc(100% - 36px) 100%,
-      18px 100%,
-      0 calc(100% - 22px),
-      0 34px,
-      34px 0,
-      34.4px 1px,
-      1px 34.4px,
-      1px calc(100% - 22.4px),
-      18.5px calc(100% - 1px),
-      calc(100% - 36.4px) calc(100% - 1px),
-      calc(100% - 1px) calc(100% - 30.5px),
-      calc(100% - 1px) 18.5px,
-      calc(100% - 24.3px) 1px,
-      34.4px 1px
-    );
-
-    background: linear-gradient(
-      90deg,
-      var(--ts-last-seen-ice-cyan),
-      var(--ts-last-seen-ice-light) 12%,
-      var(--ts-last-seen-ice-blue) 16%,
-      color-mix(in srgb, var(--ts-last-seen-ice-blue) 35%, transparent) 37%,
-      var(--ts-last-seen-ice-cyan) 49%,
-      color-mix(in srgb, var(--ts-last-seen-ice-violet) 45%, transparent) 62%,
-      var(--ts-last-seen-ice-violet) 86%,
-      var(--ts-last-seen-ice-light) 93%,
-      var(--ts-last-seen-ice-violet)
-    );
-  }
-}
-
-/* =========================================================
-   Crystal corner facets
-   ========================================================= */
-
-@utility ts-last-seen-corner-facets {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-
   &::before {
     content: "";
-    position: absolute;
-    inset: 0;
-    clip-path: var(--_shape);
-    background:
+    background: radial-gradient(
+        ellipse 34% 48% at 50% -16%,
+        color-mix(in srgb, var(--ts-highlight) 17%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 24% 80% at 0 0,
+        color-mix(in srgb, var(--_ice) 21%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 25% 85% at 100% 100%,
+        color-mix(in srgb, var(--_lilac) 21%, transparent),
+        transparent
+      ),
       linear-gradient(
-          90deg,
-          transparent,
-          var(--ts-last-seen-ice-cyan) 30%,
-          var(--ts-last-seen-ice-light) 50%,
-          transparent
-        )
-        8% 1px / 18% 1px no-repeat,
-      linear-gradient(
-          90deg,
-          transparent,
-          var(--ts-last-seen-ice-violet) 45%,
-          var(--ts-last-seen-ice-light) 60%,
-          transparent
-        )
-        91% calc(100% - 1px) / 20% 1px no-repeat;
-    filter: drop-shadow(0 0 4px var(--ts-last-seen-ice-blue));
+        120deg,
+        color-mix(in srgb, var(--ts-surface-elevated) 68%, transparent),
+        color-mix(in srgb, var(--ts-surface) 48%, transparent) 55%,
+        color-mix(in srgb, var(--ts-surface-elevated) 78%, transparent)
+      );
+    box-shadow: inset 0 0 24px
+      color-mix(in srgb, var(--ts-last-seen-ice-blue) 12%, transparent);
   }
 
   &::after {
     content: "";
-    position: absolute;
-    inset: 0;
-    clip-path: var(--_shape);
     background:
+      linear-gradient(to bottom right, var(--_ice) 51%, transparent 55%) top
+        left / 18px 18px no-repeat,
+      linear-gradient(to bottom left, var(--_lilac) 51%, transparent 57%) top
+        right / 16px 11px no-repeat,
+      linear-gradient(to top right, var(--_ice) 51%, transparent 57%) bottom
+        left / 14px 14px no-repeat,
+      linear-gradient(to top left, var(--_lilac) 51%, transparent 55%) bottom
+        right / 20px 16px no-repeat,
+      radial-gradient(ellipse 7% 3px at 16% 0, var(--_glint), transparent),
+      radial-gradient(ellipse 7% 3px at 84% 100%, var(--_glint), transparent),
       linear-gradient(
-          135deg,
-          transparent 45%,
-          color-mix(in srgb, var(--ts-last-seen-ice-cyan) 70%, transparent) 50%,
-          transparent 55%
+          90deg,
+          var(--_ice),
+          var(--_glint) 16%,
+          transparent 36% 65%,
+          var(--_lilac)
         )
-        left 35% / 16px 12px no-repeat,
+        top / 100% 1px no-repeat,
       linear-gradient(
-          35deg,
-          transparent 45%,
-          color-mix(in srgb, var(--ts-last-seen-ice-blue) 70%, transparent) 50%,
-          transparent 55%
+          90deg,
+          var(--_ice),
+          transparent 30% 65%,
+          var(--_lilac),
+          var(--_glint) 84%,
+          var(--_lilac)
         )
-        left 70% / 12px 15px no-repeat,
-      linear-gradient(
-          45deg,
-          transparent 45%,
-          color-mix(in srgb, var(--ts-last-seen-ice-violet) 75%, transparent)
-            50%,
-          transparent 55%
-        )
-        right 32% / 15px 12px no-repeat,
-      linear-gradient(
-          145deg,
-          transparent 45%,
-          color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent) 50%,
-          transparent 55%
-        )
-        right 68% / 12px 15px no-repeat;
+        bottom / 100% 1px no-repeat;
+    box-shadow: inset 0 0 0 1px var(--_rim);
   }
 
-  & > span {
-    --_cut-x: 34px;
-    --_cut-y: 34px;
-    --_facet-color: var(--ts-last-seen-ice-cyan);
-    --_facet-depth: var(--ts-rating-ice-night);
-
-    position: absolute;
-    width: min(30%, 190px);
-    height: min(42%, 95px);
-    clip-path: polygon(
-      var(--_cut-x) 0,
-      100% 0,
-      42% 34%,
-      0 100%,
-      0 var(--_cut-y)
-    );
-    background: linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--ts-last-seen-ice-light) 35%, transparent),
-      color-mix(in srgb, var(--_facet-color) 24%, transparent) 40%,
-      transparent 85%
-    );
-  }
-
-  & > span::before,
-  & > span::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-
-  & svg {
-    position: absolute;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  & .ts-last-seen-facet-depth {
-    fill: color-mix(in srgb, var(--_facet-depth) 42%, transparent);
-  }
-
-  & .ts-last-seen-facet-shade {
-    fill: color-mix(in srgb, var(--_facet-depth) 24%, transparent);
-  }
-
-  & .ts-last-seen-facet-lines,
-  & .ts-last-seen-facet-glints {
-    fill: none;
-    stroke: color-mix(in srgb, var(--_facet-color) 65%, transparent);
-    stroke-width: 0.7;
-  }
-
-  & .ts-last-seen-facet-glints {
-    stroke: color-mix(in srgb, var(--ts-last-seen-ice-light) 80%, transparent);
-    stroke-width: 1;
-  }
-
-  & > span::before {
-    clip-path: polygon(var(--_cut-x) 0, 100% 0, 42% 34%, 10% 27%);
-    background: linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent),
-      color-mix(in srgb, var(--_facet-color) 18%, transparent) 50%,
-      transparent 90%
-    );
-  }
-
-  & > span::after {
-    clip-path: polygon(0 var(--_cut-y), 10% 27%, 42% 34%, 0 100%);
-    background: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--_facet-color) 40%, transparent),
-      color-mix(in srgb, var(--ts-last-seen-ice-light) 18%, transparent) 42%,
-      transparent 80%
-    );
-  }
-
-  & > span:nth-child(1) {
-    top: 0;
-    left: 0;
-  }
-
-  & > span:nth-child(2) {
-    --_cut-x: 24px;
-    --_cut-y: 18px;
-    --_facet-color: var(--ts-last-seen-ice-violet);
-    --_facet-depth: var(--ts-rating-ice-violet);
-
-    top: 0;
-    right: 0;
-    transform: scaleX(-1);
-  }
-
-  & > span:nth-child(3) {
-    --_cut-x: 18px;
-    --_cut-y: 22px;
-
-    bottom: 0;
-    left: 0;
-    transform: scaleY(-1);
-  }
-
-  & > span:nth-child(4) {
-    --_cut-x: 36px;
-    --_cut-y: 30px;
-    --_facet-color: var(--ts-last-seen-ice-violet);
-    --_facet-depth: var(--ts-rating-ice-violet);
-
-    right: 0;
-    bottom: 0;
-    transform: scale(-1);
+  & [data-corner$="right"] {
+    --ts-facet-ice: var(--_lilac);
+    --ts-facet-blue: var(--ts-violet);
   }
 }
 
@@ -3334,12 +3154,12 @@
   justify-content: center;
   gap: clamp(8px, 2vw, 24px);
 
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 
   color: var(--ts-fg);
-  font-size: 1.375rem;
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
   font-weight: 600;
-  letter-spacing: 0.035em;
+  letter-spacing: 0.025em;
   text-align: center;
 
   &::before,
@@ -3355,7 +3175,7 @@
       90deg,
       transparent,
       var(--ts-last-seen-ice-blue) 55%,
-      var(--ts-last-seen-ice-light2) 88%,
+      var(--_glint) 88%,
       transparent
     );
   }
@@ -3364,8 +3184,8 @@
     background: linear-gradient(
       90deg,
       transparent,
-      var(--ts-last-seen-ice-light2) 12%,
-      var(--ts-last-seen-ice-violet2) 45%,
+      var(--_glint) 12%,
+      var(--_lilac) 45%,
       transparent
     );
   }
@@ -3374,6 +3194,16 @@
 /* =========================================================
    Scroll area / list
    ========================================================= */
+
+@utility ts-last-seen-track {
+  padding-block: 6px;
+  justify-content: safe center;
+
+  & > [data-slot="carousel-item"] {
+    flex-basis: auto;
+    padding-inline: 6px;
+  }
+}
 
 @utility ts-last-seen-scroll {
   overflow-x: auto;
@@ -3405,9 +3235,10 @@
   &:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: 12%;
-    bottom: 12%;
-    right: -11px;
+    top: 20%;
+    bottom: 20%;
+    right: -10px;
+    opacity: 0.55;
     width: 1px;
 
     pointer-events: none;
@@ -3416,10 +3247,10 @@
       180deg,
       transparent,
       color-mix(in srgb, var(--ts-last-seen-ice-blue) 30%, transparent) 25%,
-      var(--ts-last-seen-ice-cyan) 48%,
-      var(--ts-last-seen-ice-light2) 50%,
+      var(--_ice) 48%,
+      var(--_glint) 50%,
       var(--ts-last-seen-ice-blue) 52%,
-      color-mix(in srgb, var(--ts-last-seen-ice-violet2) 20%, transparent) 75%,
+      color-mix(in srgb, var(--_lilac) 20%, transparent) 75%,
       transparent
     );
   }
@@ -3444,9 +3275,13 @@
   position: relative;
   isolation: isolate;
   display: block;
-  width: 100%;
+  width: clamp(80px, 22vw, var(--ts-last-seen-poster-width));
   aspect-ratio: 2 / 3;
-  padding: 2px;
+  padding: 1px;
+  border-radius: 7px;
+  box-shadow:
+    0 4px 10px color-mix(in srgb, var(--ts-bg-deep) 45%, transparent),
+    0 2px 6px color-mix(in srgb, var(--ts-last-seen-shadow) 18%, transparent);
 
   transition: transform 220ms ease;
 
@@ -3465,12 +3300,12 @@
 
     background: linear-gradient(
       135deg,
-      var(--ts-last-seen-ice-light2) 0%,
-      var(--ts-last-seen-ice-cyan) 9%,
+      var(--_glint) 0%,
+      var(--_ice) 9%,
       var(--ts-last-seen-ice-blue) 22%,
       var(--ts-last-seen-shadow) 43%,
-      var(--ts-last-seen-ice-violet) 74%,
-      var(--ts-last-seen-ice-light) 92%,
+      var(--_lilac) 74%,
+      var(--_glint) 92%,
       var(--ts-last-seen-ice-blue) 100%
     );
   }
@@ -3480,13 +3315,13 @@
     background:
       linear-gradient(
           135deg,
-          color-mix(in srgb, var(--ts-last-seen-ice-light) 65%, transparent),
+          color-mix(in srgb, var(--_glint) 65%, transparent),
           transparent 48%
         )
         top left / 24px 24px no-repeat,
       linear-gradient(
           315deg,
-          color-mix(in srgb, var(--ts-last-seen-ice-violet) 42%, transparent),
+          color-mix(in srgb, var(--_lilac) 42%, transparent),
           transparent 50%
         )
         bottom right / 28px 28px no-repeat;
@@ -3504,7 +3339,7 @@
   }
 
   &:focus-visible {
-    outline: 1px solid var(--ts-last-seen-ice-cyan);
+    outline: 2px solid var(--ts-focus);
     outline-offset: 3px;
   }
 
