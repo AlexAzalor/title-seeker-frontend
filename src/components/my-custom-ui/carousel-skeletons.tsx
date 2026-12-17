@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import styles from "@/components/people-carousel/people-carousel.module.css";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // Dimensions mirror MoviesCarousel / PeopleCarousel so content swaps in without layout shift.
@@ -41,26 +42,28 @@ export function MoviesCarouselSkeleton() {
 
 export function PeopleCarouselSkeleton() {
   return (
-    <div className="w-full" aria-label="people-carousel-skeleton" aria-busy>
-      <TitleSkeleton />
-      <div className="-ml-1 flex max-w-85 gap-0 overflow-hidden xl:max-w-none">
-        {Array.from({ length: 10 }).map((_, i) => (
-          <div
-            key={i}
-            className="shrink-0 basis-auto pl-1 md:basis-1/2 xl:basis-1/10"
-          >
-            <div className="p-1">
-              <Card>
-                <CardContent className="flex aspect-square items-center justify-center p-2">
-                  <div className="flex w-[152px] flex-col items-center gap-3 xl:w-auto">
-                    <Skeleton className="size-18 rounded-full" />
-                    <Skeleton className="h-6 w-28" />
-                  </div>
-                </CardContent>
-              </Card>
+    <div
+      className={styles.section}
+      aria-label="people-carousel-skeleton"
+      aria-busy
+    >
+      <div className={styles.title}>
+        <Skeleton className="h-[1lh] w-80 max-w-full" />
+      </div>
+      <div className={styles.stage}>
+        <div className="flex overflow-hidden">
+          {Array.from({ length: 10 }, (_, index) => (
+            <div key={index} className={styles.slide}>
+              <div className={styles.person}>
+                <div className={styles.orbit}>
+                  <Skeleton className="size-[78%] rounded-full" />
+                </div>
+                <Skeleton className={styles.name} />
+                <Skeleton className={styles.count} />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

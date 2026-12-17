@@ -38,6 +38,7 @@
     "carouselPrevious": "Попередній слайд",
     "carouselNext": "Наступний слайд",
     "carouselGoToSlide": "Перейти до слайда {number}",
+    "movieCount": "{count, plural, one {# фільм} few {# фільми} many {# фільмів} other {# фільму}}",
     "topActorsCarousel": "Найкращі актори за кількістю фільмів",
     "topDirectorsCarousel": "Найкращі режисери за кількістю фільмів",
     "theme": {

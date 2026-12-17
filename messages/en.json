@@ -38,8 +38,9 @@
     "carouselPrevious": "Previous slide",
     "carouselNext": "Next slide",
     "carouselGoToSlide": "Go to slide {number}",
-    "topActorsCarousel": "Top Actors by movies count",
-    "topDirectorsCarousel": "Top Directors by movies count",
+    "movieCount": "{count, plural, one {# movie} other {# movies}}",
+    "topActorsCarousel": "Top Actors by Movies Count",
+    "topDirectorsCarousel": "Top Directors by Movies Count",
     "theme": {
       "light": "Light",
       "dark": "Dark",

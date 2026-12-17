@@ -1,0 +1,281 @@
+.section {
+  container-type: inline-size;
+  width: 100%;
+  padding-block: 0.75rem 1.25rem;
+  color: var(--ts-fg);
+}
+
+.title {
+  margin: 0 clamp(0px, 4cqi - 1rem, 2.75rem) 0.75rem;
+  font-size: clamp(1.375rem, 2.1cqi, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.stage {
+  /* Keep the beam and controls centered as the number of portraits changes. */
+  --visible: 2;
+  --gutter: clamp(2rem, 4cqi, 2.75rem);
+  --slot: calc((100cqi - 2 * var(--gutter)) / var(--visible));
+  --diameter: min(7.625rem, var(--slot) * 0.85);
+  --axis: calc(1rem + var(--diameter) / 2);
+  position: relative;
+  padding-inline: var(--gutter);
+}
+
+@container (min-width: 24rem) {
+  .stage {
+    --visible: 3;
+  }
+}
+@container (min-width: 33rem) {
+  .stage {
+    --visible: 4;
+  }
+}
+@container (min-width: 41rem) {
+  .stage {
+    --visible: 5;
+  }
+}
+@container (min-width: 50rem) {
+  .stage {
+    --visible: 6;
+  }
+}
+@container (min-width: 64rem) {
+  .stage {
+    --visible: 8;
+  }
+}
+@container (min-width: 82rem) {
+  .stage {
+    --visible: 10;
+  }
+}
+
+.beam {
+  position: absolute;
+  inset-inline: calc(var(--gutter) / 2);
+  top: var(--axis);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.beam .energy {
+  --ts-flow-extension: 0px;
+  --ts-flow-thickness: 1.25px;
+  --ts-flow-intensity: 1;
+}
+
+.slide {
+  --purple: color-mix(in srgb, var(--ts-violet) 35%, var(--color-fuchsia-400));
+  --upper: var(--purple);
+  --lower: var(--ts-cyan);
+  flex: 0 0 calc(100% / var(--visible));
+  min-width: 0;
+  padding: 1rem 0 0.5rem;
+}
+
+.slide:nth-child(even) {
+  --upper: var(--ts-cyan);
+  --lower: var(--purple);
+}
+
+.slide:nth-child(3n) {
+  --lower: var(--ts-violet);
+}
+
+.person {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  font-size: clamp(1.05rem, var(--slot) * 0.17, 1.5rem);
+  line-height: 1.05;
+  border-radius: var(--ts-radius-md);
+}
+
+.person:focus-visible {
+  outline: 2px solid var(--ts-focus);
+  outline-offset: -2px;
+}
+
+.orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--diameter);
+  aspect-ratio: 1;
+  flex: none;
+}
+
+.portrait {
+  width: 78%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: linear-gradient(
+    125deg,
+    var(--upper),
+    var(--ts-carousel-rose),
+    var(--lower)
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--upper) 40%, transparent);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orbit:has(.ring)::before,
+.orbit:has(.ring)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16%;
+  height: 4px;
+  translate: -50% -50%;
+  left: 0;
+  background: radial-gradient(
+    ellipse,
+    white 15%,
+    color-mix(in srgb, white 50%, var(--lower)) 33%,
+    transparent 75%
+  );
+  filter: drop-shadow(0 0 3px var(--lower)) drop-shadow(0 0 5px var(--lower));
+}
+
+.orbit:has(.ring)::after {
+  left: 100%;
+}
+
+/* Fade the two arcs into the beam at the portrait's horizontal axis. */
+.arcs {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(
+    var(--upper),
+    white 5%,
+    var(--upper) 13%,
+    transparent 24% 26%,
+    var(--upper) 39%,
+    var(--lower) 44%,
+    white 55%,
+    var(--lower) 63%,
+    transparent 74% 76%,
+    var(--lower) 87%,
+    var(--upper)
+  );
+  mask: radial-gradient(
+    closest-side,
+    transparent calc(100% - 2.6px),
+    black calc(100% - 1.8px) calc(100% - 1px),
+    transparent 100%
+  );
+}
+
+.ring::before,
+.ring::after {
+  --glow: var(--upper);
+  --dx: calc(var(--diameter) * 0.21);
+  --dy: calc(var(--diameter) * 0.14);
+  content: "";
+  position: absolute;
+  top: 1.5%;
+  left: 64.5%;
+  width: 5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 4px white,
+    0 0 5px 2px var(--glow),
+    0 0 12px 4px var(--glow),
+    var(--dx) var(--dy) 1px -1px white,
+    var(--dx) var(--dy) 5px 1px var(--glow),
+    var(--dx) var(--dy) 10px 2px var(--glow);
+}
+
+.ring::after {
+  --glow: var(--lower);
+  top: auto;
+  left: auto;
+  bottom: 1.5%;
+  right: 64.5%;
+  rotate: 180deg;
+}
+
+.name {
+  display: grid;
+  place-items: center;
+  width: 94%;
+  min-height: 2lh;
+  font-weight: 700;
+  line-height: 1.05em;
+  white-space: pre-line;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.compact {
+  font-size: 0.85em;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-width: 2.5em;
+  min-height: 1lh;
+  margin-top: auto;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrow {
+  top: var(--axis);
+  left: 0;
+  width: var(--gutter);
+  height: 2.75rem;
+  color: var(--ts-fg);
+}
+
+.arrow + .arrow {
+  left: auto;
+  right: 0;
+}
+
+.arrow svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px var(--ts-blue));
+}
+
+.stage:has(.arrow:disabled + .arrow:disabled) .arrow {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring,
+  .portrait {
+    transition: transform 400ms ease;
+  }
+
+  .person:is(:hover, :focus-visible) .ring {
+    transform: rotate(35deg);
+  }
+
+  .person:is(:hover, :focus-visible) .portrait {
+    transform: scale(1.08);
+  }
+}
