@@ -15,8 +15,10 @@ test("Should be visible main info and buttons on the Home page", async ({
   await expect(
     page.getByRole("navigation").getByRole("link", { name: "Фільми" }),
   ).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Шукати" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Супер пошук" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Шукати" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Розширений пошук" }),
+  ).toBeVisible();
 
   // Managing buttons
   await expect(page.getByRole("banner").getByRole("combobox")).toBeVisible();
@@ -98,7 +100,7 @@ test("Should find movie by Super Search: Втеча з Шоушенка", async 
 }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Супер пошук" }).click();
+  await page.getByRole("link", { name: "Розширений пошук" }).click();
   await expect(page.locator("h1")).toContainText("Розширений пошук тайтлів");
 
   await page.getByRole("checkbox", { name: "Точний збіг" }).first().click();
@@ -135,13 +137,21 @@ test("Should find movie by Search: The Dark Knight", async ({ page }) => {
     .getByLabel("language-selector")
     .click();
   await page.getByRole("option", { name: "English" }).click();
-  await page.getByRole("textbox", { name: "Search..." }).click();
-  await page.getByRole("textbox", { name: "Search by movies..." }).click();
+  await page.getByRole("button", { name: "Search..." }).click();
+  await page.getByRole("textbox", { name: "Search movies..." }).click();
   await page
-    .getByRole("textbox", { name: "Search by movies..." })
+    .getByRole("textbox", { name: "Search movies..." })
     .fill(movieTitle);
-  await page.getByRole("link", { name: `Title Poster ${movieTitle}` }).click();
-  await page.getByRole("textbox", { name: "Search..." }).click();
-  await page.getByRole("link", { name: `Title Poster ${movieTitle}` }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link")
+    .filter({ has: page.getByText(movieTitle, { exact: true }) })
+    .click();
+  await page.getByRole("button", { name: "Search..." }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link")
+    .filter({ has: page.getByText(movieTitle, { exact: true }) })
+    .click();
   await expect(page.locator("h1")).toContainText(movieTitle);
 });

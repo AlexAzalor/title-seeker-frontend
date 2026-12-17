@@ -117,15 +117,17 @@
   "Search": {
     "search": "Search...",
     "type": "Type to search...",
-    "super": "Super search",
+    "super": "Advanced Search",
     "recent": "Recent searches",
     "suggestions": "Suggestions",
-    "result": "Search Result",
-    "searchByMovies": "Search by movies...",
-    "searchByActors": "Search by actors...",
-    "searchByDirectors": "Search by directors...",
-    "searchByCharacters": "Search by characters...",
-    "notFound": "Nothing found."
+    "result": "Search results",
+    "searchByMovies": "Search movies...",
+    "searchByActors": "Search actors...",
+    "searchByDirectors": "Search directors...",
+    "searchByCharacters": "Search characters...",
+    "notFound": "Nothing found.",
+    "close": "Close search",
+    "error": "Search failed. Please try again."
   },
 
   "SuperSearch": {

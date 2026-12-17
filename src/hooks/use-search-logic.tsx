@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   searchActors,
@@ -7,69 +8,60 @@ import {
   searchTitles,
 } from "@/app/(app)/services/global-api";
 import { SearchType, type SearchResult } from "@/orval_api/model";
-import {
-  SUPPORTED_SEARCH_TYPES,
-  type SapportedSearchType,
-} from "@/components/layout/search/search";
+
+const searchFunctions = {
+  [SearchType.movies]: (query: string) =>
+    searchTitles(query, SearchType.movies),
+  [SearchType.actors]: searchActors,
+  [SearchType.directors]: searchDirectors,
+  [SearchType.characters]: searchCharacters,
+};
+
+export type SupportedSearchType = keyof typeof searchFunctions;
+
+export function isSupportedResult(item: SearchResult) {
+  return Object.hasOwn(searchFunctions, item.type);
+}
 
 /**
- *
- * @description Custom hook to manage search logic for different content types.
+ * Search the active category after typing pauses. Ignore late responses when
+ * the query changes, the category switches, or the dialog unmounts.
+ * @example const { results, pending } = useSearchLogic("movies", "It");
  */
-export const useSearchLogic = (tab: SapportedSearchType) => {
-  const [searchResults, setSearchResults] = useState<SearchResult[] | null>(
-    null,
-  );
-  const [warning, setWarning] = useState(false);
+export function useSearchLogic(tab: SupportedSearchType, query: string) {
+  const t = useTranslations("Search");
+  const [results, setResults] = useState<SearchResult[] | null>(null);
+  const [pending, setPending] = useState(false);
+  const term = query.trim();
 
-  const searchFunctions = {
-    [SearchType.movies]: (query: string) => searchTitles(query, tab),
-    [SearchType.actors]: searchActors,
-    [SearchType.directors]: searchDirectors,
-    [SearchType.characters]: searchCharacters,
-  };
+  useEffect(() => {
+    setResults(null);
+    setPending(term.length >= 2);
+    if (term.length < 2) return;
 
-  const performSearch = async (
-    query: string,
-    searchType: SapportedSearchType,
-  ) => {
-    try {
-      const searchFunction = searchFunctions[searchType];
-      if (!searchFunction) {
-        toast.error("Search type not supported");
-        return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await searchFunctions[tab](term);
+        if (cancelled) return;
+
+        if (response.status === 200 && response.data?.results) {
+          setResults(response.data.results.filter(isSupportedResult));
+        } else {
+          toast.error(response.message || t("error"));
+        }
+      } catch {
+        if (!cancelled) toast.error(t("error"));
+      } finally {
+        if (!cancelled) setPending(false);
       }
+    }, 500);
 
-      const res = await searchFunction(query);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [term, tab, t]);
 
-      if (res.status === 200 && res.data?.results) {
-        setSearchResults(res.data.results);
-      } else {
-        toast.error(res.message || "Something went wrong");
-      }
-    } catch (error) {
-      toast.error("Search failed. Please try again.");
-      console.error("Search error:", error);
-    }
-  };
-
-  const handleTabChange = useCallback((newTab: SapportedSearchType) => {
-    setSearchResults(null);
-
-    if (!SUPPORTED_SEARCH_TYPES.has(newTab)) {
-      setWarning(true);
-      return;
-    }
-
-    setWarning(false);
-  }, []);
-
-  return {
-    searchResults,
-    setSearchResults,
-    warning,
-    setWarning,
-    performSearch,
-    handleTabChange,
-  };
-};
+  return { results, pending };
+}

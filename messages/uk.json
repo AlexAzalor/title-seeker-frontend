@@ -118,15 +118,17 @@
   "Search": {
     "search": "Шукати...",
     "type": "Введіть для пошуку...",
-    "super": "Супер пошук",
+    "super": "Розширений пошук",
     "recent": "Останні пошукові запити",
     "suggestions": "Пропозиції",
-    "result": "Результат пошуку",
-    "searchByMovies": "Пошук по фільмах...",
-    "searchByActors": "Пошук за акторами...",
-    "searchByDirectors": "Пошук за режисерами...",
-    "searchByCharacters": "Пошук за персонажами...",
-    "notFound": "Нічого не знайдено."
+    "result": "Результати пошуку",
+    "searchByMovies": "Пошук фільмів...",
+    "searchByActors": "Пошук акторів...",
+    "searchByDirectors": "Пошук режисерів...",
+    "searchByCharacters": "Пошук персонажів...",
+    "notFound": "Нічого не знайдено.",
+    "close": "Закрити пошук",
+    "error": "Не вдалося виконати пошук. Спробуйте ще раз."
   },
 
   "SuperSearch": {

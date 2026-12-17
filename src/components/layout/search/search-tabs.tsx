@@ -1,92 +1,70 @@
-import { cn } from "@/lib/utils";
-import { SearchType } from "@/orval_api/model";
-import { SUPPORTED_SEARCH_TYPES, type SapportedSearchType } from "./search";
-import { useCallback } from "react";
 import { useTranslations } from "next-intl";
+import {
+  Clapperboard,
+  Film,
+  Gamepad2,
+  LockKeyhole,
+  Origami,
+  Tv,
+  User,
+  Users,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { SupportedSearchType } from "@/hooks/use-search-logic";
+import { SearchType } from "@/orval_api/model";
+import styles from "./search.module.css";
 
-const SEARCH_TYPE_OPTIONS = [
-  { key: SearchType.actors },
-  { key: SearchType.directors },
-  { key: SearchType.characters },
+const categories = [
+  { key: SearchType.movies, Icon: Film, label: "HomePage.navigation.movies" },
+  { key: SearchType.actors, Icon: User, label: "Filters.actor" },
+  { key: SearchType.directors, Icon: Clapperboard, label: "Filters.director" },
+  { key: SearchType.characters, Icon: Users, label: "Filters.character" },
 ] as const;
 
-type OnlyPersonsType = Exclude<SapportedSearchType, "movies">;
+const lockedCategories = [
+  { key: SearchType.tvseries, Icon: Tv },
+  { key: SearchType.anime, Icon: Origami },
+  { key: SearchType.games, Icon: Gamepad2 },
+] as const;
 
 type Props = {
-  navKeys: {
-    title: string;
-    key: SapportedSearchType;
-  }[];
-  tab: SapportedSearchType;
-  onChange: (tab: SapportedSearchType) => void;
+  tab: SupportedSearchType;
+  onChange: (tab: SupportedSearchType) => void;
 };
 
-export const SearchTabs = ({ navKeys, tab, onChange }: Props) => {
-  const t = useTranslations("Filters");
-
-  const colorClassMap: Record<SapportedSearchType, string> = {
-    [SearchType.movies]: "movie-color-set",
-    [SearchType.actors]: "actor-color-set",
-    [SearchType.directors]: "director-color-set",
-    [SearchType.characters]: "character-color-set",
-  };
-
-  const getTabClasses = (key: SapportedSearchType, isActive: boolean) => {
-    return cn(
-      "search-nav rounded-md border px-1 font-medium",
-      isActive && colorClassMap[key],
-    );
-  };
-
-  const getPersonLabel = useCallback(
-    (type: OnlyPersonsType) => {
-      const person: Record<OnlyPersonsType, string | null> = {
-        [SearchType.actors]: t("actor"),
-        [SearchType.directors]: t("director"),
-        [SearchType.characters]: t("character"),
-      };
-
-      return person[type] || "";
-    },
-    [t],
-  );
+export function SearchTabs({ tab, onChange }: Props) {
+  const t = useTranslations();
 
   return (
-    <>
-      <div className="mb-2 flex gap-4 px-2">
-        {navKeys.map(({ key, title }) => {
-          if (!SUPPORTED_SEARCH_TYPES.has(key)) {
-            return;
-          }
-          const isTab = tab === key;
-
-          return (
-            <button
-              key={key}
-              onClick={() => onChange(key)}
-              className={getTabClasses(key, isTab)}
-            >
-              {title}
-            </button>
-          );
-        })}
+    <div className={styles.sidebar}>
+      <div className={styles.categories}>
+        {categories.map(({ key, Icon, label }) => (
+          <Button
+            key={key}
+            variant="ghost"
+            className={styles.category}
+            aria-pressed={tab === key}
+            onClick={() => onChange(key)}
+          >
+            <Icon />
+            {t(label)}
+          </Button>
+        ))}
       </div>
-
-      <div className="mb-2 flex gap-4 px-2">
-        {SEARCH_TYPE_OPTIONS.map(({ key }) => {
-          const isTab = tab === key;
-
-          return (
-            <button
-              key={key}
-              onClick={() => onChange(key)}
-              className={getTabClasses(key, isTab)}
-            >
-              {getPersonLabel(key)}
-            </button>
-          );
-        })}
+      <div className={styles.locked}>
+        {lockedCategories.map(({ key, Icon }) => (
+          <Button
+            key={key}
+            variant="ghost"
+            className={styles.category}
+            disabled
+          >
+            <Icon className="hidden md:block" />
+            {t(`HomePage.navigation.${key}`)}
+            <LockKeyhole className="md:ml-auto" />
+          </Button>
+        ))}
       </div>
-    </>
+    </div>
   );
-};
+}

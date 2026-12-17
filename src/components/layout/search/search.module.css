@@ -1,0 +1,312 @@
+.dialog {
+  /* Keep the shared dialog's fade and zoom centered without its slide. */
+  --tw-enter-translate-x: 0;
+  --tw-enter-translate-y: 0;
+  --tw-exit-translate-x: 0;
+  --tw-exit-translate-y: 0;
+  --gutter: 1.45em;
+  grid-template:
+    "sidebar field" auto
+    "sidebar results" minmax(0, 1fr)
+    "footer results" auto / max(26%, 12.5em) minmax(0, 1fr);
+  gap: 0;
+  width: min(96vw, max(48rem, 136dvh), 86rem);
+  max-width: none;
+  height: min(87dvh, 55rem);
+  padding: 0;
+  overflow: hidden;
+  font-size: clamp(1.125rem, min(1.92vw, 2.7dvh), 1.75rem);
+  border-radius: var(--ts-radius-2xl);
+  border-color: var(--ts-border-illuminated);
+  background-color: color-mix(in srgb, var(--ts-surface) 88%, transparent);
+  background-image: radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, var(--ts-blue) 10%, transparent),
+      transparent 75%
+    ),
+    linear-gradient(
+      120deg,
+      var(--ts-glass-reflection),
+      var(--ts-glass-refraction)
+    );
+  box-shadow:
+    var(--ts-shadow-elevation-2),
+    var(--ts-shadow-highlight),
+    inset 0 0 1.3em color-mix(in srgb, var(--ts-blue) 17%, transparent);
+}
+
+:global(.dark) .dialog {
+  background-color: color-mix(in srgb, var(--ts-bg-deep) 83%, transparent);
+  background-image: radial-gradient(
+      ellipse at 80% 0%,
+      color-mix(in srgb, var(--ts-aurora-blue) 18%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 50% 120%,
+      color-mix(in srgb, var(--ts-aurora-violet) 14%, transparent),
+      transparent 50%
+    );
+}
+
+.dialog > button {
+  top: 0.55em;
+  right: 0.85em;
+  display: grid;
+  place-items: center;
+  width: max(2em, 2.5rem);
+  aspect-ratio: 1;
+  color: var(--ts-fg);
+  opacity: 1;
+}
+
+.dialog > button svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.sidebar,
+.footer {
+  padding-inline: 0.65em;
+  border-right: 1px solid var(--ts-border);
+  background-color: color-mix(in srgb, var(--ts-header) 15%, transparent);
+}
+
+.sidebar {
+  grid-area: sidebar;
+  overflow-y: auto;
+  padding-block: 2.1em 1em;
+  scrollbar-width: thin;
+}
+
+.locked {
+  margin: 0.8em 0.4em 0;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--ts-border-strong);
+}
+
+.category,
+.advanced {
+  width: 100%;
+  height: auto;
+  justify-content: start;
+  gap: 1em;
+  padding: 0.5em 0.9em;
+  font-size: 1em;
+  line-height: 1.35;
+  border-radius: 0.55em;
+}
+
+.category svg,
+.advanced svg {
+  width: 1.4em;
+  height: 1.4em;
+  stroke-width: 1.65;
+}
+
+.category[aria-pressed="true"] {
+  color: var(--ts-accent-fg);
+  font-weight: 700;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ts-facet-blue) 50%, var(--ts-focus)),
+    color-mix(in srgb, var(--ts-facet-blue) 74%, var(--ts-header))
+  );
+  box-shadow: var(--ts-shadow-highlight), var(--ts-shadow-glow-cyan);
+}
+
+.category:disabled {
+  padding-inline: 0.5em 0.15em;
+  color: var(--ts-fg-muted);
+  opacity: 1;
+}
+
+.category:disabled svg:last-child,
+.advanced svg:last-child {
+  width: 1em;
+  height: 1em;
+}
+
+.footer {
+  grid-area: footer;
+  padding-bottom: 0.9em;
+}
+
+.advanced {
+  position: relative;
+  gap: 0.6em;
+  padding: 0.85em 0.15em 0.35em 0.5em;
+  white-space: normal;
+  font-size: 0.86em;
+  font-weight: 600;
+  color: var(--ts-fg-secondary);
+}
+
+.advanced::before {
+  content: "";
+  position: absolute;
+  inset: 0 0.15em auto;
+  border-top: 1px solid var(--ts-border-strong);
+}
+
+.field {
+  grid-area: field;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin: 2.5em var(--gutter) 0;
+  padding: 0.4em 0.25em;
+  border-bottom: 2px solid var(--ts-border-illuminated);
+  cursor: text;
+}
+
+.field:focus-within {
+  border-color: var(--ts-focus);
+}
+
+.field input {
+  font-size: 1.15em;
+}
+
+.results {
+  grid-area: results;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1em var(--gutter);
+  line-height: 1.35;
+}
+
+.heading {
+  color: var(--ts-fg-muted);
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  margin-top: 0.6em;
+  gap: 1.15em;
+  padding: 0.4em 0.95em;
+  min-height: 3em;
+  border: 1px solid var(--ts-border-strong);
+  border-radius: 0.65em;
+  background: linear-gradient(
+    115deg,
+    var(--ts-glass-from),
+    var(--ts-glass-refraction)
+  );
+  box-shadow: inset 0 0 1.25em var(--ts-glass-reflection);
+  transition:
+    border-color var(--ts-duration-fast),
+    background-color var(--ts-duration-fast);
+}
+
+.card:hover,
+.dialog > button:hover {
+  border-color: var(--ts-focus);
+  background-color: var(--ts-glass-reflection);
+}
+
+.poster,
+.portrait {
+  flex: none;
+  width: 3.7em;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  border-radius: var(--ts-radius-xs);
+  box-shadow: var(--ts-shadow-elevation-1);
+}
+
+.portrait {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+@media (width < 48rem) {
+  .dialog {
+    --gutter: 0.9rem;
+    grid-template:
+      "field" auto
+      "sidebar" auto
+      "results" minmax(0, 1fr)
+      "footer" auto / minmax(0, 1fr);
+    width: calc(100vw - 1rem);
+    height: min(94dvh, 46rem);
+    font-size: 1rem;
+    border-radius: var(--ts-radius-xl);
+  }
+
+  .dialog > button {
+    top: 0.6rem;
+    right: 0.35rem;
+  }
+
+  .field {
+    margin: 0.6rem 3.2rem 0 var(--gutter);
+    gap: 0.5em;
+  }
+
+  .sidebar,
+  .footer {
+    padding: 0.65rem;
+    border: 0;
+    background: none;
+  }
+
+  .categories,
+  .locked {
+    display: flex;
+    gap: 0.2rem;
+  }
+
+  .category {
+    flex-direction: column;
+    flex: 1;
+    padding: 0.55em 0;
+    gap: 0.25em;
+    font-size: clamp(0.75rem, 3.6vw, 1rem);
+  }
+
+  .locked {
+    margin: 0.3em 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .category:disabled {
+    flex-direction: row-reverse;
+    justify-content: center;
+    padding: 0.35em 0;
+  }
+
+  .results {
+    padding-top: 0.3em;
+  }
+
+  .card {
+    gap: 0.75em;
+    padding: 0.55em;
+  }
+
+  .advanced {
+    justify-content: center;
+    font-size: 1rem;
+  }
+
+  .advanced svg:last-child {
+    margin-left: 0;
+  }
+}
+
+@media (height < 33rem) and (width < 48rem) {
+  .dialog {
+    grid-template-rows: auto auto auto auto;
+    overflow-y: auto;
+  }
+  .sidebar,
+  .results {
+    overflow: visible;
+  }
+}

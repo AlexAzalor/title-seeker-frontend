@@ -1,39 +1,26 @@
+import { ArrowUpRight, Film } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import {
-  SUPPORTED_SEARCH_TYPES,
-  type SapportedSearchType,
-} from "@/components/layout/search/search";
-import { CONTENT_ICONS } from "@/components/layout/sidebar/menu-item-collection";
+import { DialogClose } from "@/components/ui/dialog";
+import styles from "./search.module.css";
 
-type Props = {
-  navigationKeys: { title: string; key: SapportedSearchType }[];
-  t: (key: string) => string;
-  close: () => void;
-};
-export const SearchSuggestions = ({ navigationKeys, t, close }: Props) => (
-  <div className="flex flex-col gap-2">
-    <p className="mb-1 text-[var(--color-neutral-500)]">{t("suggestions")}</p>
-    {navigationKeys.map((item) => {
-      if (!SUPPORTED_SEARCH_TYPES.has(item.key)) {
-        return;
-      }
+export function SearchSuggestions() {
+  const t = useTranslations();
 
-      return (
+  return (
+    <>
+      <h3 className={styles.heading}>{t("Search.suggestions")}</h3>
+      <DialogClose asChild>
         <Link
-          key={item.key}
+          href="/movies"
           prefetch={false}
-          href={item.key}
-          className="dark:hover:bg-main-dark-hover flex w-full items-center gap-1 rounded-sm p-1 transition-all duration-200 select-none hover:bg-neutral-100"
-          onClick={close}
+          className={`ts-focus-ring ${styles.card}`}
         >
-          {
-            CONTENT_ICONS[
-              item.key.replace("/", "") as keyof typeof CONTENT_ICONS
-            ]
-          }
-          <span>{item.title}</span>
+          <Film />
+          {t("HomePage.navigation.movies")}
+          <ArrowUpRight className="ml-auto" />
         </Link>
-      );
-    })}
-  </div>
-);
+      </DialogClose>
+    </>
+  );
+}

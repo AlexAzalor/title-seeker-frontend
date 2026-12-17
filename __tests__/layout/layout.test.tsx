@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import type { PropsWithChildren } from "react";
 
@@ -44,12 +44,34 @@ test("Should render LanguageSelector", async () => {
   expect(screen.getByLabelText("language-selector")).toBeDefined();
 });
 
-test("Should render Search", () => {
+test("Search offers only supported categories and links to advanced search", () => {
   render(<Search posterURL="test" />, {
     wrapper: ProjectProviders,
   });
 
-  expect(screen.getByLabelText("search")).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: messages.Search.search }));
+  const modal = within(screen.getByRole("dialog"));
+  const { navigation } = messages.HomePage;
+  for (const name of [
+    navigation.tvseries,
+    navigation.anime,
+    navigation.games,
+  ]) {
+    expect(modal.getByRole("button", { name }).hasAttribute("disabled")).toBe(
+      true,
+    );
+  }
+  fireEvent.click(modal.getByRole("button", { name: messages.Filters.actor }));
+  expect(
+    modal.getByRole("textbox", { name: messages.Search.searchByActors }),
+  ).toBeDefined();
+  expect(
+    modal
+      .getByRole("link", { name: messages.Search.super })
+      .getAttribute("href"),
+  ).toBe("/super-search");
+  fireEvent.click(modal.getByRole("button", { name: messages.Search.close }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("Should render ThemeSelector", async () => {
