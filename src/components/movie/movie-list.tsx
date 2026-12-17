@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, Star } from "lucide-react";
@@ -8,13 +7,9 @@ import { Separator } from "@/components/ui/separator";
 import { POSTER_URL } from "@/lib/constants";
 import { cn, formatDate } from "@/lib/utils";
 import type { Language, MoviePreviewOut } from "@/orval_api/model";
-import palettes from "./movie-card/palettes.json";
+import { posterStyle } from "./poster-colors/poster-colors";
+import posterStyles from "./poster-colors/poster-colors.module.css";
 import styles from "./movie-card/movie-card.module.css";
-
-const posterPalettes = new Map(Object.entries(palettes));
-
-type PosterStyle = CSSProperties &
-  Record<`--poster-${"primary" | "secondary" | "accent"}`, string>;
 
 type Props = {
   movies: MoviePreviewOut[];
@@ -26,25 +21,23 @@ export const MovieList = ({ movies, lang, className = "" }: Props) => {
   const t = useTranslations();
 
   return movies.map((movie, index) => {
-    const palette = posterPalettes.get(movie.key);
-    const colors: PosterStyle | undefined = palette && {
-      "--poster-primary": palette.primary,
-      "--poster-secondary": palette.secondary,
-      "--poster-accent": palette.accent,
-    };
-
     return (
       <Link
         key={movie.key}
         aria-label={`movie-link-${index}`}
         aria-describedby={`movie-details-${movie.key}`}
-        className={cn(styles.card, "w-86 max-w-full min-w-0", className)}
-        style={colors}
+        className={cn(
+          posterStyles.palette,
+          styles.card,
+          "w-86 max-w-full min-w-0",
+          className,
+        )}
+        style={posterStyle(movie.poster_colors)}
         prefetch={false}
         href={`/movies/${movie.key}#movie`}
       >
         <div className={styles.surface}>
-          <div className={styles.poster}>
+          <div className={cn(posterStyles.frame, styles.poster)}>
             <Image
               src={`${POSTER_URL}/posters/${movie.poster}`}
               alt=""
@@ -63,7 +56,7 @@ export const MovieList = ({ movies, lang, className = "" }: Props) => {
           </div>
 
           <div className={styles.details} id={`movie-details-${movie.key}`}>
-            <p title={movie.title} className="line-clamp-2">
+            <p title={movie.title} className={cn("line-clamp-2", styles.title)}>
               {movie.title}
             </p>
             <div className={styles.row}>

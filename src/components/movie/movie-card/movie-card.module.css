@@ -1,11 +1,7 @@
 .card {
-  --poster-primary: var(--plasma);
-  --poster-secondary: var(--ts-rating-ice-blue);
-  --poster-accent: var(--ts-facet-light);
-  --plasma: #009dff;
   --blue-core: #68e5ff;
   --blue-depth: #005aff;
-  --light: color-mix(in srgb, var(--poster-primary) 64%, var(--poster-accent));
+  --blue-depth2: #0f4dbe;
   --ink: color-mix(in srgb, var(--poster-secondary) 35%, var(--ts-fg));
   --base: var(--ts-surface-elevated);
   --tint: color-mix(in srgb, var(--poster-primary) 20%, transparent);
@@ -27,6 +23,13 @@
         )
         42%, transparent);
   transition: transform 200ms ease;
+}
+
+.title {
+  /* --poster-primary: white;
+  --poster-secondary: white;
+  --poster-accent: white;
+  color: var(--poster-accent) !important; */
 }
 
 :global(.dark) .card {
@@ -110,25 +113,25 @@
   padding: 5.2cqw 6cqw;
   min-height: max(144px, 47cqw);
   border-radius: inherit;
-  font-family: Georgia, "Times New Roman", serif;
+  /* font-family: Georgia, "Times New Roman", serif; */
   background: linear-gradient(
       125deg,
       transparent 58%,
-      color-mix(in srgb, var(--plasma) 12%, transparent) 76%,
+      color-mix(in srgb, var(--plasma) 7%, transparent) 76%,
       transparent 76.2%
     ),
     radial-gradient(
       ellipse 52% 30% at 75% 109%,
-      color-mix(in srgb, var(--plasma) 46%, transparent),
+      color-mix(in srgb, var(--plasma) 36%, transparent),
       transparent
     ),
     linear-gradient(
       100deg,
       var(--tint),
       transparent 43% 68%,
-      color-mix(in srgb, var(--blue-depth) 24%, transparent)
+      color-mix(in srgb, var(--blue-depth2) 22%, transparent)
     ),
-    var(--base);
+    color-mix(in srgb, var(--base) 66%, transparent);
 }
 
 /* The rim carries the poster light on the left and the same blue reflection on every right edge. */
@@ -174,44 +177,12 @@
 }
 
 .poster {
-  position: relative;
   aspect-ratio: 5 / 7;
-  border-radius: 9px;
-  padding: 1px;
-  background: linear-gradient(
-    150deg,
-    var(--poster-accent),
-    var(--poster-primary) 38%,
-    var(--poster-secondary) 65%,
-    var(--light)
-  );
-  box-shadow:
-    0 0 5px var(--light),
-    0 0 18px color-mix(in srgb, var(--poster-primary) 52%, transparent),
-    0 5px 10px color-mix(in srgb, var(--poster-secondary) 52%, transparent);
 }
 .poster img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 8px;
-}
-.poster::after {
-  position: absolute;
-  content: "";
-  inset: -3px;
-  background: radial-gradient(
-      ellipse 25% 3px at 50% calc(100% - 3px),
-      white,
-      var(--light) 24%,
-      transparent
-    ),
-    radial-gradient(
-      ellipse 3px 18% at 3px 56%,
-      white,
-      var(--light) 20%,
-      transparent
-    );
 }
 .rating {
   position: absolute;

@@ -1,0 +1,62 @@
+.palette {
+  --poster-primary: var(--plasma);
+  --poster-secondary: var(--ts-rating-ice-blue);
+  --poster-accent: var(--ts-facet-light);
+  /* This color is used as the primary Movie poster color on the Backend - DO NOT CHANGE */
+  --plasma: #009dff;
+  --light: color-mix(in srgb, var(--poster-primary) 64%, var(--poster-accent));
+}
+
+.frame {
+  position: relative;
+  border-radius: var(--poster-radius, 9px);
+  padding: 1px;
+  background: linear-gradient(
+    150deg,
+    var(--poster-accent),
+    var(--poster-primary) 38%,
+    var(--poster-secondary) 65%,
+    var(--light)
+  );
+  box-shadow:
+    0 0 5px var(--light),
+    0 0 18px color-mix(in srgb, var(--poster-primary) 52%, transparent),
+    0 5px 10px color-mix(in srgb, var(--poster-secondary) 52%, transparent);
+}
+.frame img {
+  border-radius: calc(var(--poster-radius, 9px) - 1px);
+}
+.frame::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+  inset: -3px;
+  background: radial-gradient(
+      ellipse 25% 3px at 50% calc(100% - 3px),
+      white,
+      var(--light) 24%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 3px 18% at 3px 56%,
+      white,
+      var(--light) 20%,
+      transparent
+    );
+}
+
+.details {
+  --poster-radius: 14px;
+  width: min(100%, 200px);
+}
+
+.details img {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 640px) {
+  .details {
+    width: min(100%, 300px);
+  }
+}

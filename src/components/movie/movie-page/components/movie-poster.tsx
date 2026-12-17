@@ -10,10 +10,15 @@ import { toast } from "sonner";
 import { changeMoviePoster } from "@/app/(app)/services/admin-api";
 import { Button } from "@/components/ui/button";
 
+import type { PosterPalette } from "@/orval_api/model";
+import { posterStyle } from "../../poster-colors/poster-colors";
+import styles from "../../poster-colors/poster-colors.module.css";
+
 type Props = {
   movieKey: string;
   posterUrl: string;
   poster: string;
+  posterColors?: PosterPalette | null;
   title: string;
   isAdmin?: boolean;
 };
@@ -22,6 +27,7 @@ export const MoviePoster = ({
   movieKey,
   posterUrl,
   poster,
+  posterColors,
   title,
   isAdmin = false,
 }: Props) => {
@@ -70,12 +76,14 @@ export const MoviePoster = ({
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="relative">
+      <div
+        className={`${styles.palette} ${styles.frame} ${styles.details}`}
+        style={posterStyle(currentPoster === poster ? posterColors : null)}
+      >
         <Image
           key={currentPoster}
           src={`${posterUrl}/posters/${currentPoster}`}
           alt={`${title} poster`}
-          className="max-h-75 max-w-50 sm:max-h-112 sm:max-w-76"
           height={450}
           width={300}
           priority

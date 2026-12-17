@@ -127,6 +127,7 @@ export default async function MoviePage({ params }: PageProps) {
                     isAdmin={isAdmin}
                     posterUrl={posterUrl}
                     poster={movie.poster}
+                    posterColors={movie.poster_colors}
                     title={movie.title}
                   />
                   <div className="flex min-w-0 flex-col justify-between">
