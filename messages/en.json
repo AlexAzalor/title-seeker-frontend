@@ -47,6 +47,9 @@
       "system": "system"
     },
     "footer": {
+      "version": "Version {version}",
+      "copyright": "© {year} Title Seeker. All rights reserved.",
+      "privacyPolicy": "Privacy Policy",
       "shortText": "Discover, rate, and explore your favorite movies and other titles.",
       "contact": "Contact the Owner",
       "support": "Support"
