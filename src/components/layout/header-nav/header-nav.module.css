@@ -1,0 +1,218 @@
+.rail {
+  --cut: -22deg;
+  --rim: color-mix(
+    in srgb,
+    var(--ts-border-illuminated) 68%,
+    var(--ts-facet-edge)
+  );
+  --reflection: color-mix(in srgb, var(--ts-facet-edge) 15%, transparent);
+  width: clamp(20rem, 22vw, 24rem);
+  padding: 4px 11px;
+  border-radius: var(--ts-radius-xl);
+  background: linear-gradient(
+    var(--ts-header),
+    var(--ts-bg-deep) 55%,
+    var(--ts-header)
+  );
+  box-shadow: var(--ts-shadow-inset);
+}
+
+/* Skew the track so each glass edge and its clickable area share a diagonal. */
+.track {
+  position: relative;
+  transform: skewX(var(--cut));
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.375rem;
+  color: var(--ts-fg);
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+  outline: none;
+}
+
+.segment::before,
+.insert::before,
+.crystal {
+  position: absolute;
+  inset: 0 1.5px;
+  border: 1px solid;
+}
+
+:global(.dark) .segment {
+  --sheen: var(--reflection);
+}
+
+.segment::before {
+  content: "";
+  bottom: 2px;
+  border-color: var(--ts-border-illuminated) var(--ts-border-strong);
+  background:
+    /* linear-gradient(
+        125deg,
+        transparent 34%,
+        var(--sheen, var(--ts-glass-reflection)) 48%,
+        transparent 49%
+      ) */
+    85% 0 / 200% 100% no-repeat,
+    linear-gradient(
+      to bottom,
+      var(--reflection),
+      transparent 38%,
+      transparent 78%,
+      var(--ts-glass-reflection)
+    ),
+    linear-gradient(
+      165deg,
+      var(--ts-header),
+      color-mix(in srgb, var(--ts-bg-deep) 60%, var(--ts-header)) 60%,
+      var(--ts-header)
+    );
+  box-shadow:
+    var(--ts-shadow-highlight),
+    inset 1px 0 0 var(--reflection),
+    inset 0 0 9px var(--reflection),
+    0.8px 2px 0 color-mix(in srgb, var(--ts-blue) 32%, var(--ts-bg-deep)),
+    var(--ts-shadow-elevation-1);
+}
+
+.track li:first-child .segment::before,
+.track:has(li:first-child [aria-current]) .insert::before,
+.track:has(li:first-child [aria-current]) .crystal {
+  border-start-start-radius: var(--ts-radius-lg);
+  border-end-start-radius: var(--ts-radius-xl);
+}
+
+.track li:last-child .segment::before,
+.track:has(li:last-child [aria-current]) .insert::before,
+.track:has(li:last-child [aria-current]) .crystal {
+  border-start-end-radius: var(--ts-radius-xl);
+  border-end-end-radius: var(--ts-radius-lg);
+}
+
+.segment > span {
+  position: relative;
+  z-index: 2;
+  transform: skewX(calc(-1 * var(--cut)));
+}
+
+.segment[aria-current] > span {
+  color: var(--ts-primary-fg);
+  text-shadow: 0 1px 3px var(--ts-rating-ice-blue-deep);
+  translate: 0 -2px;
+}
+
+.segment:not([aria-current]):is(:hover, :focus-visible)::before {
+  border-color: var(--rim);
+  background-position:
+    15% 0,
+    0 0,
+    0 0;
+  filter: brightness(var(--ts-state-hover-brightness));
+}
+
+.segment:focus-visible > span {
+  outline: var(--ts-focus-ring-width) solid currentColor;
+  outline-offset: var(--ts-focus-ring-offset);
+  border-radius: var(--ts-radius-xs);
+}
+
+/* One insert moves by its own width for each equal column in the track. */
+.insert {
+  position: absolute;
+  inset: -4px auto 0 0;
+  pointer-events: none;
+}
+
+/* A second, lower plane exposes a beveled edge beneath the face. */
+.insert::before {
+  content: "";
+  transform: translate(1.6px, 4px);
+  border-color: var(--ts-rating-ice-highlight);
+  background:
+  /* linear-gradient(
+      90deg,
+      transparent 17%,
+      var(--ts-facet-ice) 23%,
+      transparent 29%,
+      transparent 59%,
+      var(--ts-facet-ice) 66%,
+      transparent 72%
+    ), */ linear-gradient(
+    to top,
+    var(--ts-rating-ice-highlight),
+    var(--ts-rating-ice-blue) 3px
+  );
+  box-shadow: 0 3px 8px var(--ts-facet-shadow);
+}
+
+.crystal {
+  --ts-facet-tl-size: 1.25rem;
+  --ts-facet-tr-width: 0.875rem;
+  --ts-facet-tr-height: 0.75rem;
+  --ts-facet-bl-width: 0.75rem;
+  --ts-facet-bl-height: 0.75rem;
+  --ts-facet-br-width: 1.25rem;
+  --ts-facet-br-height: 1.125rem;
+  border-color: var(--ts-facet-edge);
+  background: linear-gradient(
+      148deg,
+      transparent 37%,
+      color-mix(in srgb, var(--ts-facet-edge) 23%, transparent) 60%,
+      transparent 61%
+    ),
+    radial-gradient(ellipse at top right, var(--ts-facet-edge), transparent 36%),
+    linear-gradient(
+      168deg,
+      var(--ts-rating-ice-highlight),
+      color-mix(
+          in srgb,
+          var(--ts-rating-ice-blue) 78%,
+          var(--ts-rating-ice-highlight)
+        )
+        70%,
+      var(--ts-rating-ice-highlight)
+    );
+  box-shadow:
+    inset 0 2px 0 var(--reflection),
+    inset 2px 0 0 var(--reflection),
+    inset 0 0 8px var(--ts-rating-ice-highlight);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment::before {
+    transition:
+      background-position var(--ts-duration-surface) var(--ts-ease-smooth),
+      border-color var(--ts-duration-fast),
+      filter var(--ts-duration-fast);
+  }
+
+  .insert {
+    transition:
+      transform var(--ts-duration-surface) var(--ts-ease-smooth),
+      opacity var(--ts-duration-default),
+      translate var(--ts-duration-smooth) var(--ts-ease-smooth);
+  }
+
+  @starting-style {
+    .insert {
+      opacity: 0;
+      translate: 0 3px;
+    }
+  }
+
+  .insert::before,
+  .crystal {
+    transition: border-radius var(--ts-duration-smooth) var(--ts-ease-smooth);
+  }
+
+  .segment > span {
+    transition:
+      translate var(--ts-duration-default),
+      color var(--ts-duration-default);
+  }
+}

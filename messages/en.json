@@ -33,7 +33,7 @@
       }
     },
     "addMovie": "Add Movie",
-    "quicklyAddMovie": "Quickly add Movie",
+    "quickAdd": "Quick Add",
     "randomMovies": "Random Movies",
     "carouselPrevious": "Previous slide",
     "carouselNext": "Next slide",
@@ -115,8 +115,9 @@
     "search": "Search..."
   },
   "Search": {
-    "search": "Search...",
+    "search": "Search",
     "type": "Type to search...",
+    "superShort": "Super search",
     "super": "Advanced Search",
     "recent": "Recent searches",
     "suggestions": "Suggestions",

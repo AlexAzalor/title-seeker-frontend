@@ -1,0 +1,228 @@
+.button {
+  --led: #46fff7;
+  --screen: #03172c;
+  --metal: #385887;
+  --grid: #29caff2b;
+  --bracket-offset: 5px;
+  --cut: 7px;
+  --slot: 7px;
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ts-primary-fg);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+  background:
+    linear-gradient(
+        90deg,
+        transparent 32%,
+        #9bdfffaa 38%,
+        transparent 41% 60%,
+        #d0f5ffbb 64%,
+        transparent 68%
+      )
+      top / 100% 1px no-repeat,
+    linear-gradient(
+      180deg,
+      transparent 0 5%,
+      #00143188 23%,
+      #020b1edb 82%,
+      transparent
+    ),
+    linear-gradient(
+      110deg,
+      var(--ts-facet-edge),
+      var(--metal) 9%,
+      #738ec8 25%,
+      #07203a 41% 58%,
+      #6f94dc 64%,
+      var(--ts-facet-light) 73%,
+      var(--metal) 89%,
+      #8aaafa
+    );
+  box-shadow:
+    inset 0 0.5px var(--ts-facet-edge),
+    inset 0 -1px var(--metal);
+}
+
+/* The inset screen leaves a stepped recess for each bank of lights. */
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  clip-path: polygon(
+    6px 0,
+    calc(50% - var(--slot) - 4px) 0,
+    calc(50% - var(--slot)) 4px,
+    calc(50% + var(--slot)) 4px,
+    calc(50% + var(--slot) + 4px) 0,
+    calc(100% - 6px) 0,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    calc(50% + var(--slot) + 4px) 100%,
+    calc(50% + var(--slot)) calc(100% - 4px),
+    calc(50% - var(--slot)) calc(100% - 4px),
+    calc(50% - var(--slot) - 4px) 100%,
+    6px 100%,
+    0 calc(100% - 6px),
+    0 6px
+  );
+}
+
+.frame::before {
+  background: linear-gradient(
+    130deg,
+    var(--ts-facet-ice),
+    #031833 25%,
+    #16b4cb 60%,
+    #020f24 80%,
+    var(--ts-facet-edge)
+  );
+}
+
+.frame::after {
+  inset: 3px;
+  background:
+    radial-gradient(ellipse at center, var(--screen) 20%, transparent 78%),
+    radial-gradient(circle at 0.5px 0.5px, #5bddff45, transparent 1px) center /
+      10px 7px,
+    linear-gradient(var(--grid) 0.5px, transparent 0.5px) center / 100% 7px,
+    linear-gradient(90deg, var(--grid) 0.5px, transparent 0.5px) center / 10px
+      100%,
+    radial-gradient(ellipse, #053356, var(--screen));
+  box-shadow: inset 0 0 7px #000b;
+}
+
+.lights {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: var(--led);
+  filter: drop-shadow(0 0 1px currentColor) drop-shadow(0 0 4px #00ceff);
+}
+
+.lights::before,
+.lights::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 13px;
+  height: 2.5px;
+  transform: translateX(-50%) skewX(-28deg);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2.5px,
+    transparent 2.5px 3.5px
+  );
+}
+
+.lights::before {
+  top: 1.75px;
+}
+
+.lights::after {
+  bottom: 1.75px;
+}
+
+.lights .corners {
+  position: absolute;
+  inset: 6px auto 6px var(--bracket-offset);
+  width: 8px;
+  height: calc(100% - 12px);
+}
+
+.corners:last-child {
+  inset-inline: auto var(--bracket-offset);
+  transform: scaleX(-1);
+}
+
+.button .sliders {
+  position: relative;
+  width: 19px;
+  height: 19px;
+  color: var(--led);
+  filter: drop-shadow(0 0 1px #00eed399) drop-shadow(0 0 4px #00eed373);
+}
+
+.sliders circle {
+  fill: var(--screen);
+}
+
+.label {
+  position: relative;
+  display: none;
+  text-shadow: 0 1px 3px var(--screen);
+}
+
+@media (width >= 64rem) {
+  @container (width >= 14.5rem) {
+    .button {
+      --bracket-offset: 7px;
+      --cut: 9px;
+      --slot: 20px;
+      width: auto;
+      height: 46px;
+      padding-inline: 16px;
+      gap: 5px;
+      font-size: 0.8125rem;
+    }
+
+    .label {
+      display: inline;
+    }
+
+    .lights .corners {
+      width: 10px;
+    }
+  }
+
+  @container (width >= 16.5rem) {
+    .button {
+      font-size: 1rem;
+      padding-inline: 19px;
+      gap: 9px;
+    }
+
+    .button .sliders {
+      width: 23px;
+      height: 23px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lights {
+    animation: pulse 4s var(--ts-ease-atmospheric) infinite;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.24;
+  }
+}

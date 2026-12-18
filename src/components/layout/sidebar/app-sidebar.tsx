@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { auth } from "@/auth";
-import { PlusCircle } from "lucide-react";
 import { checkIfAdmin, checkIfOwner } from "@/proxy";
 
 import {
@@ -13,7 +12,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
-import { Button } from "@/components/ui/button";
+import { OwnerActions } from "@/components/layout/owner-actions/owner-actions";
 
 import {
   ADMIN_ITEMS,
@@ -58,15 +57,8 @@ async function AppSidebar({ locale, ...props }: AppSidebarProps) {
   return (
     <Sidebar {...props} className="dark:border-r-black">
       {session ? (
-        <SidebarHeader className="border-sidebar-border mt-3 border-b">
-          {isOwner && (
-            <Link href="/owner/quick-add-movie" className="mb-2">
-              <Button className="w-full">
-                <PlusCircle />
-                Quickly add new Movie
-              </Button>
-            </Link>
-          )}
+        <SidebarHeader className="border-sidebar-border @container mt-3 border-b">
+          {isOwner && <OwnerActions />}
 
           <SidebarMenuButton>
             <Link href="/account/user/profile">

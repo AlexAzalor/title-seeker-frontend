@@ -3,11 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Search as SearchIcon,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 
 import {
   useSearchLogic,
@@ -20,8 +16,9 @@ import {
   DialogClose,
   DialogContent,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import { SearchButton } from "./search-button/search-button";
+import { SuperSearchButton } from "./super-search-button/super-search-button";
 import { SearchTabs } from "./search-tabs";
 import { SearchInput } from "./search-input";
 import { SearchResults } from "./search-results";
@@ -33,18 +30,9 @@ export function Search({ posterURL }: Props) {
   const t = useTranslations("Search");
 
   return (
-    <div className="flex min-w-0 flex-1 items-center justify-center gap-2 sm:mx-3">
+    <div className="@container flex min-w-0 flex-1 items-center justify-center gap-2 sm:gap-2.5 xl:max-w-93">
       <Dialog>
-        <DialogTrigger asChild>
-          <Button
-            variant="ghost"
-            aria-label={t("search")}
-            className="ts-surface-inset ts-radius-full text-ts-fg-muted h-10 w-full max-w-64 min-w-10 justify-start px-3 max-sm:max-w-30"
-          >
-            <SearchIcon />
-            <span className="truncate">{t("search")}</span>
-          </Button>
-        </DialogTrigger>
+        <SearchButton label={t("search")} />
         <DialogContent
           className={styles.dialog}
           overlayClassName="bg-ts-bg-deep/45 backdrop-blur-lg"
@@ -62,16 +50,7 @@ export function Search({ posterURL }: Props) {
         </DialogContent>
       </Dialog>
 
-      <Button
-        asChild
-        variant="cyan"
-        className="ts-radius-xl shrink-0 max-lg:size-10 max-lg:p-0"
-      >
-        <Link href="/super-search" aria-label={t("super")}>
-          <SlidersHorizontal />
-          <span className="hidden lg:inline">{t("super")}</span>
-        </Link>
-      </Button>
+      <SuperSearchButton label={t("superShort")} />
     </div>
   );
 }

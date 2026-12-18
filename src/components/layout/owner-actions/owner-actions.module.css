@@ -1,0 +1,180 @@
+.pair {
+  --end-padding: 18px;
+  --join-padding: calc(var(--end-padding) + 12px);
+  --icon-size: 20px;
+  display: flex;
+  filter: drop-shadow(0 2px 4px var(--ts-glass-inner-shadow));
+}
+
+.pair .action {
+  --tint: var(--ts-violet);
+  --edge: color-mix(in srgb, var(--tint) 65%, var(--ts-facet-light));
+  position: relative;
+  flex: 1 0 auto;
+  height: 46px;
+  padding-inline: var(--end-padding) var(--join-padding);
+  border: 0;
+  box-shadow:
+    inset 0 3px 1px -2px var(--ts-glass-inner-light),
+    inset 0 -3px 1px -2px var(--ts-glass-inner-light),
+    inset 0 0 12px var(--ts-glass-inner-light);
+  border-radius: 0;
+  font-weight: 600;
+  color: var(--ts-fg);
+  clip-path: polygon(
+    0 10px,
+    10px 0,
+    100% 0,
+    calc(100% - 22px) 100%,
+    10px 100%,
+    0 36px
+  );
+  background:
+    linear-gradient(
+        90deg,
+        transparent,
+        var(--edge) 20%,
+        var(--ts-facet-light) 58%,
+        transparent
+      )
+      top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--edge) 55%, transparent) bottom /
+      100% 1px no-repeat,
+    linear-gradient(
+        90deg,
+        transparent,
+        var(--edge) 12%,
+        color-mix(in srgb, var(--tint) 46%, transparent) 75%,
+        transparent
+      )
+      top / 100% 3px no-repeat,
+    linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in srgb, var(--tint) 52%, transparent) 32%,
+        var(--edge) 55%,
+        transparent
+      )
+      bottom / 100% 3px no-repeat,
+    linear-gradient(
+      color-mix(in srgb, var(--edge) 17%, transparent),
+      transparent 44%,
+      transparent 64%,
+      color-mix(in srgb, var(--edge) 11%, transparent)
+    ),
+    color-mix(in srgb, var(--ts-bg-deep) 78%, transparent);
+}
+
+.action:last-child {
+  --tint: var(--ts-blue);
+  margin-left: -22px;
+  padding-inline: var(--join-padding) var(--end-padding);
+  clip-path: polygon(
+    22px 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 36px,
+    calc(100% - 10px) 100%,
+    0 100%
+  );
+}
+
+:global(.dark) .action {
+  --edge: var(--ts-facet-violet);
+}
+
+:global(.dark) .action:last-child {
+  --edge: color-mix(
+    in srgb,
+    var(--ts-rating-ice-highlight) 65%,
+    var(--ts-facet-light)
+  );
+}
+
+/* The separator follows the same 22px diagonal as the two hit areas. */
+.action:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0 11px 0 auto;
+  width: 3px;
+  transform: skewX(-25.56deg);
+  background: linear-gradient(
+    transparent,
+    var(--edge) 20%,
+    var(--ts-facet-light) 45%,
+    var(--edge) 68%,
+    transparent
+  );
+  box-shadow: 0 0 6px var(--tint);
+}
+
+.action svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--tint);
+}
+
+:global(.dark) .action svg {
+  color: var(--edge);
+}
+
+:global(.dark) .action:last-child svg:not(.end) {
+  color: var(--ts-facet-ice);
+}
+
+.action .end {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28px;
+  height: 46px;
+}
+
+.action:last-child .end {
+  inset-inline: auto 0;
+  transform: scaleX(-1);
+}
+
+.action:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--tint) 24%, var(--ts-bg-deep));
+}
+
+.action:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.action:focus-visible svg:not(.end) {
+  outline: 2px solid var(--ts-focus);
+  outline-offset: 2px;
+  border-radius: var(--ts-radius-xs);
+}
+
+@container (width < 18rem) {
+  .pair {
+    --end-padding: 9px;
+    --icon-size: 18px;
+  }
+
+  .pair .action {
+    font-size: 0.8125rem;
+    gap: 0.25rem;
+  }
+}
+
+@container (14rem <= width < 16rem) {
+  .pair {
+    --end-padding: 6px;
+    --icon-size: 16px;
+  }
+
+  .pair .action {
+    font-size: 0.75rem;
+  }
+}
+
+@container (width < 14rem) {
+  .action:last-child span {
+    display: none;
+  }
+}
