@@ -1,0 +1,203 @@
+.logo {
+  --rim: color-mix(in srgb, var(--ts-blue) 46%, white);
+  --halo: color-mix(in srgb, var(--ts-blue) 32%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 50px;
+  pointer-events: none;
+}
+
+:global(.dark) .logo {
+  --halo: color-mix(in srgb, var(--ts-blue) 58%, transparent);
+}
+
+.logo::before {
+  content: "";
+  position: absolute;
+  inset: 0 -15%;
+  background:
+    linear-gradient(
+        90deg,
+        transparent,
+        var(--ts-blue) 8%,
+        white 24% 76%,
+        var(--ts-blue) 92%,
+        transparent
+      )
+      center / 100% 1px no-repeat,
+    radial-gradient(
+      ellipse 46% 11%,
+      white 32%,
+      var(--ts-cyan) 63%,
+      transparent
+    ),
+    radial-gradient(ellipse 48% 25%, var(--ts-blue) 36%, transparent),
+    radial-gradient(ellipse closest-side, var(--halo) 24%, transparent);
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.94, 0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Both contours share a 64 × 42 coordinate system. Scale them together on mobile. */
+.letters {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 64px;
+  height: 42px;
+  filter: drop-shadow(0 0 2px var(--halo)) drop-shadow(0 0 6px var(--halo));
+}
+
+@media (width < 40rem) {
+  .logo {
+    width: 56px;
+    height: 44px;
+  }
+
+  .letters {
+    scale: 0.78;
+  }
+}
+
+.letters::before,
+.letters::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.letters::before {
+  clip-path: path(
+    "M0 1H37Q31 5 30 12H26V41H12V12H0Z M63 1.4V12Q55 11.5 48 11.6C44 11.6 43 13.8 47 14.8L54 16.7C61 18.7 64 22.5 64 28C64 37 57 41.5 45 41.5Q36 41.5 30 40V29Q38 30 46 29.8C50 29.8 50 27.6 47 26.8L40 24.8C33.5 23 30 19.5 30 14C30 5.5 37.5 0.5 48 0.5Q55 0.5 63 1.4Z"
+  );
+  background: linear-gradient(
+    165deg,
+    white 8%,
+    var(--rim) 28%,
+    var(--ts-highlight) 38%,
+    white 54%,
+    var(--rim) 75%,
+    var(--ts-highlight)
+  );
+}
+
+.letters::after {
+  clip-path: path(
+    "M1 2H34Q30 5.5 29 11H25V40H13V11H1Z M62 2.3V11Q55 10.5 48 10.6C42.5 10.6 41.5 14.4 46.7 15.8L53.7 17.7C60 19.5 63 23 63 28C63 36.3 56.5 40.5 45 40.5Q36 40.5 31 39.2V30.1Q38 31 46 30.8C51.3 30.8 51.5 27 47.3 25.8L40.3 23.8C34 22 31 19 31 14C31 6 38 1.5 48 1.5Q55 1.5 62 2.3Z"
+  );
+  background:
+    linear-gradient(
+        115deg,
+        transparent 32%,
+        var(--halo) 45%,
+        var(--rim) 49%,
+        var(--halo) 51%,
+        transparent 64%
+      )
+      100% 0 / 250% 100% no-repeat,
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--ts-blue) 15%, black),
+      black 55%,
+      color-mix(in srgb, var(--ts-blue) 15%, black)
+    );
+}
+
+.link:focus-visible,
+.link:active {
+  --aura: 1;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    --aura: 1;
+  }
+}
+
+.logo::after {
+  content: "";
+  position: absolute;
+  inset: -12% -15%;
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--ts-cyan),
+    var(--halo) 58%,
+    transparent
+  );
+  opacity: var(--aura, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo::before {
+    animation: glow 8s ease-in-out infinite;
+  }
+
+  .logo::after {
+    transition: opacity 550ms ease;
+  }
+
+  .letters {
+    transform: scale(calc(1 + var(--aura, 0) * 0.05));
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .letters::after {
+    background-position:
+      calc(100% - var(--aura, 0) * 100%) 0,
+      center;
+    transition: background-position 1.1s ease-in-out;
+  }
+
+  .link:active .letters {
+    transform: scale(0.94);
+    transition-duration: 90ms;
+  }
+
+  .pulse {
+    position: absolute;
+    z-index: 2;
+    inset: 0 -15%;
+    background: radial-gradient(
+        ellipse 50% 4%,
+        white 20%,
+        var(--ts-cyan) 55%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse closest-side,
+        var(--rim),
+        var(--halo) 50%,
+        transparent
+      );
+    opacity: 0;
+    animation: flare 650ms ease-out;
+  }
+}
+
+@keyframes flare {
+  from {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  22% {
+    opacity: 0.92;
+    transform: scale(0.95, 0.7);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.15, 1.3);
+  }
+}

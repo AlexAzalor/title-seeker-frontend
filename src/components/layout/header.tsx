@@ -1,11 +1,10 @@
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { ALL_ROLES } from "@/proxy";
 import { POSTER_URL } from "@/lib/constants";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { RoleGate } from "@/components/providers/role-gate";
+import { SiteLogo } from "@/components/layout/site-logo/site-logo";
 import { TournamentTicket } from "@/components/layout/tournament-ticket/tournament-ticket";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { HeaderNav } from "@/components/layout/header-nav/header-nav";
@@ -244,25 +243,13 @@ export const Header = () => {
           lights={HEADER_SURFACE_LIGHTS}
         />
         <div className="relative flex min-h-16 items-center justify-between gap-2 px-3 sm:min-h-19 sm:gap-3 sm:px-5 2xl:pl-7">
-          <Link
-            href="/"
-            className="group ts-radius-md ts-focus-ring flex shrink-0 items-center gap-3"
-          >
-            <Image
-              src="/static/logo.webp"
-              alt="Logo"
-              width={50}
-              height={50}
-              className="ts-transition-glow border-ts-cyan/75 ts-glow-cyan group-hover:border-ts-highlight size-11 rounded-full border-2 sm:size-12.5"
-              priority
-              loading="eager"
-            />
-            <p
+          <SiteLogo label={t("title")}>
+            {/* <p
               className={`${styles.wordmark} ts-text-gradient-brand hidden text-2xl font-bold tracking-[-0.012em] lg:block`}
             >
               {t("title")}
-            </p>
-          </Link>
+            </p> */}
+          </SiteLogo>
 
           <HeaderDivider />
           <HeaderNav items={navigationItems} />
