@@ -1,0 +1,237 @@
+/* Let the outgoing cards finish their exit while hiding the new heading immediately. */
+.dim {
+  animation: reveal var(--intermission-duration) ease both;
+}
+
+.dim[inert] {
+  --initial-opacity: 1;
+}
+
+@keyframes reveal {
+  0% {
+    opacity: var(--initial-opacity, 0);
+  }
+  6%,
+  68% {
+    opacity: 0;
+  }
+  90%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Fit the opening inside the brass surround in each hall background. */
+.stage {
+  position: absolute;
+  inset: 10.6% 16.7% 22.6%;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 1.7% 98.3%,
+    transparent
+  );
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: size;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .stage {
+    inset: 9.6% 6% 17.6%;
+  }
+}
+
+.curtain {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(50% + 1px);
+  transform-origin: left;
+  animation: drape var(--intermission-duration) cubic-bezier(0.46, 0, 0.22, 1)
+    both;
+  background:
+    repeating-linear-gradient(88deg, #10000329, transparent 1px 3px),
+    repeating-linear-gradient(3deg, #ff934808, transparent 1px 2px),
+    linear-gradient(
+      90deg,
+      #10010188,
+      transparent 25%,
+      transparent 94%,
+      #1d0103 100%
+    ),
+    linear-gradient(
+      #0c0001eb,
+      transparent 25%,
+      #2b000466 65%,
+      transparent 90%,
+      #1b0000a8
+    ),
+    repeating-linear-gradient(
+      89deg,
+      transparent,
+      #0e00007a 5%,
+      #ff845913 7%,
+      #0e00003a 8%,
+      transparent 13%
+    ),
+    linear-gradient(
+        90deg,
+        #230006,
+        #56060a 6%,
+        #920f15 12%,
+        #720308 16%,
+        #300003 24%,
+        #160002 28%,
+        #410105 33%,
+        #ae161a 45%,
+        #8e0b10 49%,
+        #440004 55%,
+        #270002 60%,
+        #500004 69%,
+        #8f080c 79%,
+        #bc2623 85%,
+        #700208 91%,
+        #230006
+      )
+      0 0 / 39% 100%;
+  box-shadow: inset 0 0 2cqw #130000ad;
+}
+
+.curtain:nth-child(2) {
+  left: 100%;
+  scale: -1 1;
+}
+
+.curtain::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 3%;
+  height: 1.4%;
+  border-block: 1px solid var(--line);
+  background: var(--brass);
+  opacity: 0.4;
+  mask-image: repeating-linear-gradient(90deg, #0003, black 5%, #0003 11%);
+}
+
+@keyframes drape {
+  0%,
+  100% {
+    transform: scaleX(0);
+  }
+  21%,
+  76% {
+    transform: scaleX(1);
+  }
+}
+
+.titleCard {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: min(2.3cqw, 4cqh);
+  color: var(--gold);
+  text-transform: uppercase;
+  background: radial-gradient(
+    ellipse 60% 45% at center,
+    #230406fb,
+    #200003cc 55%,
+    transparent
+  );
+  animation: project var(--intermission-duration) ease both;
+}
+
+.titleCard svg {
+  width: min(42cqw, 68cqh);
+  filter: drop-shadow(0 0 6px #ff952b70);
+}
+
+.label {
+  font-size: min(3.2cqw, 4.3cqh);
+  line-height: 1;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  text-shadow: 0 0 0.8em #ffad5280;
+}
+
+.title {
+  font:
+    500 min(8.2cqw, 13cqh) / 1.1 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: 0.045em;
+  padding-left: 0.045em;
+  background:
+    linear-gradient(110deg, transparent 39%, #fffce6 50%, transparent 61%) 100%
+      0 / 270% 100%,
+    linear-gradient(
+      #e3983f,
+      var(--ivory) 32%,
+      var(--gold) 58%,
+      #c48031 74%,
+      var(--ivory)
+    );
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 2px #120100) drop-shadow(0 0 0.21em #ff9d373d);
+  animation: glint var(--intermission-duration) ease-in-out both;
+}
+
+@container (aspect-ratio < 1) {
+  .titleCard {
+    gap: 5cqw;
+  }
+
+  .titleCard svg {
+    width: 58cqw;
+  }
+
+  .title {
+    font-size: 9.6cqw;
+  }
+
+  .label {
+    font-size: 4cqw;
+  }
+}
+
+@keyframes project {
+  0%,
+  14%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+  28%,
+  66% {
+    opacity: 1;
+  }
+  14% {
+    transform: translateY(3%);
+  }
+  30%,
+  66% {
+    transform: translateY(0);
+  }
+  78% {
+    transform: translateY(-1.5%);
+  }
+}
+
+@keyframes glint {
+  0%,
+  27% {
+    background-position:
+      100% 0,
+      center;
+  }
+  68%,
+  100% {
+    background-position:
+      0 0,
+      center;
+  }
+}

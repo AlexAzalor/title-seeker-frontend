@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -21,6 +21,8 @@ import {
 import { cn } from "@/lib/utils";
 import cinema from "./cinema/cinema.module.css";
 import styles from "./cinema/hall.module.css";
+import { Intermission } from "./cinema/intermission/intermission";
+import intermission from "./cinema/intermission/intermission.module.css";
 import type { Language } from "@/orval_api/model";
 import type { Bracket } from "./bracket";
 import { MovieCard, Poster } from "./movie-card";
@@ -151,6 +153,12 @@ export function GameView({
   const [hintEpoch, setHintEpoch] = useState(0);
   const pair = bracket.round.slice(bracket.duel * 2, bracket.duel * 2 + 2);
   const total = size - 1;
+  const betweenRounds =
+    !reduced &&
+    locked &&
+    selected === null &&
+    bracket.roundNumber > 1 &&
+    bracket.duel === 0;
   const roundName =
     bracket.round.length === 2
       ? t("final")
@@ -160,8 +168,16 @@ export function GameView({
           ? t("quarterFinal")
           : t("round", { number: bracket.roundNumber });
   return (
-    <div className={styles.hall}>
-      <header className={styles.heading}>
+    <div
+      className={styles.hall}
+      style={
+        {
+          "--intermission-duration": `${ROUND_TRANSITION_MS}ms`,
+        } as CSSProperties
+      }
+    >
+      {betweenRounds && <Intermission roundName={roundName} />}
+      <header className={cn(styles.heading, betweenRounds && intermission.dim)}>
         <h1 aria-live="polite" className={styles.round}>
           {roundName}
         </h1>
@@ -189,7 +205,10 @@ export function GameView({
         </div>
         <p className={styles.prompt}>{t("choose")}</p>
       </header>
-      <div className={styles.match}>
+      <div
+        inert={betweenRounds}
+        className={cn(styles.match, betweenRounds && intermission.dim)}
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${bracket.roundNumber}-${bracket.duel}`}
@@ -213,41 +232,6 @@ export function GameView({
             ))}
           </motion.div>
         </AnimatePresence>
-        {!reduced && bracket.roundNumber > 1 && bracket.duel === 0 && (
-          <motion.div
-            key={bracket.roundNumber}
-            aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 1, 0] }}
-            transition={{
-              duration: ROUND_TRANSITION_MS / 1000,
-              times: [0, 0.16, 0.7, 1],
-              ease: "easeInOut",
-            }}
-            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden bg-[#100905]/95 text-center"
-          >
-            <motion.div
-              initial={{ x: "-120%", opacity: 0 }}
-              animate={{ x: "120%", opacity: [0, 0.6, 0] }}
-              transition={{
-                duration: ROUND_TRANSITION_MS / 1000,
-                ease: "easeInOut",
-              }}
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-(--gold)/25 to-transparent"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="relative space-y-2 px-4"
-            >
-              <p className="text-sm font-semibold tracking-widest text-(--gold) uppercase">
-                {t("nextRound")}
-              </p>
-              <p className="text-3xl font-bold sm:text-5xl">{roundName}</p>
-            </motion.div>
-          </motion.div>
-        )}
         {!locked && (
           <DuelHint
             key={`${bracket.roundNumber}-${bracket.duel}-${hintEpoch}`}

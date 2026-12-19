@@ -784,7 +784,7 @@
     "semiFinal": "Півфінал",
     "quarterFinal": "Чвертьфінал",
     "round": "Раунд {number}",
-    "nextRound": "Наступний раунд",
+    "intermission": "Антракт",
     "duel": "Двобій {current} з {total}",
     "progress": "Зроблено виборів: {current} з {total}",
     "progressLabel": "Прогрес турніру",

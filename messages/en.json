@@ -787,7 +787,7 @@
     "semiFinal": "Semi-final",
     "quarterFinal": "Quarter-final",
     "round": "Round {number}",
-    "nextRound": "Next round",
+    "intermission": "Intermission",
     "duel": "Duel {current} of {total}",
     "progress": "{current} of {total} choices made",
     "progressLabel": "Tournament progress",
