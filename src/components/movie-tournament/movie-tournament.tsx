@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import type { Language } from "@/orval_api/model";
 import { createBracket, selectWinner, type Bracket } from "./bracket";
 import { generateTournament, getTournamentOptions } from "./actions";
@@ -10,46 +11,16 @@ import { SettingsView } from "./settings-view";
 import { initialSettings, type FilterOption, type Settings } from "./types";
 
 const EXCLUDE_POPULAR_MOVIES = [
-  {
-    key: "the-lord-of-the-rings-the-fellowship-of-the-ring",
-    name: "The Lord of the Rings",
-  },
-  {
-    key: "the-matrix",
-    name: "The Matrix",
-  },
-  {
-    key: "john-wick",
-    name: "John Wick",
-  },
-  {
-    key: "pirates-of-the-caribbean-the-curse-of-the-black-pearl",
-    name: "Pirates of the Caribbean",
-  },
-  {
-    key: "harry-potter-and-the-sorcerers-stone",
-    name: "Harry Potter",
-  },
-  {
-    key: "the-dark-knight",
-    name: "The Dark Knight",
-  },
-  {
-    key: "inception",
-    name: "Inception",
-  },
+  "the-lord-of-the-rings-the-fellowship-of-the-ring",
+  "the-matrix",
+  "john-wick",
+  "harry-potter-and-the-sorcerers-stone",
+  "pirates-of-the-caribbean-the-curse-of-the-black-pearl",
+  "the-dark-knight",
+  "inception",
 ];
 
-const EXCLUDE_UNIVERSES = [
-  {
-    key: "star-wars",
-    name: "Star Wars",
-  },
-  {
-    key: "marvel-cinematic-universe",
-    name: "Marvel Cinematic Universe",
-  },
-];
+const EXCLUDE_UNIVERSES = ["star-wars", "marvel-cinematic-universe"];
 
 type Availability = {
   key: string;
@@ -68,6 +39,7 @@ export function MovieTournament({
   posterUrl: string;
   avatarURL: string;
 }) {
+  const names = useTranslations("MovieTournament.names");
   const [settings, setSettings] = useState<Settings>(initialSettings);
   const [options, setOptions] = useState<{
     genres: FilterOption[];
@@ -75,18 +47,6 @@ export function MovieTournament({
   } | null>(null);
   const [optionsError, setOptionsError] = useState(false);
   const [optionsAttempt, setOptionsAttempt] = useState(0);
-  // const [universes, setUniverses] = useState<FilterOption[] | null>(null);
-  // const [universesError, setUniversesError] = useState(false);
-  // const [universesAttempt, setUniversesAttempt] = useState(0);
-  // const [popular, setPopular] = useState<PopularOption[]>([
-  //   {
-  //     key: "the-lord-of-the-rings-the-fellowship-of-the-ring",
-  //     name: "The Lord of the Rings: The Fellowship of the Ring",
-  //   },
-  // ]);
-  // console.log("🚀 ~ MovieTournament ~ popular:", popular);
-  // const [popularError, setPopularError] = useState(false);
-  // const [popularAttempt, setPopularAttempt] = useState(0);
   const [generation, setGeneration] = useState(0);
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [bracket, setBracket] = useState<Bracket | null>(null);
@@ -116,39 +76,6 @@ export function MovieTournament({
       active = false;
     };
   }, [lang, optionsAttempt]);
-
-  // useEffect(() => {
-  //   let active = true;
-  //   setUniverses(null);
-  //   setUniversesError(false);
-  //   getTournamentUniverses(lang)
-  //     .then((result) => {
-  //       if (active) setUniverses(result);
-  //     })
-  //     .catch((error: unknown) => {
-  //       console.error("Tournament shared universes could not be loaded", error);
-  //       if (active) setUniversesError(true);
-  //     });
-  //   return () => {
-  //     active = false;
-  //   };
-  // }, [lang, universesAttempt]);
-
-  // useEffect(() => {
-  //   let active = true;
-  //   setPopularError(false);
-  //   getPopularMovies()
-  //     .then((result) => {
-  //       if (active) setPopular(result);
-  //     })
-  //     .catch((error: unknown) => {
-  //       console.error("Popular movies could not be loaded", error);
-  //       if (active) setPopularError(true);
-  //     });
-  //   return () => {
-  //     active = false;
-  //   };
-  // }, [popularAttempt]);
 
   useEffect(() => {
     if (bracket) return;
@@ -291,17 +218,19 @@ export function MovieTournament({
   }
 
   return (
-    <main
-      ref={mainRef}
-      className="min-h-screen w-full max-w-full min-w-0 px-3 py-6 sm:px-4 sm:py-12"
-    >
+    <main ref={mainRef} className="w-full min-w-0 overflow-clip">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={view}
-          initial={reduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-          transition={{ duration: reduced ? 0 : 0.18 }}
+          initial={
+            reduced ? false : { opacity: 0, scale: view === "game" ? 1.05 : 1 }
+          }
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{
+            opacity: 0,
+            scale: !reduced && view === "settings" ? 1.12 : 1,
+          }}
+          transition={{ duration: reduced ? 0 : 0.32, ease: "easeInOut" }}
         >
           {view === "settings" ? (
             <SettingsView
@@ -309,16 +238,19 @@ export function MovieTournament({
               setSettings={setSettings}
               genres={options?.genres ?? []}
               specifications={options?.specifications ?? []}
-              popular={EXCLUDE_POPULAR_MOVIES}
-              universes={EXCLUDE_UNIVERSES}
-              // universesLoading={!universes && !universesError}
-              // universesError={universesError}
-              // retryUniverses={() => setUniversesAttempt((value) => value + 1)}
+              popular={EXCLUDE_POPULAR_MOVIES.map((key) => ({
+                key,
+                name: names(key),
+              }))}
+              universes={EXCLUDE_UNIVERSES.map((key) => ({
+                key,
+                name: names(key),
+              }))}
+              posterUrl={posterUrl}
+              movies={availability?.bracket?.round}
               optionsLoading={!options && !optionsError}
               optionsError={optionsError}
-              // popularError={popularError}
               retryOptions={() => setOptionsAttempt((value) => value + 1)}
-              // retryPopular={() => setPopularAttempt((value) => value + 1)}
               availability={{
                 loading: !currentAvailability,
                 total: currentAvailability?.total ?? null,

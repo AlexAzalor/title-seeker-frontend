@@ -155,3 +155,38 @@ test("Should find movie by Search: The Dark Knight", async ({ page }) => {
     .click();
   await expect(page.locator("h1")).toContainText(movieTitle);
 });
+
+test("Movie tournament fits three columns and opens the first duel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/movie-tournament");
+  const main = page.getByRole("main");
+  const headings = main.getByRole("heading", { level: 2 });
+  await expect(headings).toHaveCount(3);
+  const columns = await headings.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return { left, right };
+    }),
+  );
+  expect(columns[0].right).toBeLessThan(columns[1].left);
+  expect(columns[1].right).toBeLessThan(columns[2].left);
+  const start = main.getByRole("button", {
+    name: /start tournament|почати турнір/i,
+  });
+  await expect(start).toBeEnabled();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight <= window.innerHeight,
+    ),
+  ).toBe(true);
+
+  await start.click();
+  await expect(main.getByRole("article")).toHaveCount(2);
+  await expect(main.getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    "0",
+  );
+});

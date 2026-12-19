@@ -11,15 +11,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import cinema from "./cinema/cinema.module.css";
+import styles from "./cinema/hall.module.css";
 import { cn } from "@/lib/utils";
 import type { Language, MovieDetailOut } from "@/orval_api/model";
-import { Separator } from "../ui/separator";
 import { TooltipWrapper } from "../my-custom-ui/tooltip-wrapper";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export function Poster({
   movie,
   posterUrl,
+  sizes,
 }: {
   movie: MovieDetailOut;
   posterUrl: string;
@@ -28,19 +30,19 @@ export function Poster({
   const [failed, setFailed] = useState(false);
   const t = useTranslations("MovieTournament");
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-800">
+    <div className={styles.poster}>
       {movie.poster && posterUrl && !failed ? (
         <Image
           src={`${posterUrl}/posters/${movie.poster}`}
           alt={t("posterAlt", { title: movie.title })}
-          width={300}
-          height={450}
-          // sizes={sizes}
+          width={400}
+          height={580}
+          sizes={sizes}
           className="inset-0 h-full w-full object-cover"
           onError={() => setFailed(true)}
         />
       ) : (
-        <div className="flex h-full items-center justify-center p-4 text-center text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="flex h-full items-center justify-center p-2 text-center text-sm text-(--gold)">
           {t("posterUnavailable")}
         </div>
       )}
@@ -50,159 +52,78 @@ export function Poster({
 
 function MovieInfo({
   movie,
-  lang,
   avatarURL,
 }: {
   movie: MovieDetailOut;
-  lang: Language;
   avatarURL: string;
 }) {
   const t = useTranslations("MovieTournament");
-  const isMobile = useIsMobile();
+  const showPopover = useMediaQuery("(max-width: 767px), (hover: none)");
 
-  if (isMobile) {
-    return (
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="relative z-10 size-11 shrink-0"
-            aria-label={t("movieInfo", { title: movie.title })}
-          >
-            <Info className="size-4" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          collisionPadding={12}
-          className="max-h-[70dvh] w-[min(22rem,calc(100vw-24px))] space-y-3 overflow-y-auto text-sm break-words"
-        >
-          <div className="flex gap-1 text-lg">
-            <p className="movie-release-date">
-              {new Date(movie.release_date).getFullYear()}
-            </p>{" "}
-            | <p className="movie-duration">{movie.duration}</p>
+  const trigger = (
+    <Button
+      variant="transparent"
+      size="icon"
+      className={styles.info}
+      aria-label={t("movieInfo", { title: movie.title })}
+    >
+      <Info className="size-5" aria-hidden />
+    </Button>
+  );
+  const details = (
+    <div className="max-h-[64dvh] space-y-3 overflow-y-auto text-left text-sm break-words">
+      <div>
+        <p className="text-lg font-semibold">{movie.title}</p>
+        <p className="text-ts-fg-muted">
+          {movie.release_date.slice(0, 4)} · {movie.duration}
+        </p>
+      </div>
+      <p className="text-base">{movie.description || t("noDescription")}</p>
+      {(["genres", "specifications"] as const).map((field) => (
+        <p key={field}>
+          <strong className="text-ts-accent">{t(field)} </strong>
+          {movie[field].join(", ") || t("none")}
+        </p>
+      ))}
+      <div className="flex gap-2">
+        {(["directors", "actors"] as const).map((field) => (
+          <div className="flex flex-wrap gap-1" key={field}>
+            {movie[field].map((person) => (
+              <Image
+                key={person.key}
+                title={person.full_name}
+                src={`${avatarURL}/${field}/${person.avatar_url}`}
+                alt={person.full_name}
+                className="size-12 rounded-full object-cover"
+                height={50}
+                width={50}
+                blurDataURL="/static/blur-image.webp"
+                placeholder="blur"
+              />
+            ))}
           </div>
+        ))}
+      </div>
+    </div>
+  );
 
-          <p className="text-base">{movie.description || t("noDescription")}</p>
-          <p className="text-lg">
-            <strong className="text-genre">{t("genres")}:</strong>{" "}
-            {movie.genres.join(", ") || t("none")}
-          </p>
-          <p className="text-lg">
-            <strong className="text-specification">
-              {t("specifications")}:
-            </strong>{" "}
-            {movie.specifications.join(", ") || t("none")}
-          </p>
-
-          <div className="flex gap-1">
-            <div className="flex gap-1">
-              {movie.directors.map((director) => (
-                <Image
-                  key={director.key}
-                  title={director.full_name}
-                  src={`${avatarURL}/directors/${director.avatar_url}`}
-                  alt="Director Avatar"
-                  className="size-12 rounded-full object-cover"
-                  height={50}
-                  width={50}
-                  blurDataURL="/static/blur-image.webp"
-                  placeholder="blur"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-            <Separator className="mx-2 h-auto" orientation="vertical" />
-            <div className="flex gap-1">
-              {movie.actors.map((actor) => (
-                <Image
-                  key={actor.key}
-                  title={actor.full_name}
-                  src={`${avatarURL}/actors/${actor.avatar_url}`}
-                  alt="Actor Avatar"
-                  className="size-12 rounded-full object-cover"
-                  height={50}
-                  width={50}
-                  blurDataURL="/static/blur-image.webp"
-                  placeholder="blur"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          </div>
-        </PopoverContent>
-      </Popover>
-    );
-  }
-
-  return (
+  return showPopover ? (
+    <Popover>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      <PopoverContent
+        collisionPadding={12}
+        className={cn(cinema.overlay, "w-[min(22rem,calc(100vw-24px))]")}
+      >
+        {details}
+      </PopoverContent>
+    </Popover>
+  ) : (
     <TooltipWrapper
       asChild
-      className="max-w-80"
-      content={
-        <div className="max-h-[70dvh] space-y-3 overflow-y-auto text-sm break-words">
-          <div className="flex gap-1 text-lg">
-            <p className="movie-release-date">
-              {new Date(movie.release_date).getFullYear()}
-            </p>{" "}
-            | <p className="movie-duration">{movie.duration}</p>
-          </div>
-
-          <p className="text-base">{movie.description || t("noDescription")}</p>
-          <p className="text-lg">
-            <strong className="text-genre">{t("genres")}:</strong>{" "}
-            {movie.genres.join(", ") || t("none")}
-          </p>
-          <p className="text-lg">
-            <strong className="text-specification">
-              {t("specifications")}:
-            </strong>{" "}
-            {movie.specifications.join(", ") || t("none")}
-          </p>
-
-          <div className="flex gap-1">
-            <div className="flex gap-1">
-              {movie.directors.map((director) => (
-                <Image
-                  key={director.key}
-                  title={director.full_name}
-                  src={`${avatarURL}/directors/${director.avatar_url}`}
-                  alt="Director Avatar"
-                  className="size-12 rounded-full object-cover"
-                  height={50}
-                  width={50}
-                  blurDataURL="/static/blur-image.webp"
-                  placeholder="blur"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-            <Separator className="mx-2 h-auto" orientation="vertical" />
-            <div className="flex gap-1">
-              {movie.actors.map((actor) => (
-                <Image
-                  key={actor.key}
-                  title={actor.full_name}
-                  src={`${avatarURL}/actors/${actor.avatar_url}`}
-                  alt="Actor Avatar"
-                  className="size-12 rounded-full object-cover"
-                  height={50}
-                  width={50}
-                  blurDataURL="/static/blur-image.webp"
-                  placeholder="blur"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      }
+      className={cn(cinema.overlay, "max-w-80 p-4")}
+      content={details}
     >
-      <div className="relative z-10 grid size-11 shrink-0 place-content-center transition-colors">
-        <Info className="size-5" />
-      </div>
+      {trigger}
     </TooltipWrapper>
   );
 }
@@ -228,6 +149,7 @@ export function MovieCard({
   const reduced = useReducedMotion();
   return (
     <motion.article
+      lang={lang}
       initial={reduced ? false : { opacity: 0, y: 12 }}
       animate={{
         opacity: locked && !selected ? 0.45 : 1,
@@ -236,34 +158,24 @@ export function MovieCard({
       }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, y: selected ? -10 : 10 }}
       transition={{ duration: reduced ? 0 : 0.2 }}
-      className={cn(
-        "relative w-full max-w-[326px] min-w-0 rounded-lg border bg-white p-2 shadow-sm transition-colors motion-reduce:transition-none sm:p-3 dark:bg-neutral-950",
-        selected
-          ? "border-main-ui-purple ring-main-ui-purple/40 ring-2 dark:border-indigo-400"
-          : "hover:border-main-ui-purple border-neutral-200 dark:border-neutral-800 dark:hover:border-indigo-400",
-      )}
+      className={styles.card}
+      data-selected={selected}
     >
-      <div className="flex h-20 min-w-0 items-center justify-between gap-0 sm:gap-1">
-        <h1
-          className="line-clamp-3 min-w-0 px-1 text-base font-semibold break-words sm:text-xl"
-          title={movie.title}
-        >
-          {movie.title}
-        </h1>
-
-        <MovieInfo movie={movie} lang={lang} avatarURL={avatarURL} />
-      </div>
       <Poster
         movie={movie}
         posterUrl={posterUrl}
-        sizes="(max-width: 640px) calc((100vw - 66px) / 2), 300px"
+        sizes="(max-width: 767px) 42vw, (max-height: 960px) 27vh, 400px"
       />
+      <h2 title={movie.title}>
+        <span>{movie.title}</span>
+      </h2>
+      <MovieInfo movie={movie} avatarURL={avatarURL} />
       <button
         type="button"
         onClick={onSelect}
         disabled={locked}
         aria-label={t("chooseMovie", { title: movie.title })}
-        className="focus-visible:outline-main-ui-purple absolute inset-0 w-full cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-default"
+        className="absolute inset-0 w-full cursor-pointer disabled:cursor-default"
       />
     </motion.article>
   );

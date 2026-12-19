@@ -1,0 +1,119 @@
+/* Only the tournament replaces the site chrome with the two corner controls. */
+:global(#main-layout):has(.cinema) > :is(header, section, footer) {
+  display: none;
+}
+
+.cinema {
+  --gold: #ffd275;
+  --ivory: #fff5db;
+  --line: #e0b760;
+  --brass: linear-gradient(
+      108deg,
+      #ad5b1829,
+      #fff7ba44 28%,
+      transparent 54%,
+      #ffdb7644
+    ),
+    repeating-linear-gradient(0deg, #fff3b519 0 1px, transparent 1px 3px),
+    linear-gradient(
+      #ffdf8c,
+      #ffc563 25%,
+      #f2b450 46%,
+      #da9439 56%,
+      #efa944 90%,
+      #ffd575
+    );
+  --ts-focus: var(--gold);
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: var(--ivory);
+  background: #100905;
+  color-scheme: dark;
+}
+
+.cinema :is(button, a):focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+
+.navigation {
+  position: absolute;
+  z-index: 2;
+  inset: max(12px, env(safe-area-inset-top)) 1.25% auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.navigation > * {
+  pointer-events: auto;
+  height: 40px;
+  min-width: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding-inline: 0.75em;
+  border-radius: 5px;
+  border: 1px solid #ffe0a570;
+  color: var(--ivory);
+  background: #190e06c9;
+  box-shadow:
+    inset 0 0 0 2px #26120788,
+    0 2px 6px #0004;
+}
+
+.navigation svg {
+  width: 18px;
+  height: 18px;
+}
+
+.navigation > :hover {
+  background: #271605;
+  color: var(--gold);
+}
+
+.gold {
+  background: var(--brass);
+  border: 1px solid #ffe499;
+  color: #1c1004;
+  text-shadow: 0 1px 1px #ffe2a0;
+  box-shadow:
+    inset 0 1px 2px #ffffc3,
+    inset 0 -1px 3px #894311,
+    0 2px 5px #000a;
+}
+
+.gold:hover {
+  filter: brightness(1.1);
+}
+
+.gold:disabled {
+  opacity: 0.65;
+  filter: saturate(0.6);
+}
+
+.overlay {
+  --ts-fg: #fff5db;
+  --ts-fg-muted: #e2cc9e;
+  --ts-border: #926c36;
+  --ts-accent: #ffca65;
+  --ts-focus: #ffdf84;
+  color: var(--ts-fg);
+  background: linear-gradient(145deg, #19271e, #07100b);
+  border: 1px solid #d6ac57;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 3px #0c120a,
+    0 10px 32px #000a;
+}
+
+@media (max-width: 767px), (max-height: 560px) {
+  .navigation {
+    inset: max(6px, env(safe-area-inset-top)) 8px auto;
+  }
+  .navigation span {
+    display: none;
+  }
+}

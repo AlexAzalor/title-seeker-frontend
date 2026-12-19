@@ -1,0 +1,311 @@
+.hall {
+  --poster-width: min(27dvh, 25vw, 400px);
+  --caption: max(3.6em, 46px);
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 480px;
+  background: url("/static/movie-tournament/hall.webp") center / 100% 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 12dvh;
+  gap: 1.6dvh;
+  text-align: center;
+  font-size: clamp(14px, 1.95dvh, 24px);
+  line-height: 1.15;
+}
+
+.heading {
+  width: min(58%, 68dvh);
+  display: grid;
+  justify-items: center;
+  gap: 0.65dvh;
+}
+
+.round {
+  color: var(--gold);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  font-size: 2em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48em;
+  text-shadow: 0 0 0.9em #f1a1316b;
+}
+
+.round::before,
+.round::after {
+  content: "";
+  width: 2.5em;
+  height: 3px;
+  border-block: 1px solid var(--line);
+  mask-image: linear-gradient(to right, transparent, black);
+}
+
+.round::after {
+  transform: rotate(180deg);
+}
+
+.progressText {
+  color: #edd6b7;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.94em;
+}
+
+.progress {
+  width: 100%;
+  height: 3px;
+  background: #997f5559;
+  margin-block: 0.2em;
+}
+
+.progress div {
+  background: var(--brass);
+  box-shadow: 0 0 9px #f3a02d;
+}
+
+.prompt {
+  font-size: 1.23em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.match {
+  position: relative;
+  width: min(62%, 82dvh, 1140px);
+  min-height: calc(var(--poster-width) * 1.45 + var(--caption));
+}
+
+.pair {
+  display: flex;
+  justify-content: space-around;
+}
+
+.card,
+.winner .poster {
+  position: relative;
+  width: var(--poster-width);
+  background: linear-gradient(120deg, #341911, #1f1009, #371904);
+  box-shadow:
+    0 0 0 2px #120800,
+    0 0 0 3px #c58b3a,
+    0 6px 20px #000d;
+  border: 1px solid var(--gold);
+  transition: box-shadow 180ms ease-out;
+}
+
+.card:hover,
+.card:focus-within,
+.card[data-selected="true"] {
+  box-shadow:
+    0 0 0 2px #8a501e,
+    0 0 0 3px #fff4ac,
+    0 0 28px #ffaf396e;
+}
+
+.poster {
+  width: 100%;
+  aspect-ratio: 400/580;
+  background: radial-gradient(#39170d, #180d09);
+}
+
+.card h2 {
+  height: var(--caption);
+  display: grid;
+  align-content: center;
+  border-top: 1px solid var(--line);
+  padding-inline: 0.45em;
+  font-size: 1em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  overflow: hidden;
+}
+
+.card h2 span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.card .info,
+.hint {
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #0007;
+  color: var(--gold);
+  background: #140c08ed;
+  border: 1px solid var(--line);
+}
+
+.card .info {
+  position: absolute;
+  top: 0.4em;
+  right: 0.4em;
+}
+
+.card .info:hover,
+.hint:hover {
+  color: #201102;
+  background: var(--brass);
+}
+
+.actions,
+.again {
+  position: absolute;
+  bottom: 8%;
+}
+
+.actions {
+  display: flex;
+  gap: 1em;
+}
+
+.actions button,
+.again {
+  font-size: 1em;
+  height: max(2.6em, 42px);
+  padding: 0 1.2em;
+  border-radius: 5px;
+}
+
+.actions button {
+  background: #1a0b05ee;
+  border: 1px solid var(--line);
+  color: var(--ivory);
+  box-shadow: 0 2px 10px #000a;
+}
+
+.actions button:hover {
+  background: #34160a;
+  color: var(--gold);
+}
+
+.results {
+  background: linear-gradient(#29120a, #100905);
+}
+
+.winner {
+  gap: 1.2dvh;
+}
+
+.winner .round {
+  font-size: 1.35em;
+}
+
+.winner h1 {
+  font-size: 1.6em;
+  max-width: 58%;
+}
+
+.more {
+  color: var(--gold);
+  font-weight: 500;
+  font-size: 1em;
+  height: 2.2em;
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hall {
+    --caption: 4.8em;
+    --poster-width: min(25dvh, 37vw);
+    background-image: url("/static/movie-tournament/hall-mobile.webp");
+    background-size: 110% 100%;
+    gap: 3dvh;
+    padding-bottom: 7dvh;
+    font-size: clamp(14px, 4.1vw, 22px);
+  }
+
+  .heading {
+    gap: 1.5dvh;
+    width: 84%;
+  }
+
+  .round {
+    font-size: 1.65em;
+  }
+
+  .round::before,
+  .round::after {
+    width: 1.4em;
+  }
+
+  .progressText {
+    font-size: 0.87em;
+  }
+
+  .match {
+    width: 88%;
+  }
+
+  .card .info {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .card h2 span {
+    -webkit-line-clamp: 4;
+  }
+
+  .actions,
+  .again {
+    bottom: 6%;
+  }
+
+  .winner {
+    --poster-width: min(26dvh, 65vw);
+    gap: 1.6dvh;
+  }
+
+  .winner h1 {
+    max-width: 86%;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .hall {
+    --poster-width: 23dvh;
+    --caption: 3.6em;
+    min-height: 320px;
+    font-size: clamp(12px, 3dvh, 14px);
+    gap: 1dvh;
+  }
+
+  .round {
+    font-size: 1.5em;
+  }
+
+  .heading {
+    width: 58%;
+    gap: 0.25dvh;
+  }
+
+  .actions,
+  .again {
+    bottom: 4%;
+  }
+
+  .card .info {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

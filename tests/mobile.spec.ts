@@ -11,48 +11,36 @@ test.describe("Test Mobile view (385x851)", () => {
   });
 
   test.describe("Movie tournament on mobile", () => {
-    test("keeps availability at the bottom until the end of settings", async ({
+    test("keeps the counter and actions in view on all three tabs", async ({
       page,
     }) => {
-      await page.setViewportSize({ width: 375, height: 700 });
+      await page.setViewportSize({ width: 320, height: 568 });
       await page.goto("/movie-tournament");
+      const tabs = page.getByRole("tab");
       const panel = page.getByTestId("tournament-availability-panel");
-      const end = page.getByTestId("tournament-availability-end");
-      await expect(panel).toBeVisible();
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await expect
-        .poll(async () =>
-          panel.evaluate((element) => {
-            const bounds = element.getBoundingClientRect();
-            return Math.abs(bounds.bottom - window.innerHeight);
-          }),
-        )
-        .toBeLessThan(8);
-      await expect(panel).toHaveClass(/shadow-lg/);
+      await expect(tabs).toHaveCount(3);
 
-      await end.evaluate((element) =>
-        element.scrollIntoView({ block: "center" }),
-      );
-      await expect(panel).not.toHaveClass(/shadow-lg/);
-      await expect
-        .poll(async () => {
-          const [panelBox, endBox] = await Promise.all([
-            panel.boundingBox(),
-            end.boundingBox(),
-          ]);
-          return Math.abs(
-            (panelBox?.y ?? 0) + (panelBox?.height ?? 0) - (endBox?.y ?? 0),
-          );
-        })
-        .toBeLessThan(2);
-      await expect(
-        panel.getByRole("button", { name: /start tournament|почати турнір/i }),
-      ).toBeVisible();
-      await expect(
-        panel.getByRole("button", {
-          name: /reset settings|скинути налаштування/i,
-        }),
-      ).toBeVisible();
+      for (const tab of await tabs.all()) {
+        await tab.click();
+        await expect(tab).toHaveAttribute("aria-selected", "true");
+        const controls = page.getByRole("tabpanel").locator("button");
+        await expect(controls.last()).toBeInViewport({ ratio: 1 });
+        await expect(
+          panel.getByRole("button", {
+            name: /start tournament|почати турнір/i,
+          }),
+        ).toBeInViewport({ ratio: 1 });
+        await expect(
+          panel.getByRole("button", {
+            name: /reset settings|скинути налаштування/i,
+          }),
+        ).toBeInViewport({ ratio: 1 });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollHeight <= window.innerHeight,
+          ),
+        ).toBe(true);
+      }
     });
 
     for (const width of [320, 375, 414]) {

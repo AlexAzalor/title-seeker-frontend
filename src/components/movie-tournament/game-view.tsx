@@ -18,6 +18,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import cinema from "./cinema/cinema.module.css";
+import styles from "./cinema/hall.module.css";
 import type { Language } from "@/orval_api/model";
 import type { Bracket } from "./bracket";
 import { MovieCard, Poster } from "./movie-card";
@@ -77,7 +80,7 @@ function DuelHint() {
               onPointerLeave={(event) => {
                 if (event.pointerType === "mouse") scheduleClose();
               }}
-              className="focus-visible:outline-main-ui-purple flex size-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+              className={styles.hint}
             >
               <Info aria-hidden="true" className="size-5" />
             </button>
@@ -92,21 +95,24 @@ function DuelHint() {
             onPointerLeave={(event) => {
               if (event.pointerType === "mouse") scheduleClose();
             }}
-            className="max-h-[70dvh] w-[min(22rem,calc(100vw-24px))] space-y-4 overflow-y-auto"
+            className={cn(
+              cinema.overlay,
+              "max-h-[70dvh] w-[min(22rem,calc(100vw-24px))] space-y-4 overflow-y-auto",
+            )}
           >
             <div className="flex items-center gap-2 font-semibold">
               <Lightbulb
                 aria-hidden="true"
-                className="text-main-ui-purple size-5 shrink-0 dark:text-indigo-300"
+                className="text-ts-accent size-5 shrink-0"
               />
               <p>{t("duelHintTitle")}</p>
             </div>
-            <ol className="marker:text-main-ui-purple list-decimal space-y-2 pl-5 leading-relaxed text-neutral-700 marker:font-semibold dark:text-neutral-300 dark:marker:text-indigo-300">
+            <ol className="marker:text-ts-accent list-decimal space-y-2 pl-5 leading-relaxed marker:font-semibold">
               <li>{t("duelHintPoster")}</li>
               <li>{t("duelHintTitleFamiliar")}</li>
               <li>{t("duelHintDate")}</li>
             </ol>
-            <p className="text-main-ui-purple flex gap-2 rounded-md bg-neutral-100 p-3 text-sm leading-relaxed dark:bg-neutral-800 dark:text-indigo-300">
+            <p className="text-ts-fg-muted flex gap-2 text-sm leading-relaxed">
               <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span>{t("duelHintDetails")}</span>
             </p>
@@ -154,12 +160,12 @@ export function GameView({
           ? t("quarterFinal")
           : t("round", { number: bracket.roundNumber });
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 sm:space-y-5">
-      <header className="space-y-2 text-center sm:space-y-3">
-        <h1 aria-live="polite" className="font-bold">
+    <div className={styles.hall}>
+      <header className={styles.heading}>
+        <h1 aria-live="polite" className={styles.round}>
           {roundName}
         </h1>
-        <p className="text-lg text-neutral-500 dark:text-neutral-400">
+        <p className={styles.progressText}>
           {t("duel", {
             current: bracket.duel + 1,
             total: bracket.round.length / 2,
@@ -172,24 +178,22 @@ export function GameView({
           aria-valuenow={bracket.history.length}
           aria-valuemin={0}
           aria-valuemax={total}
-          className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800"
+          className={styles.progress}
         >
           <motion.div
-            className="bg-main-ui-purple h-full rounded-full dark:bg-indigo-400"
+            className="h-full"
             initial={false}
             animate={{ width: `${(bracket.history.length / total) * 100}%` }}
             transition={{ duration: reduced ? 0 : 0.25 }}
           />
         </div>
-        <p className="text-main-ui-purple text-lg dark:text-indigo-300">
-          {t("choose")}
-        </p>
+        <p className={styles.prompt}>{t("choose")}</p>
       </header>
-      <div className="relative">
+      <div className={styles.match}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={`${bracket.roundNumber}-${bracket.duel}`}
-            className="grid grid-cols-2 items-start justify-items-center gap-2 sm:gap-6"
+            className={styles.pair}
             initial={reduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -220,7 +224,7 @@ export function GameView({
               times: [0, 0.16, 0.7, 1],
               ease: "easeInOut",
             }}
-            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden rounded-lg bg-white/95 text-center dark:bg-neutral-950/95"
+            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center overflow-hidden bg-[#100905]/95 text-center"
           >
             <motion.div
               initial={{ x: "-120%", opacity: 0 }}
@@ -229,7 +233,7 @@ export function GameView({
                 duration: ROUND_TRANSITION_MS / 1000,
                 ease: "easeInOut",
               }}
-              className="from-main-ui-purple/0 via-main-ui-purple/25 to-main-ui-purple/0 absolute inset-0 bg-gradient-to-r dark:via-indigo-300/25"
+              className="absolute inset-0 bg-gradient-to-r from-transparent via-(--gold)/25 to-transparent"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 12 }}
@@ -237,7 +241,7 @@ export function GameView({
               transition={{ duration: 0.3, ease: "easeOut" }}
               className="relative space-y-2 px-4"
             >
-              <p className="text-main-ui-purple text-sm font-semibold tracking-widest uppercase dark:text-indigo-300">
+              <p className="text-sm font-semibold tracking-widest text-(--gold) uppercase">
                 {t("nextRound")}
               </p>
               <p className="text-3xl font-bold sm:text-5xl">{roundName}</p>
@@ -250,10 +254,10 @@ export function GameView({
           />
         )}
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className={styles.actions}>
         <Button
           type="button"
-          variant="outline"
+          variant="transparent"
           onClick={() => {
             setHintEpoch((value) => value + 1);
             startOver();
@@ -261,7 +265,7 @@ export function GameView({
         >
           <RotateCcw /> {t("startOver")}
         </Button>
-        <Button type="button" variant="ghost" onClick={exit}>
+        <Button type="button" variant="transparent" onClick={exit}>
           <LogOut /> {t("exit")}
         </Button>
       </div>
@@ -283,29 +287,26 @@ export function ResultView({
   const winner = bracket.winner;
   if (!winner) return null;
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 text-center sm:space-y-10">
+    <div className={styles.results}>
       <motion.section
         initial={reduced ? false : { opacity: 0, scale: 0.96, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.4 }}
-        className="mx-auto max-w-sm space-y-4"
+        className={cn(styles.hall, styles.winner)}
       >
-        <Trophy
-          aria-hidden
-          className="text-main-ui-purple mx-auto size-8 dark:text-indigo-300"
-        />
-        <p className="text-main-ui-purple text-sm font-semibold tracking-widest uppercase dark:text-indigo-300">
+        <p className={styles.round}>
+          <Trophy aria-hidden />
           {t("winner")}
         </p>
-        <h1 className="text-2xl font-bold break-words sm:text-3xl">
+        <h1 title={winner.title} className="line-clamp-2 break-words">
           {winner.title}
         </h1>
         <Poster
           movie={winner}
           posterUrl={posterUrl}
-          sizes="(max-width: 640px) 80vw, 384px"
+          sizes="(max-width: 640px) 65vw, 400px"
         />
-        <Button asChild variant="outline" className="w-full">
+        <Button asChild variant="transparent" className={styles.more}>
           <Link
             href={`/movies/${encodeURIComponent(winner.key)}#movie`}
             target="_blank"
@@ -314,17 +315,20 @@ export function ResultView({
             {t("moviePage")} <ArrowRight />
           </Link>
         </Button>
-        <Button size="lg" className="w-full" onClick={playAgain}>
+        <Button
+          variant="transparent"
+          size="lg"
+          className={cn(cinema.gold, styles.again)}
+          onClick={playAgain}
+        >
           <RotateCcw />
           {t("playAgain")}
         </Button>
       </motion.section>
-      <section className="space-y-4 text-left">
+      <section className="mx-auto max-w-5xl space-y-4 p-6">
         <div>
           <h2 className="text-lg font-semibold">{t("history")}</h2>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            {t("historyHelp")}
-          </p>
+          <p className="text-sm text-(--gold)">{t("historyHelp")}</p>
         </div>
         <div className="xs:grid-cols-4 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3 md:grid-cols-8">
           {bracket.history.map((movie, index) => (

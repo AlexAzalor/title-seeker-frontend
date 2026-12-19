@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { SessionProvider } from "next-auth/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -18,21 +12,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("updates the floating appearance without changing the availability controls", () => {
-  let notify: IntersectionObserverCallback | undefined;
-  const disconnect = vi.fn();
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      constructor(callback: IntersectionObserverCallback) {
-        notify = callback;
-      }
-      observe() {}
-      disconnect() {
-        disconnect();
-      }
-    },
-  );
+it("keeps the availability controls across foyer tabs and handles pool states", () => {
+  const media = window.matchMedia("(max-width: 767px)");
+  vi.stubGlobal("matchMedia", () => ({ ...media, matches: true }));
   const start = vi.fn();
   const reset = vi.fn();
   const retryAvailability = vi.fn();
@@ -63,42 +45,18 @@ it("updates the floating appearance without changing the availability controls",
       </SessionProvider>
     </NextIntlClientProvider>
   );
-  const { rerender, unmount } = render(renderSettings());
+  const { rerender } = render(renderSettings());
   const panel = screen.getByTestId("tournament-availability-panel");
-  expect(panel.className).toContain("sticky");
-  expect(panel.className).not.toContain("shadow-lg");
-
-  const entry = {
-    boundingClientRect: { top: 900 },
-    rootBounds: { bottom: 800 },
-  } as IntersectionObserverEntry;
-  act(() => notify?.([entry], {} as IntersectionObserver));
-  expect(panel.className).toContain("shadow-lg");
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Filters" }), {
+    button: 0,
+  });
+  expect(screen.getByRole("button", { name: "Include Genres" })).toBeDefined();
+  expect(screen.getByTestId("tournament-availability-panel")).toBe(panel);
   fireEvent.click(screen.getByRole("button", { name: "Start tournament" }));
   fireEvent.click(screen.getByRole("button", { name: "Reset settings" }));
   expect(start).toHaveBeenCalledOnce();
   expect(reset).toHaveBeenCalledOnce();
 
-  act(() =>
-    notify?.(
-      [
-        {
-          ...entry,
-          boundingClientRect: { ...entry.boundingClientRect, top: 700 },
-        },
-      ],
-      {} as IntersectionObserver,
-    ),
-  );
-  expect(panel.className).not.toContain("shadow-lg");
-  const sentinel = screen.getByTestId("tournament-availability-end");
-  const rect = vi.spyOn(sentinel, "getBoundingClientRect");
-  rect.mockReturnValue(new DOMRect(0, window.innerHeight + 20, 1, 1));
-  fireEvent.scroll(window);
-  expect(panel.className).toContain("shadow-lg");
-  rect.mockReturnValue(new DOMRect(0, -20, 1, 1));
-  fireEvent.scroll(window);
-  expect(panel.className).not.toContain("shadow-lg");
   props.availability = { loading: false, total: 10, error: false };
   rerender(renderSettings());
   expect(
@@ -108,9 +66,7 @@ it("updates the floating appearance without changing the availability controls",
   ).toBe(true);
   props.availability = { loading: true, total: null, error: false };
   rerender(renderSettings());
-  expect(
-    screen.getByText("Generating a movie pool and checking availability…"),
-  ).toBeDefined();
+  expect(screen.getByText("Checking availability…")).toBeDefined();
   expect(
     screen
       .getByRole("button", { name: "Start tournament" })
@@ -120,6 +76,4 @@ it("updates the floating appearance without changing the availability controls",
   rerender(renderSettings());
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
   expect(retryAvailability).toHaveBeenCalledOnce();
-  unmount();
-  expect(disconnect).toHaveBeenCalledOnce();
 });
