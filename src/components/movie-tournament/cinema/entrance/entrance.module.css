@@ -1,0 +1,330 @@
+.threshold {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entrance {
+    --walk: 1.85s;
+    overflow: clip;
+    background: #110703;
+  }
+
+  .foyer {
+    position: relative;
+    transform-origin: 50% 46%;
+    animation: approach var(--walk) var(--entrance-state, running);
+  }
+
+  .foyer::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: inset 0 0 5vmin 2vmin #110703;
+    animation: soften var(--walk) var(--entrance-state, running);
+  }
+
+  .threshold {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    visibility: hidden;
+    animation: pass var(--walk) step-end var(--entrance-state, running);
+  }
+
+  .doors {
+    position: absolute;
+    inset: 0;
+    perspective: 105vw;
+    perspective-origin: center 46%;
+    animation: stride var(--walk) var(--entrance-state, running);
+  }
+
+  .door {
+    --rail: clamp(28px, 9vmin, 110px);
+    --metal: linear-gradient(
+      90deg,
+      #371904,
+      #e3a03e 7%,
+      #fff3ae 13%,
+      #92531b 23%,
+      #6b3106 43%,
+      #f6bd61 77%,
+      #ffdb93 84%,
+      #9b5b1a 94%,
+      #301605
+    );
+    position: absolute;
+    inset: 0 50% 0 0;
+    transform-origin: left;
+    background: linear-gradient(
+        #10070098,
+        transparent 30%,
+        #0006 85%,
+        #060301ac
+      ),
+      repeating-linear-gradient(
+        89.5deg,
+        #41240d18 0 1px,
+        #0002 2px 4px,
+        transparent 5px 7px
+      ),
+      linear-gradient(
+        90deg,
+        #1a0c07,
+        #51230e 18%,
+        #250e06 72%,
+        #51250f 96%,
+        #180903
+      );
+    border-right: 2px solid #ffd980;
+    box-shadow:
+      0 0 28px #ffb353,
+      inset -3px 0 14px #db7f2640;
+    animation: open var(--walk) cubic-bezier(0.42, 0, 0.39, 1)
+      var(--entrance-state, running);
+  }
+
+  /* Mirror the leaf around its hinge, including the hardware and glass. */
+  .door + .door {
+    inset: 0 auto 0 100%;
+    width: 50%;
+    scale: -1 1;
+  }
+
+  .door::before,
+  .door::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 0.8vmin;
+    height: 100%;
+    background: var(--metal);
+    box-shadow: -4px 0 8px #000a;
+  }
+
+  .door::after {
+    right: 1.4vmin;
+    width: 0.27vmin;
+  }
+
+  .glass {
+    position: absolute;
+    inset: -3% var(--rail) -3% 5%;
+    overflow: hidden;
+    border: 0.4vmin solid #b17938;
+    outline: 1px solid #ffce79;
+    outline-offset: 0.7vmin;
+    background: linear-gradient(
+        120deg,
+        #ffe8a51f,
+        transparent 35%,
+        #ffdfa41a 40%,
+        transparent 54%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        #130e0880,
+        #09070480 0.28vmin,
+        #ffbd681a 0.55vmin,
+        #ffeda33b 0.73vmin,
+        #21190b90 0.97vmin
+      ),
+      radial-gradient(
+        ellipse at 100% 45%,
+        #e7962f,
+        #613814 36%,
+        #201a0f 65%,
+        #080c09
+      );
+    box-shadow:
+      inset 0 0 5vmin #090301,
+      0 0 0 0.5vmin #180a03,
+      0 0 0 1.2vmin #6c3b10,
+      0 0 2vmin 1.5vmin #0009;
+  }
+
+  .glass::before,
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: -8% 8%;
+    border-inline: 0.9vmin double #d59746;
+    box-shadow:
+      0 0 0 2px #422005,
+      inset 0 0 0 2px #3b1c04;
+  }
+
+  .glass::after {
+    inset-inline: 12%;
+    border-width: 0.35vmin;
+    border-style: solid;
+  }
+
+  .fan {
+    position: absolute;
+    top: 48%;
+    right: calc(-1 * var(--rail));
+    translate: 50% -50%;
+    width: 84vmin;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0.8vmin double #efbd6d;
+    background: radial-gradient(
+        closest-side,
+        #241507 26%,
+        #ebbc73 26.3%,
+        #69310c 27.3%,
+        #180d04 28%,
+        transparent 30% 52%,
+        #69320a 52.2%,
+        #fccc7e 53%,
+        #995825 53.5%,
+        transparent 54% 89%,
+        #68330d 90%,
+        #f0b45e 91%,
+        #572306 92%,
+        transparent 92.5%
+      ),
+      repeating-conic-gradient(
+        #512908 0deg,
+        #edb560 0.5deg,
+        #6c3711 1deg,
+        transparent 1.4deg 8deg
+      );
+    box-shadow:
+      0 0 0 0.4vmin #4e2202,
+      0 0 0 0.65vmin #c18b40,
+      inset 0 0 2vmin #0009;
+  }
+
+  .handle {
+    position: absolute;
+    right: calc(var(--rail) * 0.42);
+    top: 48%;
+    translate: 50% -50%;
+    width: 1.9vmin;
+    height: 27vmin;
+    background: linear-gradient(#5c2e09, transparent 3% 95%, #51290a),
+      var(--metal);
+    border-radius: 0.65vmin;
+    box-shadow: -0.6vmin 0.9vmin 1vmin #0b0300cc;
+  }
+
+  .handle::before,
+  .handle::after {
+    content: "";
+    position: absolute;
+    left: -30%;
+    width: 160%;
+    height: 12%;
+    border-radius: 20%;
+    background: var(--metal);
+    border-block: 2px solid #ae721f;
+    box-shadow: 0 2px 4px #130800;
+  }
+
+  .handle::after {
+    bottom: 0;
+  }
+
+  .threshold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        ellipse at center,
+        transparent 35%,
+        #0e0300d9 95%
+      ),
+      radial-gradient(
+        ellipse at center,
+        #fff3b881,
+        #ffac3c30 49%,
+        transparent 73%
+      );
+    animation: light var(--walk) var(--entrance-state, running);
+  }
+
+  .entrance:focus-within .threshold {
+    pointer-events: none;
+    opacity: 0;
+  }
+}
+
+@keyframes open {
+  0%,
+  16% {
+    transform: rotateY(0);
+  }
+  75%,
+  100% {
+    transform: rotateY(-94deg);
+  }
+}
+
+@keyframes stride {
+  0% {
+    transform: scale(1);
+  }
+  90%,
+  100% {
+    transform: scale(1.39);
+  }
+}
+
+@keyframes approach {
+  0%,
+  20% {
+    transform: scale(0.84);
+  }
+  74%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes light {
+  0%,
+  16% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pass {
+  0% {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  65% {
+    visibility: visible;
+    pointer-events: none;
+  }
+  80%,
+  100% {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes soften {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  76%,
+  100% {
+    opacity: 0;
+  }
+}

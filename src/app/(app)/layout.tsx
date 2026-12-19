@@ -1,8 +1,9 @@
 import dynamic from "next/dynamic";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Source_Sans_3 } from "next/font/google";
 
+import { TournamentPrelude } from "@/components/movie-tournament/cinema/standby/tournament-prelude";
 import { MainLayout } from "@/components/layout/main-layout";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import AuthProvider from "@/components/providers/auth-provider";
@@ -84,6 +85,7 @@ export default async function RootLayout({
 
   // Providing all messages to the client side is the easiest way to get started
   const messages = await getMessages();
+  const tournament = await getTranslations("MovieTournament");
 
   // Secondary task
   // after(() => {
@@ -97,6 +99,10 @@ export default async function RootLayout({
       >
         {/* React Scan - https://react-scan.com/*/}
         {/* <Script src="https://unpkg.com/react-scan/dist/auto.global.js" async /> */}
+        <TournamentPrelude
+          title={tournament("title")}
+          label={tournament("standBy")}
+        />
         <ThemeProvider>
           <div className="relative isolate min-h-screen">
             {/* <CinematicPortalBackground playground /> */}

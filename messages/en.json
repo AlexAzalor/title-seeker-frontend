@@ -738,6 +738,7 @@
     }
   },
   "MovieTournament": {
+    "standBy": "Stand by",
     "eyebrow": "A movie knockout",
     "title": "Movie Tournament",
     "intro": "Play to determine which movie to watch right now",
