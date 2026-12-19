@@ -780,6 +780,7 @@
     "notEnough": "At least {count} needed.",
     "start": "Start tournament",
     "resetSettings": "Reset settings",
+    "randomizeSettings": "Randomize settings",
     "startOver": "Start over",
     "exit": "Exit",
     "final": "Final",

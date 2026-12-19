@@ -35,6 +35,7 @@ it("keeps the availability controls across foyer tabs and handles pool states", 
     retryPopular: vi.fn(),
     availability: { loading: false, total: 20, error: false },
     retryAvailability,
+    randomize: vi.fn(),
     reset,
     start,
   };

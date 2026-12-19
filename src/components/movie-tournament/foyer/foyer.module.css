@@ -438,7 +438,7 @@
 
   .scene {
     width: 100%;
-    height: max(min(722px, 138dvh), 100dvh);
+    height: max(min(722px, 129dvh), 100dvh);
     background-image: url("/static/movie-tournament/foyer-mobile.webp");
   }
 
@@ -572,8 +572,8 @@
   }
 
   .scene {
-    height: 140%;
-    top: 1%;
+    height: 130%;
+    top: -2.5%;
   }
 
   .board {

@@ -1,0 +1,98 @@
+/* The bell is part of each photograph. Anchor its hit area to the same scene. */
+.bell {
+  position: absolute;
+  left: 23.2%;
+  top: 71.35%;
+  translate: -50% -50%;
+  width: max(44px, 4.7cqw);
+  height: max(44px, 6.2cqh);
+  padding: 0;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+
+.bell::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(ellipse, #ffda794d, transparent 70%);
+  opacity: 0;
+  transition: opacity 180ms;
+  pointer-events: none;
+}
+
+.bell::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  padding: 0.4rem 0.75rem;
+  background: #160e08f5;
+  color: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: 0 3px 12px #0009;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.bell:focus-visible::after {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .bell:hover::after {
+    visibility: visible;
+  }
+  .bell:hover::before {
+    opacity: 1;
+  }
+}
+
+.ripple {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 0 8px #ffc963ad,
+    inset 0 0 6px #ffc963ad;
+  animation: chime 550ms ease-out both;
+  pointer-events: none;
+}
+
+@keyframes chime {
+  from {
+    opacity: 1;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@media (max-width: 767px), (max-height: 519px) {
+  .bell {
+    left: 11.8%;
+    top: 85.1%;
+    width: max(44px, 8cqw);
+    height: max(44px, 4.4cqh);
+  }
+
+  .bell::after {
+    top: 50%;
+    left: calc(100% + 6px);
+    translate: 0 -50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bell::before {
+    transition: none;
+  }
+  .ripple {
+    animation: none;
+    opacity: 0;
+  }
+}

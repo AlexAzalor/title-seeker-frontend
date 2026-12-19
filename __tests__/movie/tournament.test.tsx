@@ -14,13 +14,10 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { SessionProvider } from "next-auth/react";
-import { useReducedMotion } from "framer-motion";
 import messages from "../../messages/en.json";
-import ukMessages from "../../messages/uk.json";
 import {
   createBracket,
   selectWinner,
@@ -28,6 +25,7 @@ import {
 import { MovieTournament } from "@/components/movie-tournament/movie-tournament";
 import { GameView } from "@/components/movie-tournament/game-view";
 import { initialSettings } from "@/components/movie-tournament/types";
+import { randomSettings } from "@/components/movie-tournament/foyer/service-bell/random-settings";
 import {
   generateTournament,
   getTournamentOptions,
@@ -160,6 +158,97 @@ function renderTournament() {
     </NextIntlClientProvider>,
   );
 }
+
+describe("tournament service bell", () => {
+  it("bounds the largest draw and never includes and excludes the same key", () => {
+    const filters = [
+      "action",
+      "action",
+      "rare",
+      "drama",
+      "comedy",
+      "crime",
+      "history",
+      "music",
+    ].map((key) => ({ key, name: key, movie_count: key === "rare" ? 1 : 500 }));
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const fixed = {
+      size: 128,
+      collection_type: "standalone",
+      exact_match: true,
+    } as const;
+    const draw = randomSettings(
+      { ...initialSettings, ...fixed },
+      {
+        genres: filters,
+        specifications: filters,
+        popular: ["a", "b", "c"],
+        universes: ["x", "y"],
+      },
+    );
+    random.mockRestore();
+
+    for (const [included, excluded] of [
+      [draw.include_genres, draw.exclude_genres],
+      [draw.include_specifications, draw.exclude_specifications],
+    ]) {
+      expect(included).toHaveLength(3);
+      expect(excluded).toHaveLength(3);
+      expect(new Set([...included, ...excluded]).size).toBe(6);
+    }
+    expect(draw).toMatchObject(fixed);
+    expect(draw.exclude_movies).toHaveLength(3);
+    expect(draw.exclude_shared_universes).toHaveLength(2);
+  });
+
+  it("rings on every click but checks only the final draw and preserves it on warning", async () => {
+    vi.mocked(getTournamentOptions).mockResolvedValueOnce({
+      genres: [
+        { key: "action", name: "Action", description: "", percentage_match: 0 },
+      ],
+      specifications: [],
+    });
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
+    vi.mocked(generateTournament)
+      .mockResolvedValueOnce({
+        kind: "success",
+        data: { movies: movies(16), total: 100 },
+      })
+      .mockResolvedValue({ kind: "insufficient", total: 7 });
+    renderTournament();
+    await screen.findByText("100 movies available");
+    fireEvent.click(screen.getByRole("button", { name: "128 movies" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Exact match" }));
+    await screen.findByText("At least 128 needed.");
+    const bell = screen.getByRole("button", { name: "Randomize settings" });
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    fireEvent.click(bell);
+    fireEvent.click(bell);
+    fireEvent.click(bell);
+    random.mockRestore();
+    expect(play).toHaveBeenCalledTimes(3);
+    expect(generateTournament).toHaveBeenCalledTimes(2);
+    play.mockRestore();
+
+    await screen.findByText("At least 128 needed.", {}, { timeout: 2000 });
+    expect(
+      screen
+        .getByRole("button", { name: "Include Genres" })
+        .getAttribute("aria-description"),
+    ).toBe("Action");
+    expect(generateTournament).toHaveBeenCalledTimes(3);
+    expect(generateTournament).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        size: 128,
+        exact_match: true,
+        include_genres: ["action"],
+      }),
+      "en",
+    );
+  });
+});
 
 describe("tournament UI", () => {
   it("renders GameView component with two movie choices", () => {

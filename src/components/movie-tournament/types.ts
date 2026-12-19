@@ -1,6 +1,8 @@
 import type { MoviePreviewOut, MovieTournamentIn } from "@/orval_api/model";
 
 export type Settings = Required<MovieTournamentIn>;
+export const bracketSizes = [16, 32, 64, 128, 256] as const;
+export const collectionTypes = [null, "standalone", "base"] as const;
 export type Movie = MoviePreviewOut;
 export type FilterOption = {
   key: string;

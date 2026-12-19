@@ -8,6 +8,7 @@ import { createBracket, selectWinner, type Bracket } from "./bracket";
 import { generateTournament, getTournamentOptions } from "./actions";
 import { GameView, ResultView, ROUND_TRANSITION_MS } from "./game-view";
 import { SettingsView } from "./settings-view";
+import { randomSettings } from "./foyer/service-bell/random-settings";
 import { initialSettings, type FilterOption, type Settings } from "./types";
 
 const EXCLUDE_POPULAR_MOVIES = [
@@ -40,6 +41,7 @@ export function MovieTournament({
   avatarURL: string;
 }) {
   const names = useTranslations("MovieTournament.names");
+  const lastBellDraw = useRef<Settings | null>(null);
   const [settings, setSettings] = useState<Settings>(initialSettings);
   const [options, setOptions] = useState<{
     genres: FilterOption[];
@@ -80,6 +82,8 @@ export function MovieTournament({
   useEffect(() => {
     if (bracket) return;
     let active = true;
+    // Give repeated rings a longer quiet period without slowing manual edits.
+    const debounceMs = settings === lastBellDraw.current ? 1000 : 350;
     const timeout = setTimeout(async () => {
       let result: Awaited<ReturnType<typeof generateTournament>>;
       try {
@@ -139,7 +143,7 @@ export function MovieTournament({
           bracket: null,
         });
       }
-    }, 350);
+    }, debounceMs);
     return () => {
       active = false;
       clearTimeout(timeout);
@@ -257,6 +261,17 @@ export function MovieTournament({
                 error: currentAvailability?.error ?? false,
               }}
               retryAvailability={() => setGeneration((value) => value + 1)}
+              randomize={() => {
+                if (!options) return;
+                const draw = randomSettings(settings, {
+                  ...options,
+                  popular: EXCLUDE_POPULAR_MOVIES,
+                  universes: EXCLUDE_UNIVERSES,
+                });
+                lastBellDraw.current = draw;
+                setSettings(draw);
+                setGeneration((value) => value + 1);
+              }}
               reset={() => {
                 setSettings(initialSettings);
                 setAvailability(null);

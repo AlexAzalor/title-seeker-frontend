@@ -16,10 +16,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import type { FilterOption, PopularOption, Settings } from "./types";
+import {
+  bracketSizes,
+  collectionTypes,
+  type FilterOption,
+  type PopularOption,
+  type Settings,
+} from "./types";
 import type { MovieDetailOut } from "@/orval_api/model";
 import { FilterSection } from "./foyer/filter-section";
 import { Showcases } from "./foyer/showcases";
+import { ServiceBell } from "./foyer/service-bell/service-bell";
 import cinema from "./cinema/cinema.module.css";
 import styles from "./foyer/foyer.module.css";
 
@@ -42,6 +49,7 @@ type Props = {
   retryPopular?: () => void;
   availability: { loading: boolean; total: number | null; error: boolean };
   retryAvailability: () => void;
+  randomize: () => void;
   reset: () => void;
   start: () => void;
 };
@@ -54,7 +62,7 @@ function Tournament({ settings, setSettings }: Props) {
       <fieldset className={styles.bracket}>
         <legend>{t("size")}</legend>
         <div className={styles.sizes}>
-          {([16, 32, 64, 128, 256] as const).map((size) => (
+          {bracketSizes.map((size) => (
             <Button
               key={size}
               variant="transparent"
@@ -76,7 +84,7 @@ function Tournament({ settings, setSettings }: Props) {
       </fieldset>
       <fieldset className={styles.collection}>
         <legend>{t("collectionType")}</legend>
-        {([null, "standalone", "base"] as const).map((value) => (
+        {collectionTypes.map((value) => (
           <Button
             key={value ?? "all"}
             variant="transparent"
@@ -340,6 +348,7 @@ export function SettingsView(props: Props) {
           )}
           <CounterActions {...props} compact={mobile} />
         </div>
+        <ServiceBell onRing={props.randomize} />
       </div>
     </div>
   );
