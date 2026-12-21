@@ -169,7 +169,7 @@ export function MovieTournament({
     }
   }, [view]);
 
-  function select(key: string) {
+  function select(key: string, decisionMs: number) {
     if (
       !bracket ||
       locked.current ||
@@ -188,7 +188,7 @@ export function MovieTournament({
       () => {
         bracketVersion.current += 1;
         setBracket((current) =>
-          current ? selectWinner(current, key) : current,
+          current ? selectWinner(current, key, decisionMs) : current,
         );
         setSelected(null);
         timer.current = setTimeout(

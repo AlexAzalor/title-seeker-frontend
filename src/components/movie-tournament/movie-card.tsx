@@ -22,10 +22,12 @@ export function Poster({
   movie,
   posterUrl,
   sizes,
+  fallback,
 }: {
   movie: MovieDetailOut;
   posterUrl: string;
   sizes: string;
+  fallback?: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
   const t = useTranslations("MovieTournament");
@@ -42,8 +44,12 @@ export function Poster({
           onError={() => setFailed(true)}
         />
       ) : (
-        <div className="flex h-full items-center justify-center p-2 text-center text-sm text-(--gold)">
-          {t("posterUnavailable")}
+        <div
+          className="flex h-full items-center justify-center p-2 text-center text-sm text-(--gold)"
+          role={fallback ? "img" : undefined}
+          aria-label={fallback ? t("posterUnavailable") : undefined}
+        >
+          {fallback ?? t("posterUnavailable")}
         </div>
       )}
     </div>

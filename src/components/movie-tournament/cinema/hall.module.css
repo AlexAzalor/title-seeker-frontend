@@ -85,8 +85,7 @@
   justify-content: space-around;
 }
 
-.card,
-.winner .poster {
+.card {
   position: relative;
   width: var(--poster-width);
   background: linear-gradient(120deg, #341911, #1f1009, #371904);
@@ -190,34 +189,6 @@
   color: var(--gold);
 }
 
-.results {
-  background: linear-gradient(#29120a, #100905);
-}
-
-.winner {
-  gap: 1.2dvh;
-}
-
-.winner .round {
-  font-size: 1.35em;
-}
-
-.winner h1 {
-  font-size: 1.6em;
-  max-width: 58%;
-}
-
-.more {
-  color: var(--gold);
-  font-weight: 500;
-  font-size: 1em;
-  height: 2.2em;
-}
-
-.more:hover {
-  text-decoration: underline;
-}
-
 @media (max-aspect-ratio: 1/1) {
   .hall {
     --caption: 4.8em;
@@ -263,15 +234,6 @@
   .actions,
   .again {
     bottom: 6%;
-  }
-
-  .winner {
-    --poster-width: min(26dvh, 65vw);
-    gap: 1.6dvh;
-  }
-
-  .winner h1 {
-    max-width: 86%;
   }
 }
 

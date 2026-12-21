@@ -23,7 +23,7 @@ import {
   selectWinner,
 } from "@/components/movie-tournament/bracket";
 import { MovieTournament } from "@/components/movie-tournament/movie-tournament";
-import { GameView } from "@/components/movie-tournament/game-view";
+import { GameView, ResultView } from "@/components/movie-tournament/game-view";
 import { initialSettings } from "@/components/movie-tournament/types";
 import { randomSettings } from "@/components/movie-tournament/foyer/service-bell/random-settings";
 import {
@@ -108,6 +108,21 @@ describe("tournament bracket", () => {
       expect(selectWinner(bracket, bracket.winner.key)).toBe(bracket);
     },
   );
+
+  it("keeps the opponent from the longest decision, including when the right film wins", () => {
+    const initial = createBracket(movies(16));
+    const first = selectWinner(initial, "movie-0", 30_000);
+    expect(first.special?.movie.key).toBe("movie-1");
+    const second = selectWinner(first, "movie-3", 35_000);
+    expect(second.special?.movie.key).toBe("movie-2");
+    expect(selectWinner(second, "movie-4", 35_000).special).toBe(
+      second.special,
+    );
+    expect(selectWinner(second, "movie-4", 10_000).special).toBe(
+      second.special,
+    );
+    expect(initial.special).toBeNull();
+  });
 
   it("rejects malformed pools and ignores a movie outside the current duel", () => {
     expect(() => createBracket(movies(15))).toThrow();
@@ -251,6 +266,59 @@ describe("tournament service bell", () => {
 });
 
 describe("tournament UI", () => {
+  it.each([16, 256])(
+    "shows the three picks and a distinct special film together for %i movies",
+    (size) => {
+      let bracket = createBracket(movies(size));
+      const quarterfinalPicks: MovieDetailOut[] = [];
+      let special: MovieDetailOut | undefined;
+      while (!bracket.winner) {
+        const choice = bracket.round[bracket.duel * 2];
+        if (bracket.round.length === 8) {
+          quarterfinalPicks.push(choice);
+          if (bracket.duel === 0) special = bracket.round[1];
+        }
+        const decisionMs =
+          bracket.round.length < 8
+            ? 40_000
+            : bracket.round.length === 8 && !bracket.duel
+              ? 35_000
+              : 10_000;
+        bracket = selectWinner(bracket, choice.key, decisionMs);
+      }
+      const winner = bracket.winner;
+      render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <ResultView bracket={bracket} posterUrl="" playAgain={vi.fn()} />
+        </NextIntlClientProvider>,
+      );
+      const winnerLink = screen.getByRole("link", {
+        name: "Learn more about the film",
+      });
+      expect(winnerLink.getAttribute("href")).toBe(
+        `/movies/${winner.key}#movie`,
+      );
+      const posters = screen.getAllByRole("link", { name: /^Movie / });
+      const expected = quarterfinalPicks.filter(
+        (movie) => movie.key !== winner.key,
+      );
+      expect(posters.map((link) => link.getAttribute("href")).sort()).toEqual(
+        [
+          ...expected.map((movie) => `/movies/${movie.key}#movie`),
+          `/movies/${special?.key}#movie`,
+        ].sort(),
+      );
+      const info = screen.getByRole("button", {
+        name: "Why is this film special?",
+      });
+      fireEvent.click(info);
+      expect(screen.getByRole("dialog").textContent).toContain("35 s");
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+        winner.title,
+      );
+    },
+  );
+
   it("renders GameView component with two movie choices", () => {
     const bracket = createBracket(movies(16));
     render(

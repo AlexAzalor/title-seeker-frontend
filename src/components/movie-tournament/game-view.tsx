@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -21,10 +27,13 @@ import {
 import { cn } from "@/lib/utils";
 import cinema from "./cinema/cinema.module.css";
 import styles from "./cinema/hall.module.css";
+import { ReelCrest } from "./cinema/reel-crest";
+import { ResultPosters } from "./cinema/results/result-posters";
+import results from "./cinema/results/results.module.css";
 import { Intermission } from "./cinema/intermission/intermission";
 import intermission from "./cinema/intermission/intermission.module.css";
 import type { Language } from "@/orval_api/model";
-import type { Bracket } from "./bracket";
+import { QUARTER_FINAL_SIZE, type Bracket } from "./bracket";
 import { MovieCard, Poster } from "./movie-card";
 
 export const ROUND_TRANSITION_MS = 2500;
@@ -125,6 +134,36 @@ function DuelHint() {
   );
 }
 
+/**
+ * Count only time when a duel is playable and the tab is visible. Restarting
+ * on the first duel must reset the clock even if the bracket hasn't changed.
+ * @example const elapsed = useDecisionTime(bracket, locked, restart);
+ */
+function useDecisionTime(bracket: Bracket, locked: boolean, restart: number) {
+  const started = useRef<number | null>(null);
+  const elapsed = useRef(0);
+
+  useLayoutEffect(() => {
+    if (locked) return;
+
+    elapsed.current = 0;
+    started.current = document.hidden ? null : performance.now();
+    function onVisibilityChange() {
+      const now = performance.now();
+      if (started.current !== null) elapsed.current += now - started.current;
+      started.current = document.hidden ? null : now;
+    }
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [bracket, locked, restart]);
+
+  return () =>
+    elapsed.current +
+    (started.current === null ? 0 : performance.now() - started.current);
+}
+
 export function GameView({
   bracket,
   size,
@@ -144,13 +183,14 @@ export function GameView({
   lang: Language;
   selected: string | null;
   locked: boolean;
-  select: (key: string) => void;
+  select: (key: string, decisionMs: number) => void;
   startOver: () => void;
   exit: () => void;
 }) {
   const t = useTranslations("MovieTournament");
   const reduced = useReducedMotion();
-  const [hintEpoch, setHintEpoch] = useState(0);
+  const [restart, setRestart] = useState(0);
+  const decisionTime = useDecisionTime(bracket, locked, restart);
   const pair = bracket.round.slice(bracket.duel * 2, bracket.duel * 2 + 2);
   const total = size - 1;
   const betweenRounds =
@@ -164,7 +204,7 @@ export function GameView({
       ? t("final")
       : bracket.round.length === 4
         ? t("semiFinal")
-        : bracket.round.length === 8
+        : bracket.round.length === QUARTER_FINAL_SIZE
           ? t("quarterFinal")
           : t("round", { number: bracket.roundNumber });
   return (
@@ -227,15 +267,13 @@ export function GameView({
                 lang={lang}
                 selected={selected === movie.key}
                 locked={locked}
-                onSelect={() => select(movie.key)}
+                onSelect={() => select(movie.key, decisionTime())}
               />
             ))}
           </motion.div>
         </AnimatePresence>
         {!locked && (
-          <DuelHint
-            key={`${bracket.roundNumber}-${bracket.duel}-${hintEpoch}`}
-          />
+          <DuelHint key={`${bracket.roundNumber}-${bracket.duel}-${restart}`} />
         )}
       </div>
       <div className={styles.actions}>
@@ -243,7 +281,7 @@ export function GameView({
           type="button"
           variant="transparent"
           onClick={() => {
-            setHintEpoch((value) => value + 1);
+            setRestart((value) => value + 1);
             startOver();
           }}
         >
@@ -271,26 +309,31 @@ export function ResultView({
   const winner = bracket.winner;
   if (!winner) return null;
   return (
-    <div className={styles.results}>
-      <motion.section
-        initial={reduced ? false : { opacity: 0, scale: 0.96, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: reduced ? 0 : 0.4 }}
-        className={cn(styles.hall, styles.winner)}
-      >
-        <p className={styles.round}>
-          <Trophy aria-hidden />
-          {t("winner")}
-        </p>
-        <h1 title={winner.title} className="line-clamp-2 break-words">
-          {winner.title}
-        </h1>
-        <Poster
-          movie={winner}
-          posterUrl={posterUrl}
-          sizes="(max-width: 640px) 65vw, 400px"
-        />
-        <Button asChild variant="transparent" className={styles.more}>
+    <section className={cn(styles.hall, results.hall)}>
+      <div className={results.screen}>
+        <header className={results.heading}>
+          <p className={styles.round}>
+            <Trophy aria-hidden />
+            {t("winner")}
+          </p>
+          <h1 title={winner.title} className="line-clamp-2 break-words">
+            {winner.title}
+          </h1>
+        </header>
+        <motion.div
+          initial={reduced ? false : { opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: reduced ? 0 : 0.5 }}
+          className={results.winner}
+        >
+          <Poster
+            movie={winner}
+            fallback={<ReelCrest />}
+            posterUrl={posterUrl}
+            sizes="(max-width: 767px) 42vw, 400px"
+          />
+        </motion.div>
+        <Button asChild variant="transparent" className={results.more}>
           <Link
             href={`/movies/${encodeURIComponent(winner.key)}#movie`}
             prefetch={false}
@@ -298,39 +341,17 @@ export function ResultView({
             {t("moviePage")} <ArrowRight />
           </Link>
         </Button>
-        <Button
-          variant="transparent"
-          size="lg"
-          className={cn(cinema.gold, styles.again)}
-          onClick={playAgain}
-        >
-          <RotateCcw />
-          {t("playAgain")}
-        </Button>
-      </motion.section>
-      <section className="mx-auto max-w-5xl space-y-4 p-6">
-        <div>
-          <h2 className="text-lg font-semibold">{t("history")}</h2>
-          <p className="text-sm text-(--gold)">{t("historyHelp")}</p>
-        </div>
-        <div className="xs:grid-cols-4 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3 md:grid-cols-8">
-          {bracket.history.map((movie, index) => (
-            <Link
-              key={`${index}-${movie.key}`}
-              className="space-y-1"
-              href={`/movies/${encodeURIComponent(movie.key)}#movie`}
-              prefetch={false}
-            >
-              <Poster
-                movie={movie}
-                posterUrl={posterUrl}
-                sizes="(max-width: 480px) 30vw, (max-width: 640px) 22vw, 100px"
-              />
-              <p className="line-clamp-2 text-xs break-words">{movie.title}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </div>
+        <ResultPosters bracket={bracket} posterUrl={posterUrl} />
+      </div>
+      <Button
+        variant="transparent"
+        size="lg"
+        className={cn(cinema.gold, styles.again)}
+        onClick={playAgain}
+      >
+        <RotateCcw />
+        {t("playAgain")}
+      </Button>
+    </section>
   );
 }

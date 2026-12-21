@@ -1,5 +1,7 @@
 import type { MovieDetailOut } from "@/orval_api/model";
 
+export const QUARTER_FINAL_SIZE = 8;
+
 export type Bracket = {
   round: MovieDetailOut[];
   duel: number;
@@ -7,6 +9,7 @@ export type Bracket = {
   history: MovieDetailOut[];
   roundNumber: number;
   winner: MovieDetailOut | null;
+  special: { movie: MovieDetailOut; decisionMs: number } | null;
 };
 
 export function shuffle<T>(items: T[]): T[] {
@@ -39,29 +42,46 @@ export function createBracket(movies: MovieDetailOut[]): Bracket {
     history: [],
     roundNumber: 1,
     winner: null,
+    special: null,
   };
 }
 
-export function selectWinner(bracket: Bracket, key: string): Bracket {
+/**
+ * Advance a choice and keep the unchosen film from the longest eligible duel.
+ * From the semifinals on, both opponents already have a place on the board.
+ * Equal times keep the earlier film.
+ * @example selectWinner(bracket, movie.key, 35_000)
+ */
+export function selectWinner(
+  bracket: Bracket,
+  key: string,
+  decisionMs = 0,
+): Bracket {
   if (bracket.winner) return bracket;
   const pair = bracket.round.slice(bracket.duel * 2, bracket.duel * 2 + 2);
   const winner = pair.find((movie) => movie.key === key);
   if (!winner) return bracket;
 
+  const other = pair.find((movie) => movie.key !== key);
+  const special =
+    other &&
+    bracket.round.length >= QUARTER_FINAL_SIZE &&
+    (!bracket.special || decisionMs > bracket.special.decisionMs)
+      ? { movie: other, decisionMs }
+      : bracket.special;
   const advancing = [...bracket.advancing, winner];
-  const history = [...bracket.history, winner];
+  const next = { ...bracket, history: [...bracket.history, winner], special };
   if (bracket.duel + 1 < bracket.round.length / 2) {
-    return { ...bracket, duel: bracket.duel + 1, advancing, history };
+    return { ...next, duel: bracket.duel + 1, advancing };
   }
   if (advancing.length === 1) {
-    return { ...bracket, advancing, history, winner };
+    return { ...next, advancing, winner };
   }
   return {
-    ...bracket,
+    ...next,
     round: shuffle(advancing),
     duel: 0,
     advancing: [],
-    history,
     roundNumber: bracket.roundNumber + 1,
   };
 }
