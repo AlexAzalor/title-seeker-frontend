@@ -738,6 +738,9 @@
     }
   },
   "MovieTournament": {
+    "exitSign": "Exit",
+    "exitToHome": "Exit to {site}",
+    "farewell": "See you at the movies!",
     "standBy": "Stand by",
     "eyebrow": "A movie knockout",
     "title": "Movie Tournament",

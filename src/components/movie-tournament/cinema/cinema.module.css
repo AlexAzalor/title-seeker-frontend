@@ -48,6 +48,9 @@
 
 .navigation > * {
   pointer-events: auto;
+}
+
+.navigation > button {
   height: 40px;
   min-width: 40px;
   display: inline-flex;
@@ -64,12 +67,12 @@
     0 2px 6px #0004;
 }
 
-.navigation svg {
+.navigation > button svg {
   width: 18px;
   height: 18px;
 }
 
-.navigation > :hover {
+.navigation > button:hover {
   background: #271605;
   color: var(--gold);
 }
@@ -112,8 +115,5 @@
 @media (max-width: 767px), (max-height: 560px) {
   .navigation {
     inset: max(6px, env(safe-area-inset-top)) 8px auto;
-  }
-  .navigation span {
-    display: none;
   }
 }

@@ -293,7 +293,6 @@ export function ResultView({
         <Button asChild variant="transparent" className={styles.more}>
           <Link
             href={`/movies/${encodeURIComponent(winner.key)}#movie`}
-            target="_blank"
             prefetch={false}
           >
             {t("moviePage")} <ArrowRight />
@@ -320,7 +319,6 @@ export function ResultView({
               key={`${index}-${movie.key}`}
               className="space-y-1"
               href={`/movies/${encodeURIComponent(movie.key)}#movie`}
-              target="_blank"
               prefetch={false}
             >
               <Poster

@@ -1,0 +1,102 @@
+.sign {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  gap: 0.55em;
+  padding: 0 1.1em 0 0.92em;
+  color: #fff5d6;
+  background: linear-gradient(
+    #75400f,
+    #ffde8a 7%,
+    #743608 15%,
+    #e9a94e 48%,
+    #733311 77%,
+    #ffc569 93%,
+    #512407
+  );
+  border-radius: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 5px #ffbc61,
+    0 0 12px #ff3922;
+  box-shadow:
+    0 3px 8px #0b0302cc,
+    0 0 18px #ff50194d;
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.sign::before,
+.sign::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border: 1px solid #42150c;
+  border-radius: 2px;
+  background: linear-gradient(160deg, #ffedc52e 0 25%, transparent 26%),
+    radial-gradient(ellipse, #b3291a, #761012 75%);
+  box-shadow: inset 0 0 7px #360401;
+}
+
+.sign::after {
+  inset: 6px;
+  background: none;
+  border: 1px solid #ffcd7dba;
+  box-shadow: none;
+}
+
+.sign svg {
+  width: 1.35em;
+  filter: drop-shadow(0 0 3px #ffac55);
+}
+
+.sign:is(:hover, :focus-visible) {
+  filter: brightness(1.2);
+  box-shadow:
+    0 3px 8px #0b0302cc,
+    0 0 22px #ff692880;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sign svg {
+    transition: transform 200ms ease;
+  }
+
+  .sign:is(:hover, :focus-visible) svg {
+    transform: translateX(-3px);
+  }
+}
+
+@media (max-width: 767px), (max-height: 560px) {
+  .sign {
+    height: 40px;
+    font-size: 14px;
+    padding-inline: 1em;
+    letter-spacing: 0.13em;
+    gap: 0.4em;
+  }
+}
+
+/* The compact foyer crops the ceiling above the marquee. */
+@media (max-width: 767px) and (max-height: 600px), (max-height: 519px) {
+  .sign {
+    height: 32px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    padding-inline: 0.9em;
+  }
+
+  .sign svg {
+    display: none;
+  }
+}

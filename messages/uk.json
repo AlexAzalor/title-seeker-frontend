@@ -735,6 +735,9 @@
     }
   },
   "MovieTournament": {
+    "exitSign": "Вихід",
+    "exitToHome": "Вихід до {site}",
+    "farewell": "До зустрічі в кіно!",
     "standBy": "Зачекайте",
     "eyebrow": "Турнір фільмів",
     "title": "Кінотурнір",
