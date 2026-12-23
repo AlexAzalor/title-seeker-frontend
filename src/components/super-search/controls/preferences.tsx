@@ -9,7 +9,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SortBy, SortOrder } from "@/orval_api/model";
-import { DEFAULT_ORDER, DEFAULT_SORT, PAGE_SIZES } from "../console/query";
+import {
+  DEFAULT_ORDER,
+  DEFAULT_SORT,
+  PAGE_SIZES,
+  resolvePageSize,
+} from "../console/query";
 import { useSearch } from "../console/search-context";
 import styles from "../console/search.module.css";
 
@@ -80,8 +85,6 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
   const t = useTranslations();
   const sort = params.get("sort_by") ?? DEFAULT_SORT;
   const order = params.get("sort_order") ?? DEFAULT_ORDER;
-  const size = Number(params.get("size"));
-  const pageSize = PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0];
   const update = (key: string, value: string) =>
     change((p) => p.set(key, value));
   const descending = order === SortOrder.desc;
@@ -107,6 +110,21 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
       ]}
     />
   );
+  const size = resolvePageSize(Number(params.get("size")));
+  const sizes = PAGE_SIZES.includes(size)
+    ? PAGE_SIZES
+    : [...PAGE_SIZES, size].sort((a, b) => a - b);
+  const sizeSelect = (
+    <Choice
+      value={String(size)}
+      label={t("SuperSearch.pageSize")}
+      select={(value) => update("size", value)}
+      options={sizes.map((count) => [
+        String(count),
+        t("SuperSearch.perPage", { count }),
+      ])}
+    />
+  );
   if (compact)
     return (
       <div className={styles.toolbar}>
@@ -123,15 +141,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
           {descending ? <ArrowDown /> : <ArrowUp />}
           <span>{t(descending ? "SuperSearch.desc" : "SuperSearch.asc")}</span>
         </Button>
-        <Choice
-          value={String(pageSize)}
-          label={t("SuperSearch.pageSize")}
-          select={(v) => update("size", v)}
-          options={PAGE_SIZES.map((count) => [
-            String(count),
-            t("SuperSearch.perPage", { count }),
-          ])}
-        />
+        {sizeSelect}
         {viewButtons}
       </div>
     );
@@ -160,19 +170,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
       </section>
       <section>
         <h3>{t("SuperSearch.pageSize")}</h3>
-        <div className={styles.segments}>
-          {PAGE_SIZES.map((value) => (
-            <Button
-              variant="ghost"
-              key={value}
-              className={styles.control}
-              aria-pressed={pageSize === value}
-              onClick={() => update("size", String(value))}
-            >
-              {value}
-            </Button>
-          ))}
-        </div>
+        {sizeSelect}
       </section>
       <section>
         <h3>{t("SuperSearch.view")}</h3>

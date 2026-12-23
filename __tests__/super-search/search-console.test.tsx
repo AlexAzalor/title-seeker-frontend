@@ -1,11 +1,5 @@
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SessionProvider } from "next-auth/react";
@@ -21,14 +15,19 @@ import {
 } from "@/components/super-search/console/query";
 import { SearchProvider } from "@/components/super-search/console/search-context";
 import { SearchResults } from "@/components/super-search/results/search-results";
-import { searchMovies } from "@/components/super-search/results/search-movies";
 import type { MoviePreviewOut } from "@/orval_api/model";
 
-vi.mock("@/components/super-search/results/search-movies", () => ({
-  searchMovies: vi.fn(),
-}));
-
 afterEach(cleanup);
+
+function mockScrollIntoView() {
+  const originalScrollIntoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = vi.fn();
+  onTestFinished(() => {
+    if (originalScrollIntoView)
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    else Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+}
 
 const catalog = rankCategories({
   genres: [
@@ -137,13 +136,7 @@ test("the global picker searches beyond the preview and applies an exclusion wit
       >,
     );
   });
-  const originalScrollIntoView = Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView = vi.fn();
-  onTestFinished(() => {
-    if (originalScrollIntoView)
-      Element.prototype.scrollIntoView = originalScrollIntoView;
-    else Reflect.deleteProperty(Element.prototype, "scrollIntoView");
-  });
+  mockScrollIntoView();
   vi.mocked(useRouter).mockReturnValue({
     back: vi.fn(),
     forward: vi.fn(),
@@ -235,34 +228,54 @@ const movie = (key: string): MoviePreviewOut => ({
   main_genre: "",
 });
 
-test("Show more keeps existing movies, deduplicates results and resets on a different query", async () => {
-  vi.mocked(useSearchParams).mockReturnValue(
-    new URLSearchParams("genre=action") as ReturnType<typeof useSearchParams>,
-  );
-  const first = {
-    items: [movie("First"), movie("Second")],
-    page: 1,
-    size: 2,
-    pages: 2,
-    total: 4,
-  };
-  vi.mocked(searchMovies).mockResolvedValue({
-    ...first,
-    page: 2,
-    items: [movie("Second"), movie("Third")],
+test("changing page size resets the page, preserves repeated filters and updates pagination", () => {
+  const replace = vi.fn();
+  vi.mocked(useRouter).mockReturnValue({
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    push: vi.fn(),
+    prefetch: vi.fn(),
+    replace,
   });
-  const results = (genre: string) => (
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <SearchProvider catalog={catalog}>
-        <SearchResults key={genre} initial={first} params={{ genre }} />
-      </SearchProvider>
-    </NextIntlClientProvider>
+  const filters = "exclude_actor=a&exclude_actor=b&sort_order=asc";
+  const results = (size: number, pages: number, total: number, page = 1) => {
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams(`${filters}&size=${size}&page=${page}`) as ReturnType<
+        typeof useSearchParams
+      >,
+    );
+    return (
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <SearchProvider catalog={catalog}>
+          <SearchResults
+            data={{
+              items: [movie(`Result ${size}`)],
+              page,
+              size,
+              pages,
+              total,
+            }}
+          />
+        </SearchProvider>
+      </NextIntlClientProvider>
+    );
+  };
+  const { rerender } = render(results(12, 3, 30, 2));
+  mockScrollIntoView();
+  const menu = screen.getByRole("combobox", { name: "Results per page" });
+  fireEvent.keyDown(menu, { key: "ArrowDown" });
+  fireEvent.click(screen.getByRole("option", { name: "24 per page" }));
+  expect(replace).toHaveBeenCalledWith(`/super-search?${filters}&size=24`, {
+    scroll: false,
+  });
+  rerender(results(24, 2, 30));
+  expect(screen.queryByText("Result 12")).toBeNull();
+  expect(screen.getByText("Result 24")).toBeDefined();
+  expect(screen.queryByRole("button", { name: "3" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "2" }));
+  expect(replace).toHaveBeenLastCalledWith(
+    `/super-search?${filters}&size=24&page=2`,
+    { scroll: false },
   );
-  const { rerender } = render(results("action"));
-  fireEvent.click(screen.getByRole("button", { name: "Show 2 more" }));
-  await waitFor(() => expect(screen.getAllByRole("link")).toHaveLength(3));
-  expect(searchMovies).toHaveBeenCalledWith({ genre: "action", page: "2" });
-  expect(screen.queryByText("Show 2 more")).toBeNull();
-  rerender(results("drama"));
-  expect(screen.queryByText("Third")).toBeNull();
 });

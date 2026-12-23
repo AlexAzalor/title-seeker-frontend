@@ -9,7 +9,20 @@ import {
 } from "@/orval_api/model";
 import { CriteriaEnum } from "@/components/movie/rating/utils";
 
-export const PAGE_SIZES = [9, 12, 24];
+export const DEFAULT_PAGE_SIZE = 12;
+const MAX_PAGE_SIZE = 100;
+export const PAGE_SIZES = [DEFAULT_PAGE_SIZE, 24, 48, 72, 96, MAX_PAGE_SIZE];
+
+/**
+ * Keep valid sizes from shared links in sync with the API and menu.
+ * @example resolvePageSize(120) // 100
+ */
+export function resolvePageSize(size: number | undefined) {
+  return size && Number.isSafeInteger(size) && size > 0
+    ? Math.min(size, MAX_PAGE_SIZE)
+    : DEFAULT_PAGE_SIZE;
+}
+
 export const DEFAULT_SORT = SortBy.rating;
 export const DEFAULT_ORDER = SortOrder.desc;
 export const CRITERIA = Object.values(CriteriaEnum);

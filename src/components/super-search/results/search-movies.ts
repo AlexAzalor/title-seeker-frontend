@@ -7,10 +7,10 @@ import {
   PaginationParamsSchema,
 } from "@/types/search-params-schema";
 import type { SearchParams } from "@/types/general";
-import { DEFAULT_ORDER, DEFAULT_SORT, PAGE_SIZES } from "../console/query";
+import { DEFAULT_ORDER, DEFAULT_SORT, resolvePageSize } from "../console/query";
 
 /**
- * Load a single page for both the initial server render and Show more.
+ * Load the requested page of Super Search results.
  * Only pass known query fields to the API, resolving the user on the server.
  * @example await searchMovies({ genre: "action(10,100)", page: "2" })
  */
@@ -36,7 +36,7 @@ export async function searchMovies(params: Awaited<SearchParams>) {
       exact_match: read("exact_match") === "true",
       inner_exact_match: read("inner_exact_match") === "true",
       page: page && Number.isSafeInteger(page) && page > 0 ? page : 1,
-      size: size && PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0],
+      size: resolvePageSize(size),
       sort_by: sort_by ?? DEFAULT_SORT,
       sort_order: sort_order ?? DEFAULT_ORDER,
       lang,

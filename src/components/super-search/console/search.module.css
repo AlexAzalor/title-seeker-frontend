@@ -1149,7 +1149,7 @@
   overflow-y: auto;
 }
 
-/* The result header stays in view while appended pages scroll. */
+/* The result header stays in view while movies scroll. */
 .resultsHeader {
   flex: none;
   gap: 12px;
@@ -1286,14 +1286,6 @@
 .movies[data-view="list"] strong {
   flex: 1;
 }
-.theme .more {
-  flex: none;
-  height: 34px;
-  min-height: 34px;
-  padding-inline: clamp(26px, 4cqi, 60px);
-  margin-block: 1.6dvh 0.65dvh;
-  font-weight: 600;
-}
 .pages {
   align-items: center;
   gap: clamp(3px, 1cqi, 14px);
@@ -1356,15 +1348,11 @@
 .pending ~ .pending {
   display: none;
 }
-.pending .radar,
-.more .radar {
+.pending .radar {
   color: var(--led);
   width: clamp(72px, 13cqi, 116px);
   height: auto;
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--led) 60%, transparent));
-}
-.more .radar {
-  width: 24px;
 }
 .beam {
   filter: drop-shadow(0 0 3px currentColor);
@@ -1671,9 +1659,6 @@
   .compact .cardText strong {
     font-size: 1rem;
   }
-  .theme .more {
-    margin-block: 8px 2px;
-  }
   .movies[data-view="grid"] strong {
     -webkit-line-clamp: 2;
   }
@@ -1701,10 +1686,6 @@
   }
   .sideBody .search {
     height: 27px;
-  }
-  .theme .more {
-    height: 31px;
-    min-height: 31px;
   }
 }
 @media (max-width: 1023px) {

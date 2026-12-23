@@ -18,11 +18,5 @@ export default async function SuperSearchPage({
   const params = await searchParams;
   if (!hasSearchFilters(params)) return null;
   const [locale, data] = await Promise.all([getLocale(), searchMovies(params)]);
-  return (
-    <SearchResults
-      key={JSON.stringify([locale, params])}
-      initial={data}
-      params={params}
-    />
-  );
+  return <SearchResults key={JSON.stringify([locale, params])} data={data} />;
 }
