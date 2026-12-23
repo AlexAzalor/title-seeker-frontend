@@ -11,6 +11,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { SessionProvider } from "next-auth/react";
 import { SearchConsole } from "@/components/super-search/console/search-console";
 import messages from "../../messages/en.json";
+import { FilterSchema } from "@/types/search-params-schema";
 import { hasSearchFilters } from "@/lib/utils";
 import {
   rankCategories,
@@ -98,12 +99,44 @@ test("switching a genre to excluded removes its children without altering simila
   toggleValue(params, catalog, "genre", "action");
   expect(params.has("exclude_genre")).toBe(false);
   expect(params.getAll("genre")).toContain("action(10,100)");
-  toggleValue(params, catalog, "actor", "actor-key", true);
-  expect(params.has("exclude_actor")).toBe(false);
+});
+
+test("exclusion-only searches preserve repeated keys and can switch back to inclusion", () => {
+  for (const category of [
+    "actor",
+    "director",
+    "character",
+    "shared_universe",
+    "visual_profile",
+  ] as const) {
+    const params = new URLSearchParams();
+    const field = `exclude_${category}`;
+    const key = "name (2020)";
+    toggleValue(params, catalog, category, key, true);
+    expect(hasSearchFilters(Object.fromEntries(params))).toBe(true);
+    expect(FilterSchema.parse(Object.fromEntries(params))).toEqual({
+      [field]: [key],
+    });
+    toggleValue(params, catalog, category, "second", true);
+    expect(FilterSchema.parse({ [field]: params.getAll(field) })).toEqual({
+      [field]: [key, "second"],
+    });
+    toggleValue(params, catalog, category, key);
+    expect(params.get(category)).toBe(key);
+    expect(params.getAll(field)).toEqual(["second"]);
+    clearFilters(params);
+    expect(params.toString()).toBe("");
+  }
 });
 
 test("the global picker searches beyond the preview and applies an exclusion with the user's preferences", async () => {
-  const replace = vi.fn();
+  const replace = vi.fn((url: string) => {
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams(url.split("?")[1]) as ReturnType<
+        typeof useSearchParams
+      >,
+    );
+  });
   const originalScrollIntoView = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = vi.fn();
   onTestFinished(() => {
@@ -127,6 +160,7 @@ test("the global picker searches beyond the preview and applies an exclusion wit
   const keywords = Array.from({ length: 70 }, (_, i) => ({
     key: `word-${i}`,
     name: `Keyword ${i}`,
+    description: `Details for keyword ${i}`,
   }));
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
@@ -140,6 +174,17 @@ test("the global picker searches beyond the preview and applies an exclusion wit
   fireEvent.change(screen.getByRole("combobox"), {
     target: { value: "Keyword 69" },
   });
+  expect(await screen.findByText("Details for keyword 69")).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Grid" }));
+  expect(screen.queryByText("Details for keyword 69")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Description for Keyword 69" }),
+  );
+  expect((await screen.findByRole("tooltip")).textContent).toBe(
+    "Details for keyword 69",
+  );
+  expect(replace).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "View results" })).toBeNull();
   fireEvent.click(
     await screen.findByRole("button", { name: "Exclude · Keyword 69" }),
   );
@@ -147,6 +192,37 @@ test("the global picker searches beyond the preview and applies an exclusion wit
     "/super-search?size=24&sort_order=asc&exclude_keyword=word-69",
     { scroll: false },
   );
+  expect(
+    await screen.findByRole("button", { name: "View results" }),
+  ).toBeDefined();
+  expect(screen.getByDisplayValue("Keyword 69")).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Exclude · Keyword 69" }));
+  expect(replace).toHaveBeenLastCalledWith(
+    "/super-search?size=24&sort_order=asc",
+    { scroll: false },
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Include · Keyword 69" }));
+  fireEvent.change(screen.getByRole("combobox"), {
+    target: { value: "Keyword 68" },
+  });
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Exclude · Keyword 68" }),
+  );
+  expect(replace).toHaveBeenLastCalledWith(
+    expect.stringContaining(
+      "keyword=word-69%2810%2C100%29&exclude_keyword=word-68",
+    ),
+    { scroll: false },
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(replace).toHaveBeenLastCalledWith(
+    "/super-search?size=24&sort_order=asc",
+    { scroll: false },
+  );
+  expect(screen.getByDisplayValue("Keyword 68")).toBeDefined();
+  fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(replace).toHaveBeenCalledTimes(5);
 });
 
 const movie = (key: string): MoviePreviewOut => ({

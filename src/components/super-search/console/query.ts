@@ -63,9 +63,6 @@ const rangeCategories = new Set<FilterEnum>([
 export const supportsRange = (category: FilterEnum) =>
   rangeCategories.has(category);
 
-export const supportsExclusion = (category: FilterEnum) =>
-  Object.hasOwn(FilterSchema.shape, `exclude_${category}`);
-
 export type Selection = {
   param: string;
   value: string;
@@ -110,7 +107,6 @@ export function toggleValue(
   key: string,
   exclude = false,
 ) {
-  if (exclude && !supportsExclusion(category)) return;
   const matches = selections(params, catalog).filter(
     (item) => item.category === category && item.key === key,
   );

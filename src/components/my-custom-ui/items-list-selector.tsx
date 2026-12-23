@@ -39,6 +39,7 @@ type Props<Datum extends ItemFields> = {
   /** Custom rows use the item key as the unique command value. */
   renderItem?: (item: Datum) => ReactNode;
   onSearchChange?: (value: string) => void;
+  inputActions?: ReactNode;
   footer?: ReactNode;
 };
 
@@ -53,6 +54,7 @@ const ItemsSelector = <Datum extends ItemFields>({
   showMovieCount = true,
   renderItem,
   onSearchChange,
+  inputActions,
   footer,
 }: Props<Datum>) => {
   const session = useSession();
@@ -81,6 +83,7 @@ const ItemsSelector = <Datum extends ItemFields>({
         onValueChange={onSearchChange}
         className="h-9"
       />
+      {inputActions}
       <CommandList>
         <CommandEmpty>
           {emptyText ? (

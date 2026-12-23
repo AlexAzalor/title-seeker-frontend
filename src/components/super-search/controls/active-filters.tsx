@@ -47,6 +47,7 @@ function FilterChip({ item }: { item: Selection }) {
     <Button
       variant="ghost"
       className={styles.chip}
+      data-danger
       data-category={category}
       title={title}
       aria-label={t("SuperSearch.remove", { name: title })}
@@ -149,7 +150,7 @@ export function ActiveFilters() {
       <Button
         variant="ghost"
         className={styles.control}
-        data-lit
+        data-danger
         disabled={!active.length}
         onClick={() => change(clearFilters)}
       >

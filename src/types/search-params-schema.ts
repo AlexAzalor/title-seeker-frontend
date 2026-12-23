@@ -36,6 +36,11 @@ export const FilterSchema = z.object({
   exclude_specification: stringOrStringArray.optional(),
   exclude_keyword: stringOrStringArray.optional(),
   exclude_action_time: stringOrStringArray.optional(),
+  exclude_actor: stringOrStringArray.optional(),
+  exclude_director: stringOrStringArray.optional(),
+  exclude_character: stringOrStringArray.optional(),
+  exclude_shared_universe: stringOrStringArray.optional(),
+  exclude_visual_profile: stringOrStringArray.optional(),
 });
 
 export const EnhanceSearchField = z.object({

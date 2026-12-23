@@ -40,17 +40,17 @@ export function Choice({
   );
 }
 
-export function Preferences({ compact = false }: { compact?: boolean }) {
-  const { params, change, view, saveLayout } = useSearch();
+export function ViewSwitcher({
+  view,
+  onChange,
+  compact = false,
+}: {
+  view: "list" | "grid";
+  onChange: (view: "list" | "grid") => void;
+  compact?: boolean;
+}) {
   const t = useTranslations();
-  const sort = params.get("sort_by") ?? DEFAULT_SORT;
-  const order = params.get("sort_order") ?? DEFAULT_ORDER;
-  const size = Number(params.get("size"));
-  const pageSize = PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0];
-  const update = (key: string, value: string) =>
-    change((p) => p.set(key, value));
-  const descending = order === SortOrder.desc;
-  const viewButtons = (
+  return (
     <div className={styles.segments}>
       {(["grid", "list"] as const).map((mode) => {
         const Icon = mode === "grid" ? LayoutGrid : List;
@@ -63,7 +63,8 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
             aria-label={label}
             title={label}
             aria-pressed={mode === view}
-            onClick={() => saveLayout({ view: mode })}
+            onKeyDown={(event) => event.stopPropagation()}
+            onClick={() => onChange(mode)}
           >
             <Icon />
             {!compact && label}
@@ -71,6 +72,25 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
         );
       })}
     </div>
+  );
+}
+
+export function Preferences({ compact = false }: { compact?: boolean }) {
+  const { params, change, view, saveLayout } = useSearch();
+  const t = useTranslations();
+  const sort = params.get("sort_by") ?? DEFAULT_SORT;
+  const order = params.get("sort_order") ?? DEFAULT_ORDER;
+  const size = Number(params.get("size"));
+  const pageSize = PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0];
+  const update = (key: string, value: string) =>
+    change((p) => p.set(key, value));
+  const descending = order === SortOrder.desc;
+  const viewButtons = (
+    <ViewSwitcher
+      view={view}
+      compact={compact}
+      onChange={(mode) => saveLayout({ view: mode })}
+    />
   );
   const sortLabel = t("Other.sorting.sortBy");
   const sortSelect = (

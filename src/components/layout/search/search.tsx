@@ -11,12 +11,8 @@ import {
 } from "@/hooks/use-search-logic";
 import { SearchType } from "@/orval_api/model";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
+import { CenteredModalContent } from "@/components/my-custom-ui/centered-modal/centered-modal";
 import { SearchButton } from "./search-button/search-button";
 import { SuperSearchButton } from "./super-search-button/super-search-button";
 import { SearchTabs } from "./search-tabs";
@@ -33,11 +29,12 @@ export function Search({ posterURL }: Props) {
     <div className="@container flex min-w-0 flex-1 items-center justify-center gap-2 sm:gap-2.5 xl:max-w-93">
       <Dialog>
         <SearchButton label={t("search")} />
-        <DialogContent
+        <CenteredModalContent
           className={styles.dialog}
           overlayClassName="bg-ts-bg-deep/45 backdrop-blur-lg"
           closeLabel={t("close")}
-          aria-describedby={undefined}
+          title={t("search")}
+          titleClassName="sr-only"
           onOpenAutoFocus={(event) => {
             if (window.matchMedia("(max-width: 767px)").matches) {
               event.preventDefault();
@@ -45,9 +42,8 @@ export function Search({ posterURL }: Props) {
             }
           }}
         >
-          <DialogTitle className="sr-only">{t("search")}</DialogTitle>
           <SearchPanel posterURL={posterURL} />
-        </DialogContent>
+        </CenteredModalContent>
       </Dialog>
 
       <SuperSearchButton label={t("superShort")} />
