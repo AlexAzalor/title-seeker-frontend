@@ -16,25 +16,41 @@ import { useSearch } from "../console/search-context";
 import { DEFAULT_PAGE_SIZE } from "../console/query";
 import { Preferences } from "../controls/preferences";
 import styles from "../console/search.module.css";
+import wall from "./poster-wall/poster-wall.module.css";
 
-function MovieCard({ movie }: { movie: MoviePreviewOut }) {
+function MovieCard({
+  movie,
+  isWall,
+}: {
+  movie: MoviePreviewOut;
+  isWall: boolean;
+}) {
   const t = useTranslations();
   const [failed, setFailed] = useState(false);
+  const rating = (
+    <b title={t("Rating.ratingType.my")}>
+      <Star fill={movie.rating ? "currentColor" : "none"} />
+      <span className="sr-only">{t("Rating.ratingType.my")} </span>
+      {movie.rating || "—"}
+    </b>
+  );
   return (
     <Link
-      className={`${styles.movie} ${posterStyles.palette}`}
+      className={`${isWall ? wall.card : styles.movie} ${posterStyles.palette}`}
       style={posterStyle(movie.poster_colors)}
       href={`/movies/${movie.key}#movie`}
       prefetch={false}
     >
-      <span className={`${styles.poster} ${posterStyles.frame}`}>
+      <span
+        className={`${isWall ? wall.poster : styles.poster} ${posterStyles.frame}`}
+      >
         {movie.poster && POSTER_URL && !failed ? (
           <Image
             onError={() => setFailed(true)}
             src={`${POSTER_URL}/posters/${movie.poster}`}
             alt=""
-            width={130}
-            height={180}
+            width={isWall ? 240 : 130}
+            height={isWall ? 360 : 180}
             blurDataURL="/static/blur-image.webp"
             placeholder="blur"
           />
@@ -48,24 +64,27 @@ function MovieCard({ movie }: { movie: MoviePreviewOut }) {
           </span>
         )}
       </span>
-      <div>
-        <strong title={movie.title}>{movie.title}</strong>
-        <span>
-          {movie.release_date ? (
-            <time dateTime={movie.release_date}>
-              {movie.release_date.slice(0, 4)}
-            </time>
-          ) : (
-            t("Other.releaseDateUnknown")
-          )}
-          {movie.duration && <span>{movie.duration}</span>}
-        </span>
-        <b title={t("Rating.ratingType.my")}>
-          <Star fill={movie.rating ? "currentColor" : "none"} />
-          <span className="sr-only">{t("Rating.ratingType.my")} </span>
-          {movie.rating || "—"}
-        </b>
-      </div>
+      {isWall ? (
+        <>
+          <span className="sr-only">{movie.title}</span>
+          {rating}
+        </>
+      ) : (
+        <div>
+          <strong title={movie.title}>{movie.title}</strong>
+          <span>
+            {movie.release_date ? (
+              <time dateTime={movie.release_date}>
+                {movie.release_date.slice(0, 4)}
+              </time>
+            ) : (
+              t("Other.releaseDateUnknown")
+            )}
+            {movie.duration && <span>{movie.duration}</span>}
+          </span>
+          {rating}
+        </div>
+      )}
     </Link>
   );
 }
@@ -94,9 +113,16 @@ export function SearchResults({ data }: { data: PageMoviePreviewOut }) {
       </header>
       <div className={styles.resultsScroll} data-scroll>
         {movies.length ? (
-          <div className={styles.movies} data-view={view}>
+          <div
+            className={view === "posterWall" ? wall.grid : styles.movies}
+            data-view={view}
+          >
             {movies.map((movie) => (
-              <MovieCard movie={movie} key={movie.key} />
+              <MovieCard
+                isWall={view === "posterWall"}
+                movie={movie}
+                key={movie.key}
+              />
             ))}
           </div>
         ) : (

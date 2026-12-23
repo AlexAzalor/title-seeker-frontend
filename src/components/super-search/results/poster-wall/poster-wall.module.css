@@ -1,0 +1,69 @@
+.grid {
+  display: grid;
+  width: 100%;
+  gap: clamp(8px, 1cqi, 14px);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(46%, clamp(10rem, 17cqi, 14rem)), 1fr)
+  );
+  padding: 6px;
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  min-width: 0;
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--poster-primary) 65%, transparent)
+  );
+}
+.card .poster {
+  --poster-radius: 0px;
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    8px 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    0 calc(100% - 8px),
+    0 8px
+  );
+}
+.poster > * {
+  clip-path: inherit;
+}
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card:is(:hover, :focus-visible) {
+  z-index: 1;
+  filter: drop-shadow(0 0 4px var(--light))
+    drop-shadow(0 0 9px var(--poster-primary));
+}
+.card:is(:hover, :focus-visible) .poster {
+  padding: 3px;
+}
+.card b {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  padding: 0.12em 0.55em;
+  border: 1px solid var(--light);
+  border-radius: 0.65em;
+  background: rgb(0 0 0 / 85%);
+  color: white;
+  font-size: clamp(0.85rem, 1.7cqi, 1.15rem);
+}
+.card b svg {
+  width: 1em;
+  height: 1em;
+  color: var(--color-yellow-400);
+}

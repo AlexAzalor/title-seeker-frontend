@@ -155,6 +155,7 @@
     "byId": "ID",
     "view": "View",
     "grid": "Grid",
+    "posterWall": "Poster Wall",
     "list": "List",
     "pages": "Result pages",
     "movies": "Movies",

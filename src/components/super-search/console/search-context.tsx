@@ -15,7 +15,7 @@ import { hasSearchFilters } from "@/lib/utils";
 import type { FilterEnum } from "@/orval_api/model";
 import { categories, selections, type Catalog } from "./query";
 
-type Layout = { order: FilterEnum[]; view: "grid" | "list" };
+type Layout = { order: FilterEnum[]; view: "grid" | "list" | "posterWall" };
 const defaultLayout: Layout = { order: categories, view: "grid" };
 const storageKey = "super-search-layout";
 
@@ -47,7 +47,13 @@ function useSearchState(catalog: Catalog) {
             ...categories,
           ]),
         ];
-        setLayout({ order, view: saved.view === "list" ? "list" : "grid" });
+        setLayout({
+          order,
+          view:
+            saved.view === "list" || saved.view === "posterWall"
+              ? saved.view
+              : "grid",
+        });
       }
     } catch {
       /* Storage may be disabled. */

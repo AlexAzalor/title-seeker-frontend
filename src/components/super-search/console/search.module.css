@@ -1158,6 +1158,7 @@
   font-size: clamp(1.12rem, 3cqi, 1.9rem);
 }
 .toolbar {
+  flex-wrap: wrap;
   display: flex;
   gap: clamp(5px, 1.3cqi, 16px);
   min-width: 0;
@@ -1172,12 +1173,6 @@
 }
 .toolbar .control[role="combobox"] {
   gap: 10px;
-}
-.toolbar .segments {
-  gap: 2px;
-}
-.toolbar .segments .control {
-  padding-inline: clamp(9px, 1.6cqi, 20px);
 }
 .toolbar svg {
   width: 1.2em;
@@ -1453,9 +1448,6 @@
     padding-inline: 5px;
     gap: 3px;
     font-size: 0.8rem;
-  }
-  .toolbar .segments .control {
-    padding-inline: 6px;
   }
   .toolbar .control[role="combobox"] {
     gap: 2px;

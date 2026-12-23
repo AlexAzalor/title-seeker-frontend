@@ -88,11 +88,18 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
   const update = (key: string, value: string) =>
     change((p) => p.set(key, value));
   const descending = order === SortOrder.desc;
-  const viewButtons = (
-    <ViewSwitcher
-      view={view}
-      compact={compact}
-      onChange={(mode) => saveLayout({ view: mode })}
+  const viewSelect = (
+    <Choice
+      label={t("SuperSearch.view")}
+      value={view}
+      options={(["grid", "list", "posterWall"] as const).map((mode) => [
+        mode,
+        t(`SuperSearch.${mode}`),
+      ])}
+      select={(mode) => {
+        if (mode === "grid" || mode === "list" || mode === "posterWall")
+          saveLayout({ view: mode });
+      }}
     />
   );
   const sortLabel = t("Other.sorting.sortBy");
@@ -142,7 +149,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
           <span>{t(descending ? "SuperSearch.desc" : "SuperSearch.asc")}</span>
         </Button>
         {sizeSelect}
-        {viewButtons}
+        {viewSelect}
       </div>
     );
 
@@ -174,7 +181,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
       </section>
       <section>
         <h3>{t("SuperSearch.view")}</h3>
-        {viewButtons}
+        {viewSelect}
       </section>
     </div>
   );
