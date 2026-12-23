@@ -1,3 +1,4 @@
+import { FilterSchema } from "@/types/search-params-schema";
 import { ReadonlyURLSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { extendTailwindMerge } from "tailwind-merge";
@@ -391,23 +392,24 @@ export const cutLongWords = (word: string, maxLength: number) => {
   return word;
 };
 
-// Default parameters that don't constitute actual search filters
-const DEFAULT_PARAMS = new Set(["exact_match", "inner_exact_match", "page"]);
-
 /**
- * Checks if the search parameters contain any actual search filters
- * Excludes pagination, sorting, and matching parameters
+ * Only movie constraints start a search. Matching switches modify how
+ * constraints combine, and sort, page and layout can be set in advance.
+ * @example hasSearchFilters({size: "9", sort_by: "rating"}) // false
  */
 export function hasSearchFilters(
   searchParams: Record<string, string | string[] | undefined>,
 ): boolean {
-  const paramKeys = Object.keys(searchParams);
-
-  // No parameters at all
-  if (paramKeys.length === 0) return false;
-
-  // Check if any parameters are actual search filters (not default params)
-  const hasFilters = paramKeys.some((key) => !DEFAULT_PARAMS.has(key));
-
-  return hasFilters;
+  return [
+    ...Object.keys(FilterSchema.shape),
+    "rating",
+    "duration",
+    "visual_effects",
+    "scare_factor",
+    "humor",
+    "animation_cartoon",
+  ].some((key) => {
+    const value = searchParams[key];
+    return Array.isArray(value) ? value.some(Boolean) : Boolean(value);
+  });
 }

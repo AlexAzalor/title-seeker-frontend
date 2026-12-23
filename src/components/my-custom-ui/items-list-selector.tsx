@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { checkIfAdmin } from "@/proxy";
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/command";
 import { TooltipWrapper } from "@/components/my-custom-ui/tooltip-wrapper";
 
-type ItemFields = {
+export type ItemFields = {
   key: string;
   name: string;
   another_lang_name?: string;
@@ -36,6 +36,10 @@ type Props<Datum extends ItemFields> = {
    * Whether to show the movie count badge next to the item name.
    */
   showMovieCount?: boolean;
+  /** Custom rows use the item key as the unique command value. */
+  renderItem?: (item: Datum) => ReactNode;
+  onSearchChange?: (value: string) => void;
+  footer?: ReactNode;
 };
 
 const ItemsSelector = <Datum extends ItemFields>({
@@ -47,29 +51,36 @@ const ItemsSelector = <Datum extends ItemFields>({
   onExclude,
   excludedKeys,
   showMovieCount = true,
+  renderItem,
+  onSearchChange,
+  footer,
 }: Props<Datum>) => {
   const session = useSession();
   const t = useTranslations("MenuItems");
 
   const isAdmin = checkIfAdmin(session.data?.user.role);
 
-  // Sort items based on selection and name
+  // Keep rows stable while editing, even when the caller filters the item list.
+  const [initialSelection] = useState(checkIconStyle);
   const sortedItems = useMemo(() => {
     return [...items].sort((a, b) => {
-      const aSelected = checkIconStyle.includes(a.key);
-      const bSelected = checkIconStyle.includes(b.key);
+      const aSelected = initialSelection.includes(a.key);
+      const bSelected = initialSelection.includes(b.key);
 
       if (aSelected && !bSelected) return -1;
       if (!aSelected && bSelected) return 1;
 
       return 0;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [items, initialSelection]);
 
   return (
     <>
-      <CommandInput placeholder={t("search")} className="h-9" />
+      <CommandInput
+        placeholder={t("search")}
+        onValueChange={onSearchChange}
+        className="h-9"
+      />
       <CommandList>
         <CommandEmpty>
           {emptyText ? (
@@ -90,6 +101,17 @@ const ItemsSelector = <Datum extends ItemFields>({
         <CommandGroup className="text-left">
           {/* need switch lang to search items */}
           {sortedItems.map((item) => {
+            if (renderItem) {
+              return (
+                <CommandItem
+                  key={item.key}
+                  value={item.key}
+                  onSelect={() => onSelect(item)}
+                >
+                  {renderItem(item)}
+                </CommandItem>
+              );
+            }
             const value = item.another_lang_name
               ? item.name + " " + item.another_lang_name
               : item.name;
@@ -151,6 +173,7 @@ const ItemsSelector = <Datum extends ItemFields>({
             );
           })}
         </CommandGroup>
+        {footer}
       </CommandList>
     </>
   );

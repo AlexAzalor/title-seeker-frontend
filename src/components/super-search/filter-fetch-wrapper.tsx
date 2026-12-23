@@ -1,110 +1,14 @@
-import { getLocale } from "next-intl/server";
-import { backendURL } from "@/lib/constants";
-
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
-import { SelectedFilters } from "@/components/super-search/top-panel/selected-filters";
-import { EnhanceSearch } from "@/components/super-search/right-side/enhance-search";
-import { FilterList } from "@/components/super-search/left-side/filter-list";
-
-import { getMovies } from "@/orval_api/movies/movies";
-import { Language } from "@/orval_api/model";
 import type { PropsWithChildren } from "react";
+import { fetchSettings } from "@/app/(app)/services/global-api";
+import { getMovies } from "@/orval_api/movies/movies";
+import { SearchConsole } from "./console/search-console";
+import { rankCategories } from "./console/query";
 
 export const FilterFetchWrapper = async ({ children }: PropsWithChildren) => {
-  const locale = await getLocale();
-  const lang = Language[locale as keyof typeof Language];
-
-  const { aPIGetMovieFilters } = getMovies();
-
-  const {
-    data: {
-      genres,
-      subgenres,
-      specifications,
-      keywords,
-      action_times,
-      actors,
-      directors,
-      characters,
-      shared_universes,
-      visual_profile_categories,
-    },
-  } = await aPIGetMovieFilters({ lang }, backendURL);
+  const { lang, backendURL } = await fetchSettings();
+  const { data } = await getMovies().aPIGetMovieFilters({ lang }, backendURL);
 
   return (
-    <div className="Filter-Fetch-Wrapper h-screen w-full">
-      <ResizablePanelGroup
-        direction="vertical"
-        className="rounded-lg p-4"
-        autoSaveId="super-search"
-      >
-        <SelectedFilters
-          genres={genres}
-          subgenres={subgenres}
-          specifications={specifications}
-          keywords={keywords}
-          action_times={action_times}
-          actors={actors}
-          directors={directors}
-          characters={characters}
-          shared_universes={shared_universes}
-          visual_profile_categories={visual_profile_categories}
-        >
-          <ResizablePanel defaultSize={50} className="">
-            <ResizablePanelGroup
-              direction="horizontal"
-              className="dark:border-dark-border"
-              autoSaveId="super-search-body"
-            >
-              <ResizablePanel
-                defaultSize={25}
-                className="hidden justify-center p-2 lg:flex"
-              >
-                <FilterList
-                  {...{
-                    genres,
-                    specifications,
-                    keywords,
-                    action_times,
-                    actors,
-                    directors,
-                    characters,
-                    shared_universes,
-                    visual_profile_categories,
-                  }}
-                />
-              </ResizablePanel>
-
-              <ResizableHandle
-                withHandle
-                className="dark:bg-dark-border hidden lg:flex"
-              />
-
-              <ResizablePanel defaultSize={52}>
-                <div className="custom-scrollbar h-full overflow-y-auto">
-                  {children}
-                </div>
-              </ResizablePanel>
-
-              <ResizableHandle
-                withHandle
-                className="dark:bg-dark-border hidden lg:flex"
-              />
-
-              <ResizablePanel
-                defaultSize={25}
-                className="hidden justify-center lg:flex"
-              >
-                <EnhanceSearch />
-              </ResizablePanel>
-            </ResizablePanelGroup>
-          </ResizablePanel>
-        </SelectedFilters>
-      </ResizablePanelGroup>
-    </div>
+    <SearchConsole catalog={rankCategories(data)}>{children}</SearchConsole>
   );
 };
