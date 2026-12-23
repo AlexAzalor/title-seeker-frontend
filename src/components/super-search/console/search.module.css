@@ -535,7 +535,6 @@
 
 .card:hover,
 .card:focus-within,
-.movie:hover,
 .card[data-target="true"] {
   --line: 2px;
   --tint: color-mix(in srgb, var(--accent) 28%, transparent);
@@ -1195,25 +1194,37 @@
   width: 100%;
   display: grid;
   gap: clamp(8px, 1.25dvh, 17px) clamp(8px, 1.4cqi, 20px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.movies[data-view="grid"] {
+  /* Fit tracks to the resizable feed, keeping a sparse last page at the same card width. */
+  --card-min: clamp(15rem, 16cqi, 19.5rem);
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--card-min)), 1fr)
+  );
 }
 .movie {
-  --rim: var(--ts-highlight);
+  --rim: var(--poster-primary);
   --edge: var(--ts-border-strong);
-  --line: 1px;
-  --tint: color-mix(in srgb, var(--ts-cyan) 7%, transparent);
+  --line: 2px;
+  --tint: color-mix(in srgb, var(--rim) 9%, transparent);
+  box-shadow:
+    inset 0 0 8px color-mix(in srgb, var(--rim) 58%, transparent),
+    inset 0 0 20px var(--tint);
   padding: clamp(5px, 0.83cqi, 10px);
   gap: clamp(9px, 1.44cqi, 20px);
-  height: clamp(104px, calc((100cqh - 118px) / 3), 212px);
   color: var(--ink);
   text-decoration: none;
+}
+.movie::before {
+  background: var(--rim);
+}
+.movie:hover {
+  --tint: color-mix(in srgb, var(--rim) 28%, transparent);
 }
 .movie .poster {
   --poster-radius: 6px;
   min-width: 0;
-  height: 100%;
-  width: 44%;
-  max-width: 150px;
 }
 .poster img,
 .noPoster {
@@ -1269,6 +1280,54 @@
   height: 1em;
   color: var(--ts-warning);
 }
+.movies[data-view="grid"] .movie {
+  container-type: inline-size;
+  gap: clamp(10px, 1cqi, 16px);
+}
+.movies[data-view="grid"] .poster {
+  flex: none;
+  width: min(36%, 8rem);
+  aspect-ratio: 2 / 3;
+}
+/* Keep image dimensions from resizing the poster or shifting the title on load. */
+.movies[data-view="grid"] .poster > :is(img, .noPoster) {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+}
+.movies[data-view="grid"] .movie > div {
+  align-self: stretch;
+  gap: clamp(4px, 2cqi, 8px);
+  padding-block: 2cqi;
+  font-size: clamp(0.83rem, 4.9cqi, 1.1rem);
+  overflow-wrap: anywhere;
+}
+.movies[data-view="grid"] strong {
+  font-size: clamp(1rem, 6.6cqi, 1.5rem);
+  line-height: 1.12;
+}
+.movies[data-view="grid"] .movie div > span {
+  margin-top: auto;
+}
+@container feed (width < 32rem) {
+  .movies[data-view="grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .movies[data-view="grid"] .movie {
+    flex-direction: column;
+  }
+  .movies[data-view="grid"] .poster {
+    width: min(90%, 10rem);
+    aspect-ratio: 3 / 4;
+  }
+  .movies[data-view="grid"] .movie > div {
+    padding: 0 4px 6px;
+  }
+  .movies[data-view="grid"] strong {
+    -webkit-line-clamp: 2;
+  }
+}
 .movies[data-view="list"] {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1276,6 +1335,7 @@
   height: 92px;
 }
 .movies[data-view="list"] .poster {
+  height: 100%;
   width: 55px;
 }
 .movies[data-view="list"] .movie > div {
@@ -1365,14 +1425,6 @@
     padding-inline: 8px;
   }
 }
-@container center (width < 615px) {
-  .movies {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .movie {
-    height: 142px;
-  }
-}
 @container center (width < 545px) {
   .resultsHeader {
     flex-direction: column;
@@ -1407,27 +1459,6 @@
   }
   .toolbar .control[role="combobox"] {
     gap: 2px;
-  }
-  .movies[data-view="grid"] .movie {
-    flex-direction: column;
-    height: auto;
-    align-items: stretch;
-  }
-  .movies[data-view="grid"] .poster {
-    width: 100%;
-    height: auto;
-    max-width: none;
-    aspect-ratio: 3/4;
-  }
-  .movies[data-view="grid"] .movie > div {
-    padding: 0 4px 6px;
-    gap: 4px;
-  }
-  .movies[data-view="grid"] strong {
-    -webkit-line-clamp: 2;
-  }
-  .movies[data-view="grid"] .movie b {
-    font-size: 0.9rem;
   }
 }
 
@@ -1658,12 +1689,6 @@
   }
   .compact .cardText strong {
     font-size: 1rem;
-  }
-  .movies[data-view="grid"] strong {
-    -webkit-line-clamp: 2;
-  }
-  .movie > div {
-    gap: 4px;
   }
   .sideBody .search {
     height: 29px;

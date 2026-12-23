@@ -22,14 +22,12 @@ function MovieCard({ movie }: { movie: MoviePreviewOut }) {
   const [failed, setFailed] = useState(false);
   return (
     <Link
-      className={styles.movie}
+      className={`${styles.movie} ${posterStyles.palette}`}
+      style={posterStyle(movie.poster_colors)}
       href={`/movies/${movie.key}#movie`}
       prefetch={false}
     >
-      <span
-        className={`${styles.poster} ${posterStyles.palette} ${posterStyles.frame}`}
-        style={posterStyle(movie.poster_colors)}
-      >
+      <span className={`${styles.poster} ${posterStyles.frame}`}>
         {movie.poster && POSTER_URL && !failed ? (
           <Image
             onError={() => setFailed(true)}
