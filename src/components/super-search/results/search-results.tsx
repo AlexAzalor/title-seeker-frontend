@@ -104,7 +104,7 @@ export function SearchResults({
   const page = data.page ?? 1;
   const size = data.size ?? DEFAULT_PAGE_SIZE;
   const total = data.total ?? movies.length;
-  const pages = data.pages ?? Math.ceil(total / size);
+  const pages = Math.max(1, data.pages ?? Math.ceil(total / size));
   function navigate(value: number) {
     if (value !== page) change((next) => next.set("page", String(value)));
   }
@@ -142,47 +142,42 @@ export function SearchResults({
             <p>{t("SuperSearch.broaden")}</p>
           </div>
         )}
-        {pages > 1 && (
-          <Pagination
-            className={styles.pages}
-            aria-label={t("SuperSearch.pages")}
-          >
-            <Button
-              variant="ghost"
-              disabled={page <= 1 || pending}
-              aria-label={t("Other.paginationPrev")}
-              onClick={() => navigate(page - 1)}
-            >
-              <ChevronLeft />
-              <span>{t("Other.paginationPrev")}</span>
-            </Button>
-            {getVisiblePages(page, pages).map((value, i) =>
-              typeof value === "number" ? (
-                <Button
-                  variant="ghost"
-                  key={value}
-                  aria-current={page === value ? "page" : undefined}
-                  disabled={pending}
-                  onClick={() => navigate(value)}
-                >
-                  {value}
-                </Button>
-              ) : (
-                <span key={`gap${i}`}>…</span>
-              ),
-            )}
-            <Button
-              variant="ghost"
-              disabled={page >= pages || pending}
-              aria-label={t("Other.paginationNext")}
-              onClick={() => navigate(page + 1)}
-            >
-              <span>{t("Other.paginationNext")}</span>
-              <ChevronRight />
-            </Button>
-          </Pagination>
-        )}
       </div>
+      <Pagination className={styles.pages} aria-label={t("SuperSearch.pages")}>
+        <Button
+          variant="ghost"
+          disabled={page <= 1 || pending}
+          aria-label={t("Other.paginationPrev")}
+          onClick={() => navigate(page - 1)}
+        >
+          <ChevronLeft />
+          <span>{t("Other.paginationPrev")}</span>
+        </Button>
+        {getVisiblePages(page, pages).map((value, i) =>
+          typeof value === "number" ? (
+            <Button
+              variant="ghost"
+              key={value}
+              aria-current={page === value ? "page" : undefined}
+              disabled={pending || pages === 1}
+              onClick={() => navigate(value)}
+            >
+              {value}
+            </Button>
+          ) : (
+            <span key={`gap${i}`}>…</span>
+          ),
+        )}
+        <Button
+          variant="ghost"
+          disabled={page >= pages || pending}
+          aria-label={t("Other.paginationNext")}
+          onClick={() => navigate(page + 1)}
+        >
+          <span>{t("Other.paginationNext")}</span>
+          <ChevronRight />
+        </Button>
+      </Pagination>
     </>
   );
 }

@@ -1342,6 +1342,7 @@
   flex: 1;
 }
 .pages {
+  flex-shrink: 0;
   align-items: center;
   gap: clamp(3px, 1cqi, 14px);
   padding-block: 4px;

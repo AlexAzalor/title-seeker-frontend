@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -23,6 +23,7 @@ import { parseMovieDuration } from "@/lib/movie-duration";
 import type { SuperSearchMovieOut } from "@/orval_api/model";
 import { useSearch } from "../../console/search-context";
 import { DEFAULT_ORDER, supportsRange } from "../../console/query";
+import { ColumnNavigation } from "./column-navigation";
 import styles from "./comparison-table.module.css";
 
 function Thumbnail({ poster }: { poster: string }) {
@@ -47,6 +48,11 @@ function Thumbnail({ poster }: { poster: string }) {
  */
 export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
   const t = useTranslations();
+  const viewport = useRef<HTMLDivElement>(null);
+  // A new page or sort starts at the first row, keeping the same columns in view.
+  useEffect(() => {
+    viewport.current?.scrollTo?.({ top: 0, behavior: "instant" });
+  }, [movies]);
   const {
     params,
     active: selections,
@@ -98,7 +104,13 @@ export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
     });
   }
   return (
-    <div className={styles.scroll}>
+    <div
+      ref={viewport}
+      className={styles.scroll}
+      role="region"
+      tabIndex={0}
+      aria-label={t("SuperSearch.comparison")}
+    >
       <table
         className={styles.table}
         aria-label={t("SuperSearch.comparison")}
@@ -122,17 +134,22 @@ export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
                     active ? (desc ? "descending" : "ascending") : undefined
                   }
                 >
-                  <Button
-                    variant="ghost"
-                    title={label}
-                    aria-label={label}
-                    className={matches.has(key) ? styles.match : undefined}
-                    disabled={pending}
-                    onClick={() => sortColumn(key)}
-                  >
-                    <span className="truncate">{labels[key]}</span>
-                    <Icon />
-                  </Button>
+                  <div className={styles.heading}>
+                    <Button
+                      variant="ghost"
+                      title={label}
+                      aria-label={label}
+                      className={matches.has(key) ? styles.match : undefined}
+                      disabled={pending}
+                      onClick={() => sortColumn(key)}
+                    >
+                      <span className="truncate">{labels[key]}</span>
+                      <Icon />
+                    </Button>
+                    {key === "title" && (
+                      <ColumnNavigation viewport={viewport} />
+                    )}
+                  </div>
                 </th>
               );
             })}
@@ -225,7 +242,16 @@ export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
                     </td>
                   );
                 })}
-                <td />
+                <td>
+                  {/* The sticky title cell clips its hit area to the pinned column. */}
+                  <Link
+                    className={styles.rowLink}
+                    href={`/movies/${movie.key}#movie`}
+                    prefetch={false}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  />
+                </td>
               </tr>
             );
           })}

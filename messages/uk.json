@@ -162,6 +162,8 @@
     "year": "Рік",
     "columns": "Вибрати стовпці",
     "filterMatch": "Відповідає фільтру «{filter}»",
+    "previousColumn": "Попередній стовпець",
+    "nextColumn": "Наступний стовпець",
     "sortColumn": "Сортувати за стовпцем «{column}»",
     "posterWall": "Стіна постерів",
     "list": "Список",

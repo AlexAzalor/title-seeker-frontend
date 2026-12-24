@@ -161,6 +161,8 @@
     "year": "Year",
     "columns": "Choose columns",
     "filterMatch": "Matches {filter}",
+    "previousColumn": "Previous column",
+    "nextColumn": "Next column",
     "sortColumn": "Sort by {column}",
     "posterWall": "Poster Wall",
     "list": "List",
