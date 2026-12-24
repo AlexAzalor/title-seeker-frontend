@@ -7,15 +7,22 @@ import {
   useMemo,
   useOptimistic,
   useState,
+  useRef,
   useTransition,
   type PropsWithChildren,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { hasSearchFilters } from "@/lib/utils";
 import type { FilterEnum } from "@/orval_api/model";
-import { categories, selections, type Catalog } from "./query";
+import { categories, selections, validSortFilter, type Catalog } from "./query";
 
-type Layout = { order: FilterEnum[]; view: "grid" | "list" | "posterWall" };
+export const resultViews = [
+  "grid",
+  "list",
+  "posterWall",
+  "comparison",
+] as const;
+type Layout = { order: FilterEnum[]; view: (typeof resultViews)[number] };
 const defaultLayout: Layout = { order: categories, view: "grid" };
 const storageKey = "super-search-layout";
 
@@ -33,9 +40,13 @@ function useSearchState(catalog: Catalog) {
   const active = useMemo(() => selections(params, catalog), [params, catalog]);
   const results = hasSearchFilters(Object.fromEntries(params));
   const [picker, setPicker] = useState<FilterEnum | "all" | null>(null);
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
   const [layout, setLayout] = useState(defaultLayout);
 
+  const restored = useRef(false);
   useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
     try {
       const saved: Layout | null = JSON.parse(
         localStorage.getItem(storageKey) ?? "null",
@@ -47,20 +58,35 @@ function useSearchState(catalog: Catalog) {
             ...categories,
           ]),
         ];
+        if (saved.view === "comparison" && !current.has("comparison")) {
+          const next = new URLSearchParams(current.toString());
+          next.set("comparison", "true");
+          router.replace(`/super-search?${next}`, { scroll: false });
+        }
         setLayout({
           order,
-          view:
-            saved.view === "list" || saved.view === "posterWall"
-              ? saved.view
-              : "grid",
+          view: resultViews.includes(saved.view) ? saved.view : "grid",
         });
       }
     } catch {
       /* Storage may be disabled. */
     }
-  }, []);
+  }, [current, router]);
 
   function saveLayout(patch: Partial<Layout>) {
+    if (
+      patch.view &&
+      (patch.view === "comparison") !== (params.get("comparison") === "true")
+    ) {
+      change((next) => {
+        if (patch.view === "comparison") next.set("comparison", "true");
+        else {
+          next.delete("comparison");
+          if (["title", "duration"].includes(next.get("sort_by") ?? ""))
+            next.delete("sort_by");
+        }
+      });
+    }
     const next = { ...layout, ...patch };
     setLayout(next);
     try {
@@ -74,6 +100,14 @@ function useSearchState(catalog: Catalog) {
     const next = new URLSearchParams(params);
     next.delete("page");
     edit(next);
+    if (next.get("sort_by") !== "percentage_match") next.delete("sort_filter");
+    else if (
+      next.get("comparison") !== "true" ||
+      !validSortFilter(next.get("sort_filter"), (key) => next.getAll(key))
+    ) {
+      next.delete("sort_filter");
+      next.delete("sort_by");
+    }
     const search = next.toString();
     if (search === query) return;
     startTransition(() => {
@@ -94,6 +128,14 @@ function useSearchState(catalog: Catalog) {
     picker,
     setPicker,
     ...layout,
+    view:
+      params.get("comparison") === "true"
+        ? ("comparison" as const)
+        : layout.view === "comparison"
+          ? ("grid" as const)
+          : layout.view,
+    hiddenColumns,
+    setHiddenColumns,
     saveLayout,
   };
 }

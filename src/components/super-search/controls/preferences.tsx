@@ -14,8 +14,9 @@ import {
   DEFAULT_SORT,
   PAGE_SIZES,
   resolvePageSize,
+  supportsRange,
 } from "../console/query";
-import { useSearch } from "../console/search-context";
+import { resultViews, useSearch } from "../console/search-context";
 import styles from "../console/search.module.css";
 
 export function Choice({
@@ -81,7 +82,7 @@ export function ViewSwitcher({
 }
 
 export function Preferences({ compact = false }: { compact?: boolean }) {
-  const { params, change, view, saveLayout } = useSearch();
+  const { params, change, view, saveLayout, active } = useSearch();
   const t = useTranslations();
   const sort = params.get("sort_by") ?? DEFAULT_SORT;
   const order = params.get("sort_order") ?? DEFAULT_ORDER;
@@ -92,27 +93,44 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
     <Choice
       label={t("SuperSearch.view")}
       value={view}
-      options={(["grid", "list", "posterWall"] as const).map((mode) => [
-        mode,
-        t(`SuperSearch.${mode}`),
-      ])}
+      options={resultViews.map((mode) => [mode, t(`SuperSearch.${mode}`)])}
       select={(mode) => {
-        if (mode === "grid" || mode === "list" || mode === "posterWall")
-          saveLayout({ view: mode });
+        const selected = resultViews.find((value) => value === mode);
+        if (selected) saveLayout({ view: selected });
       }}
     />
   );
   const sortLabel = t("Other.sorting.sortBy");
+  const extraSorts: [string, string][] = [];
+  if (view === "comparison") {
+    extraSorts.push(
+      ["title", t("SuperSearch.movieTitle")],
+      ["duration", t("SuperSearch.runtime")],
+    );
+    const selected = active.find(
+      (item) =>
+        item.category &&
+        !item.excluded &&
+        `${item.category}:${item.key}` === params.get("sort_filter"),
+    );
+    if (sort === "percentage_match" && selected?.category)
+      extraSorts.push([
+        sort,
+        supportsRange(selected.category) ? selected.name + " %" : selected.name,
+      ]);
+  }
   const sortSelect = (
     <Choice
       value={sort}
       label={sortLabel}
       select={(v) => update("sort_by", v)}
       options={[
-        [SortBy.rating, t("Other.sorting.rating")],
+        [SortBy.rating, t("SuperSearch.averageRating")],
+        ["my_rating", t("Rating.ratingType.my")],
         [SortBy.ratings_count, t("Other.sorting.ratingsCount")],
         [SortBy.release_date, t("Other.sorting.releaseDate")],
         [SortBy.id, t("SuperSearch.byId")],
+        ...extraSorts,
         [SortBy.random, t("Other.sorting.random")],
       ]}
     />

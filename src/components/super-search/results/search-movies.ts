@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+import { APISuperSearchMoviesSortBy } from "@/orval_api/model";
 import { fetchSettings, getSession } from "@/app/(app)/services/global-api";
 import { getMovies } from "@/orval_api/movies/movies";
 import {
@@ -7,7 +9,16 @@ import {
   PaginationParamsSchema,
 } from "@/types/search-params-schema";
 import type { SearchParams } from "@/types/general";
-import { DEFAULT_ORDER, DEFAULT_SORT, resolvePageSize } from "../console/query";
+import {
+  DEFAULT_ORDER,
+  DEFAULT_SORT,
+  resolvePageSize,
+  validSortFilter,
+} from "../console/query";
+
+const searchPagination = PaginationParamsSchema.extend({
+  sort_by: z.nativeEnum(APISuperSearchMoviesSortBy).optional(),
+});
 
 /**
  * Load the requested page of Super Search results.
@@ -20,10 +31,17 @@ export async function searchMovies(params: Awaited<SearchParams>) {
     getSession(),
   ]);
   const filters = FilterSchema.parse(params);
-  const { page, size, sort_by, sort_order } =
-    PaginationParamsSchema.parse(params);
+  const { page, size, sort_by, sort_order } = searchPagination.parse(params);
   const read = (name: string) =>
     typeof params[name] === "string" ? params[name] : undefined;
+  const comparison = read("comparison") === "true";
+  const filter = read("sort_filter");
+  const sortFilter =
+    comparison &&
+    sort_by === "percentage_match" &&
+    validSortFilter(filter, (category) => filters[category] ?? [])
+      ? filter
+      : undefined;
   const { data } = await getMovies().aPISuperSearchMovies(
     {
       ...filters,
@@ -37,7 +55,12 @@ export async function searchMovies(params: Awaited<SearchParams>) {
       inner_exact_match: read("inner_exact_match") === "true",
       page: page && Number.isSafeInteger(page) && page > 0 ? page : 1,
       size: resolvePageSize(size),
-      sort_by: sort_by ?? DEFAULT_SORT,
+      ...(comparison && { comparison }),
+      ...(sortFilter && { sort_filter: sortFilter }),
+      sort_by:
+        sort_by === "percentage_match" && !sortFilter
+          ? DEFAULT_SORT
+          : (sort_by ?? DEFAULT_SORT),
       sort_order: sort_order ?? DEFAULT_ORDER,
       lang,
       user_uuid: user?.uuid,

@@ -15,7 +15,7 @@ import {
 } from "@/components/super-search/console/query";
 import { SearchProvider } from "@/components/super-search/console/search-context";
 import { SearchResults } from "@/components/super-search/results/search-results";
-import type { MoviePreviewOut } from "@/orval_api/model";
+import type { SuperSearchMovieOut } from "@/orval_api/model";
 
 afterEach(cleanup);
 
@@ -218,13 +218,14 @@ test("the global picker searches beyond the preview and applies an exclusion wit
   expect(replace).toHaveBeenCalledTimes(5);
 });
 
-const movie = (key: string): MoviePreviewOut => ({
+const movie = (key: string): SuperSearchMovieOut => ({
   key,
   title: key,
   poster: "",
   release_date: "2024-01-01",
   duration: "108m",
-  rating: 7,
+  average_rating: 7.8,
+  my_rating: 9,
   main_genre: "",
 });
 
@@ -278,4 +279,84 @@ test("changing page size resets the page, preserves repeated filters and updates
     `/super-search?${filters}&size=24&page=2`,
     { scroll: false },
   );
+});
+
+test("comparison renders a full page and sorts selected percentage columns on the server", () => {
+  const replace = vi.fn();
+  vi.mocked(useRouter).mockReturnValue({
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    push: vi.fn(),
+    prefetch: vi.fn(),
+    replace,
+  });
+  mockScrollIntoView();
+  onTestFinished(() => {
+    localStorage.removeItem("super-search-layout");
+  });
+  const params = new URLSearchParams(
+    "comparison=true&actor=morgan-freeman&genre=action(10,100)&genre=drama(10,100)&exclude_actor=a&rating=1,10&size=12&page=2&sort_by=percentage_match&sort_filter=genre:action&sort_order=desc",
+  );
+  vi.mocked(useSearchParams).mockReturnValue(
+    params as ReturnType<typeof useSearchParams>,
+  );
+  const items = Array.from({ length: 12 }, (_, i) => ({
+    ...movie(`Film ${i}`),
+    percentage_match: {
+      "genre:action": i ? 80 : 0,
+      "genre:drama": i ? 60 : 100,
+      "actor:morgan-freeman": i ? null : 100,
+    },
+  }));
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <SearchProvider catalog={catalog}>
+        <SearchResults
+          data={{ items, page: 2, size: 12, pages: 2, total: 24 }}
+        />
+      </SearchProvider>
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getAllByRole("link")).toHaveLength(12);
+  expect(screen.getByText("0%")).toBeDefined();
+  expect(screen.getByText("100%")).toBeDefined();
+  expect(screen.getAllByText("—")).toHaveLength(11);
+  expect(
+    screen.getByRole("img", { name: "Matches morgan-freeman" }),
+  ).toBeDefined();
+  expect(screen.getAllByRole("columnheader")).toHaveLength(9);
+  expect(screen.getAllByText("7.8")).toHaveLength(12);
+  expect(screen.getAllByText("9")).toHaveLength(12);
+  fireEvent.click(screen.getByRole("button", { name: "Sort by My Rating" }));
+  expect(
+    new URL(replace.mock.lastCall?.[0], "https://example.com").searchParams.get(
+      "sort_by",
+    ),
+  ).toBe("my_rating");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Sort by morgan-freeman" }),
+  );
+  expect(
+    new URL(replace.mock.lastCall?.[0], "https://example.com").searchParams.get(
+      "sort_filter",
+    ),
+  ).toBe("actor:morgan-freeman");
+  fireEvent.click(screen.getByRole("button", { name: "Sort by Action" }));
+  const expected = new URLSearchParams(params);
+  expected.delete("page");
+  expected.set("sort_order", "asc");
+  expect(replace).toHaveBeenCalledWith(`/super-search?${expected}`, {
+    scroll: false,
+  });
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "View" }), {
+    key: "ArrowDown",
+  });
+  fireEvent.click(screen.getByRole("option", { name: "Grid" }));
+  const next = new URL(replace.mock.lastCall?.[0], "https://example.com")
+    .searchParams;
+  expect(next.has("comparison")).toBe(false);
+  expect(next.has("sort_filter")).toBe(false);
+  expect(next.has("sort_by")).toBe(false);
+  expect(next.getAll("genre")).toEqual(params.getAll("genre"));
 });

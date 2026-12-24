@@ -18,5 +18,15 @@ export default async function SuperSearchPage({
   const params = await searchParams;
   if (!hasSearchFilters(params)) return null;
   const [locale, data] = await Promise.all([getLocale(), searchMovies(params)]);
-  return <SearchResults key={JSON.stringify([locale, params])} data={data} />;
+  // Keep the comparison scroller mounted when sorting resets the page.
+  const resultKey = { ...params };
+  if (params.comparison === "true") {
+    delete resultKey.sort_by;
+    delete resultKey.sort_filter;
+    delete resultKey.sort_order;
+    delete resultKey.page;
+  }
+  return (
+    <SearchResults key={JSON.stringify([locale, resultKey])} data={data} />
+  );
 }

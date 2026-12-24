@@ -11,27 +11,31 @@ import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { POSTER_URL } from "@/lib/constants";
 import { getVisiblePages } from "@/lib/utils";
-import type { PageMoviePreviewOut, MoviePreviewOut } from "@/orval_api/model";
+import type {
+  PageSuperSearchMovieOutCustomized,
+  SuperSearchMovieOut,
+} from "@/orval_api/model";
 import { useSearch } from "../console/search-context";
 import { DEFAULT_PAGE_SIZE } from "../console/query";
 import { Preferences } from "../controls/preferences";
 import styles from "../console/search.module.css";
+import { ComparisonTable } from "./comparison-table/comparison-table";
 import wall from "./poster-wall/poster-wall.module.css";
 
 function MovieCard({
   movie,
   isWall,
 }: {
-  movie: MoviePreviewOut;
+  movie: SuperSearchMovieOut;
   isWall: boolean;
 }) {
   const t = useTranslations();
   const [failed, setFailed] = useState(false);
   const rating = (
     <b title={t("Rating.ratingType.my")}>
-      <Star fill={movie.rating ? "currentColor" : "none"} />
+      <Star fill={movie.my_rating != null ? "currentColor" : "none"} />
       <span className="sr-only">{t("Rating.ratingType.my")} </span>
-      {movie.rating || "—"}
+      {movie.my_rating ?? "—"}
     </b>
   );
   return (
@@ -89,7 +93,11 @@ function MovieCard({
   );
 }
 
-export function SearchResults({ data }: { data: PageMoviePreviewOut }) {
+export function SearchResults({
+  data,
+}: {
+  data: PageSuperSearchMovieOutCustomized;
+}) {
   const { view, change, pending } = useSearch();
   const t = useTranslations();
   const movies = data.items;
@@ -112,7 +120,9 @@ export function SearchResults({ data }: { data: PageMoviePreviewOut }) {
         <Preferences compact />
       </header>
       <div className={styles.resultsScroll} data-scroll>
-        {movies.length ? (
+        {movies.length && view === "comparison" ? (
+          <ComparisonTable movies={movies} />
+        ) : movies.length ? (
           <div
             className={view === "posterWall" ? wall.grid : styles.movies}
             data-view={view}

@@ -158,3 +158,24 @@ export function clearFilters(params: URLSearchParams) {
   ])
     params.delete(name);
 }
+
+/**
+ * A percentage sort must target a currently included named filter.
+ * Strip range suffixes only on categories that support them.
+ * @example validSortFilter("genre:action", key => params.getAll(key))
+ */
+export function validSortFilter(
+  id: string | null | undefined,
+  values: (category: FilterEnum) => string[],
+) {
+  return categories.some(
+    (category) =>
+      id?.startsWith(category + ":") &&
+      values(category).some(
+        (value) =>
+          value &&
+          id ===
+            `${category}:${supportsRange(category) ? extractWord(value) : value}`,
+      ),
+  );
+}

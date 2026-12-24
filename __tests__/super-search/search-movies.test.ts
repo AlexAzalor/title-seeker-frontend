@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { DEFAULT_PAGE_SIZE } from "@/components/super-search/console/query";
 import { searchMovies } from "@/components/super-search/results/search-movies";
 
 const request = vi.hoisted(() => vi.fn());
@@ -16,7 +17,8 @@ test("Super Search sends dynamic page sizes and repeated exclusions to the API",
   request.mockResolvedValue({ data: { items: [], pages: 2 } });
 
   for (const [size, expected] of [
-    [undefined, 12],
+    [undefined, DEFAULT_PAGE_SIZE],
+    ["12", 12],
     ["36", 36],
     ["120", 100],
   ] as const) {
@@ -26,4 +28,25 @@ test("Super Search sends dynamic page sizes and repeated exclusions to the API",
       expect.objectContaining({ paramsSerializer: { indexes: null } }),
     );
   }
+});
+
+test("comparison forwards valid filter sorts and drops stale identifiers", async () => {
+  request.mockResolvedValue({ data: { items: [] } });
+  const params = {
+    comparison: "true",
+    genre: ["action(10,100)", "drama(10,100)"],
+    sort_by: "percentage_match",
+    sort_filter: "genre:action",
+    sort_order: "asc",
+    size: "9",
+  };
+  await searchMovies(params);
+  expect(request.mock.lastCall?.[0]).toMatchObject({
+    ...params,
+    comparison: true,
+    size: 9,
+  });
+  await searchMovies({ ...params, genre: "drama(10,100)" });
+  expect(request.mock.lastCall?.[0]).not.toHaveProperty("sort_filter");
+  expect(request.mock.lastCall?.[0].sort_by).not.toBe("percentage_match");
 });
