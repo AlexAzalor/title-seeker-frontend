@@ -19,6 +19,7 @@ export const config = {
   maxZoom: 12,
   zoomStep: 1.35,
   motionMs: 430,
+  pulseCycleMs: 4000,
   resizeDelay: 90,
   hoverDelay: 180,
   filterDelay: 120,

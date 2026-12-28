@@ -9,7 +9,7 @@ function smooth(value: number) {
 }
 
 /**
- * The reference repeats every three seconds. Hold the impulse on the source
+ * Hold the impulse on the source
  * until charged, then let its tail pass into the receiving rim before reset.
  * @example pulseAt(0.5) // the crest is halfway across
  */

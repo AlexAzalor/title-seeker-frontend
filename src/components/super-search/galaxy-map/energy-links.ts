@@ -1,3 +1,4 @@
+import { config } from "./config";
 import type { Connection, DisplayStar, Point, projectGalaxy } from "./layout";
 import { coreRadius, plasmaArc, pulseAt } from "./plasma";
 
@@ -65,16 +66,17 @@ function rimWave(
   const hit = points[points.length - 1];
   const angle = Math.atan2(hit.y - receiver.y, hit.x - receiver.x);
   const radius = receiver.radius + 2 * width;
-  const extent = 0.08 + Math.PI * pulse.spread;
+  const extent = 0.08 + Math.PI * 0.6 * pulse.spread;
+  const intensity = pulse.impact * 0.65;
   const arc = new Path2D();
   arc.arc(receiver.x, receiver.y, radius, angle - extent, angle + extent);
   ctx.strokeStyle = color;
   ctx.lineWidth = 9 * width;
-  ctx.globalAlpha = pulse.impact * 0.45;
+  ctx.globalAlpha = intensity * 0.45;
   ctx.stroke(arc);
   ctx.lineWidth = 3 * width;
   ctx.strokeStyle = "white";
-  ctx.globalAlpha = pulse.impact;
+  ctx.globalAlpha = intensity;
   ctx.stroke(arc);
   for (const side of [-1, 1]) {
     const tip = angle + side * extent;
@@ -86,7 +88,7 @@ function rimWave(
       },
       14 * width,
       color,
-      pulse.impact,
+      intensity,
     );
   }
 }
@@ -194,7 +196,9 @@ export function createEnergyLayer(canvas: HTMLCanvasElement) {
       item.glow = motion.matches
         ? target
         : target + (item.glow - target) * Math.exp(-elapsed / 105);
-      const phase = motion.matches ? 0 : (now / 3000 + item.seed) % 1;
+      const phase = motion.matches
+        ? 0
+        : (now / config.pulseCycleMs + item.seed) % 1;
       drawBeam(ctx, item, phase);
     }
     ctx.globalAlpha = 1;
