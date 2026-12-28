@@ -29,7 +29,9 @@ import {
   type ItemFields,
 } from "@/components/my-custom-ui/items-list-selector";
 import type { FilterEnum, PersonFilterOut } from "@/orval_api/model";
-import { toggleValue } from "../console/query";
+import { Slider } from "@/components/ui/slider";
+import { extractValues } from "@/lib/utils";
+import { supportsRange, type Selection, toggleValue } from "../console/query";
 import { useSearch } from "../console/search-context";
 import { icons, useCategoryName } from "./category-icons";
 import styles from "../console/search.module.css";
@@ -94,7 +96,7 @@ function PickerContent({
   view: "list" | "grid";
   setView?: (view: "list" | "grid") => void;
 }) {
-  const { catalog, order, active, change, results } = useSearch();
+  const { catalog, order, active, change, results, inGalaxy } = useSearch();
   const [hasChanges, setHasChanges] = useState(false);
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(BATCH);
@@ -105,6 +107,12 @@ function PickerContent({
   const picked = active.filter(
     (item) => item.category && (scope === "all" || item.category === scope),
   );
+  const ranges = inGalaxy
+    ? picked.filter(
+        (item) =>
+          !item.excluded && item.category && supportsRange(item.category),
+      )
+    : [];
   const selected = picked.map((item) => `${item.category}:${item.key}`);
   const options = useMemo(() => {
     const values: Option[] = [];
@@ -159,6 +167,17 @@ function PickerContent({
       }
       titleClassName={styles.heading}
     >
+      {ranges.length > 0 && (
+        <div className={styles.galaxyRanges} data-scroll>
+          {ranges.map((item) => (
+            <GalaxyRange
+              item={item}
+              key={item.param + ":" + item.key}
+              onCommit={() => setHasChanges(true)}
+            />
+          ))}
+        </div>
+      )}
       <Command shouldFilter={false} label={heading}>
         <ItemsSelector
           inputActions={
@@ -332,5 +351,40 @@ function FilterInfo({
         </TooltipContent>
       </TooltipPortal>
     </Tooltip>
+  );
+}
+
+function GalaxyRange({
+  item,
+  onCommit,
+}: {
+  item: Selection;
+  onCommit: () => void;
+}) {
+  const { change } = useSearch();
+  const [range, setRange] = useState(() => extractValues(item.value));
+  return (
+    <section data-category={item.category}>
+      <strong>{item.name}</strong>
+      <output>{range.join(" – ")}%</output>
+      <Slider
+        range
+        min={10}
+        max={100}
+        step={10}
+        minStepsBetweenThumbs={1}
+        aria-label={item.name}
+        className={styles.slider}
+        value={range}
+        onValueChange={setRange}
+        onValueCommit={(values) => {
+          change((next) => {
+            next.delete(item.param, item.value);
+            next.append(item.param, `${item.key}(${values.join()})`);
+          });
+          onCommit();
+        }}
+      />
+    </section>
   );
 }

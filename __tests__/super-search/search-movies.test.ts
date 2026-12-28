@@ -50,3 +50,19 @@ test("comparison forwards valid filter sorts and drops stale identifiers", async
   expect(request.mock.lastCall?.[0]).not.toHaveProperty("sort_filter");
   expect(request.mock.lastCall?.[0].sort_by).not.toBe("percentage_match");
 });
+
+test("regular search keeps large result pages without adding comparison work", async () => {
+  request.mockResolvedValue({ data: { items: [] } });
+  await searchMovies({
+    size: "96",
+    page: "2",
+    genre: "action(10,100)",
+    sort_by: "percentage_match",
+    sort_filter: "genre:action",
+  });
+  const params = request.mock.lastCall?.[0];
+  expect(params).toMatchObject({ size: 96, page: 2 });
+  expect(params).not.toHaveProperty("comparison");
+  expect(params).not.toHaveProperty("sort_filter");
+  expect(params.sort_by).not.toBe("percentage_match");
+});

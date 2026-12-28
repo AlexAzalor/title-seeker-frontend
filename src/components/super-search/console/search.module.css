@@ -1946,3 +1946,70 @@
     transform: rotate(1turn);
   }
 }
+
+.theme .galaxyButton {
+  position: absolute;
+  left: 6px;
+  --cut: 11px;
+  --line: 2px;
+  padding-inline: clamp(12px, 1.5vw, 26px);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--ts-violet) 22%, var(--well)),
+    var(--well) 55%,
+    color-mix(in srgb, var(--led) 18%, var(--well))
+  );
+  font-size: clamp(1rem, 1.25vw, 1.3rem);
+  font-weight: 700;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--led) 30%, transparent));
+}
+.galaxyButton svg {
+  width: 1.4em;
+  height: 1.4em;
+  color: var(--led);
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.theme .galaxyButton:hover {
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--led) 60%, transparent));
+}
+.galaxyRanges {
+  max-height: 25%;
+  display: grid;
+  flex: none;
+  gap: 12px 24px;
+  padding: 4px 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+.galaxyRanges section {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-content: start;
+  color: var(--accent);
+}
+.galaxyRanges .slider {
+  grid-column: 1/-1;
+}
+@media (max-width: 850px) {
+  .title {
+    justify-content: space-between;
+    padding: 0 58px 0 4px;
+    gap: 6px;
+  }
+  .title h1 {
+    text-align: left;
+    font-size: clamp(1rem, 4vw, 1.45rem);
+    line-height: 1.05;
+  }
+  .theme .galaxyButton {
+    position: relative;
+    left: auto;
+    padding-inline: 9px;
+    font-size: 0.9rem;
+    flex: none;
+    gap: 4px;
+  }
+  .title:has(.galaxyButton[aria-pressed="true"]) {
+    padding-right: 4px;
+  }
+}

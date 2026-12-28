@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { useTranslations } from "next-intl";
 import type { ImperativePanelHandle } from "react-resizable-panels";
 import {
+  Orbit,
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   ChevronsLeftRight,
@@ -26,6 +28,7 @@ import { FilterPicker } from "../categories/filter-picker";
 import { Preferences } from "../controls/preferences";
 import { QuickFilters } from "../controls/quick-filters";
 import { Refine } from "../controls/refine";
+import { GalaxyMap } from "../galaxy-map/galaxy-map";
 import { ActiveFilters } from "../controls/active-filters";
 import { Frame, OrbitGlobe, SearchLoading } from "./instruments";
 import { SearchProvider, useSearch } from "./search-context";
@@ -36,12 +39,12 @@ const DEFAULT_WIDTH = 20;
 type Side = "left" | "right";
 
 function SideContents({ side }: { side: Side }) {
-  const { results, active } = useSearch();
+  const { results, active, inGalaxy } = useSearch();
   if (side === "left")
     return (
       <>
         <QuickFilters />
-        {results && (
+        {(results || inGalaxy) && (
           <>
             <SearchTrigger />
             <CategoryCards compact />
@@ -64,13 +67,15 @@ function SideContents({ side }: { side: Side }) {
 }
 
 function Center({ children }: PropsWithChildren) {
-  const { results, pending } = useSearch();
+  const { results, pending, inGalaxy } = useSearch();
   const t = useTranslations("SuperSearch");
   return (
     <section className={styles.center} aria-busy={pending}>
       <Frame />
       {pending && results && <SearchLoading />}
-      {results ? (
+      {inGalaxy ? (
+        <GalaxyMap />
+      ) : results ? (
         children
       ) : (
         <div className={styles.initial} data-scroll>
@@ -100,7 +105,7 @@ function SidePanel({
   panel: ReturnType<typeof useSidePanel>;
   title: string;
 }) {
-  const { results, setPicker } = useSearch();
+  const { results, setPicker, inGalaxy } = useSearch();
   const t = useTranslations("SuperSearch");
   const left = side === "left";
   const Icon = left ? SlidersHorizontal : Settings;
@@ -126,7 +131,7 @@ function SidePanel({
       <aside
         className={styles.side}
         data-collapsed={collapsed}
-        data-results={results}
+        data-results={results || inGalaxy}
         aria-label={title}
       >
         <Frame />
@@ -168,7 +173,7 @@ function SidePanel({
         </header>
         {collapsed ? (
           left &&
-          results && (
+          (results || inGalaxy) && (
             <div className={styles.rail}>
               <Button
                 variant="ghost"
@@ -194,14 +199,15 @@ function SidePanel({
 
 function ConsoleLayout({ children }: PropsWithChildren) {
   const t = useTranslations("SuperSearch");
-  const { results, picker, setPicker } = useSearch();
+  const { results, picker, setPicker, inGalaxy, toggleGalaxy, pending } =
+    useSearch();
   const desktop = useMediaQuery("(min-width: 1024px)");
   const left = useSidePanel();
   const right = useSidePanel();
   const [mobile, setMobile] = useState<Side | null>(null);
   const [compact, setCompact] = useState(false);
   const title = {
-    left: t(results ? "filters" : "quick"),
+    left: t(results || inGalaxy ? "filters" : "quick"),
     right: t(results ? "refine" : "preferences"),
   };
   const collapsed = desktop ? left.collapsed && right.collapsed : compact;
@@ -228,31 +234,55 @@ function ConsoleLayout({ children }: PropsWithChildren) {
         <h1>{t("title")}</h1>
         <Button
           variant="ghost"
-          className={styles.master}
-          title={masterLabel}
-          aria-label={masterLabel}
-          onClick={toggleBoth}
+          className={`${styles.control} ${styles.galaxyButton}`}
+          data-lit
+          aria-pressed={inGalaxy}
+          disabled={pending}
+          onClick={() => {
+            setMobile(null);
+            toggleGalaxy();
+          }}
         >
-          {collapsed ? <ChevronsLeftRight /> : <ChevronsRightLeft />}
+          {inGalaxy ? <ArrowLeft /> : <Orbit />}
+          {t(inGalaxy ? "exitGalaxy" : "galaxyMap")}
         </Button>
+        {!inGalaxy && (
+          <Button
+            variant="ghost"
+            className={styles.master}
+            title={masterLabel}
+            aria-label={masterLabel}
+            onClick={toggleBoth}
+          >
+            {collapsed ? <ChevronsLeftRight /> : <ChevronsRightLeft />}
+          </Button>
+        )}
       </header>
       {desktop ? (
         <ResizablePanelGroup
           direction="horizontal"
-          autoSaveId="super-search-console"
+          key={inGalaxy ? "galaxy" : "search"}
+          autoSaveId={inGalaxy ? "galaxy-map" : "super-search-console"}
           className={styles.panels}
         >
           <SidePanel side="left" panel={left} title={title.left} />
           <ResizableHandle className={styles.handle} aria-label={title.left} />
           <ResizablePanel
-            defaultSize={100 - DEFAULT_WIDTH * 2}
+            defaultSize={100 - DEFAULT_WIDTH * (inGalaxy ? 1 : 2)}
             minSize={36}
             id="center"
           >
             <Center>{children}</Center>
           </ResizablePanel>
-          <ResizableHandle className={styles.handle} aria-label={title.right} />
-          <SidePanel side="right" panel={right} title={title.right} />
+          {!inGalaxy && (
+            <ResizableHandle
+              className={styles.handle}
+              aria-label={title.right}
+            />
+          )}
+          {!inGalaxy && (
+            <SidePanel side="right" panel={right} title={title.right} />
+          )}
         </ResizablePanelGroup>
       ) : (
         <>
@@ -264,9 +294,9 @@ function ConsoleLayout({ children }: PropsWithChildren) {
               onClick={() => setMobile("left")}
             >
               <SlidersHorizontal />
-              {!compact && title.left}
+              {(!compact || inGalaxy) && title.left}
             </Button>
-            {results && (
+            {(results || inGalaxy) && (
               <Button
                 variant="ghost"
                 className={styles.control}
@@ -276,15 +306,17 @@ function ConsoleLayout({ children }: PropsWithChildren) {
                 <Search />
               </Button>
             )}
-            <Button
-              variant="ghost"
-              className={styles.control}
-              aria-label={title.right}
-              onClick={() => setMobile("right")}
-            >
-              <Settings />
-              {!compact && title.right}
-            </Button>
+            {!inGalaxy && (
+              <Button
+                variant="ghost"
+                className={styles.control}
+                aria-label={title.right}
+                onClick={() => setMobile("right")}
+              >
+                <Settings />
+                {!compact && title.right}
+              </Button>
+            )}
           </div>
           <Center>{children}</Center>
           <Dialog

@@ -91,33 +91,35 @@ function QuickRange({ duration = false }: { duration?: boolean }) {
 }
 
 export function QuickFilters() {
-  const { params, results, change } = useSearch();
+  const { params, results, change, inGalaxy } = useSearch();
   const t = useTranslations("SuperSearch");
   return (
-    <div className={styles.quick} data-compact={results}>
+    <div className={styles.quick} data-compact={results || inGalaxy}>
       <QuickRange />
       <QuickRange duration />
-      <section>
-        {!results && <h3>{t("matching")}</h3>}
-        {(["exact_match", "inner_exact_match"] as const).map((key) => (
-          <Label
-            key={key}
-            title={t(
-              key === "exact_match" ? "exactMatchTooltip" : "innerEMTooltip",
-            )}
-          >
-            {t(key === "exact_match" ? "exactMatch" : "innerExactMatch")}
-            <Switch
-              checked={params.get(key) === "true"}
-              onCheckedChange={(checked) =>
-                change((next) =>
-                  checked ? next.set(key, "true") : next.delete(key),
-                )
-              }
-            />
-          </Label>
-        ))}
-      </section>
+      {!inGalaxy && (
+        <section>
+          {!results && <h3>{t("matching")}</h3>}
+          {(["exact_match", "inner_exact_match"] as const).map((key) => (
+            <Label
+              key={key}
+              title={t(
+                key === "exact_match" ? "exactMatchTooltip" : "innerEMTooltip",
+              )}
+            >
+              {t(key === "exact_match" ? "exactMatch" : "innerExactMatch")}
+              <Switch
+                checked={params.get(key) === "true"}
+                onCheckedChange={(checked) =>
+                  change((next) =>
+                    checked ? next.set(key, "true") : next.delete(key),
+                  )
+                }
+              />
+            </Label>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

@@ -156,6 +156,57 @@
     "view": "View",
     "grid": "Grid",
     "comparison": "Comparison Table",
+    "galaxyMap": "Map of Connections",
+    "exitGalaxy": "Exit Map",
+    "emptyGalaxy": "Select filters to bring movies into view.",
+    "exploreCore": "Explore Core",
+    "fitGalaxy": "Fit Map",
+    "exploreSimilar": "Explore Similar",
+    "movieDetails": "Movie Details",
+    "similarityTo": "Similarity to {title}",
+    "resetFocus": "Reset Focus",
+    "visualIntensity": "Visual profile",
+    "coverage": "Matched characteristics",
+    "overallScore": "Overall score",
+    "pinDetails": "Click the poster for details",
+    "matchPercent": "Filter match",
+    "outsideRange": "{value}% · outside range",
+    "missing": "No match",
+    "matched": "Match",
+    "graphError": "Couldn’t load the galaxy map.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "legend": "Legend",
+    "mapHint": "Drag or use arrow keys to pan. Scroll, pinch or press + and − to zoom. Press 0 to fit the galaxy.",
+    "mapBridge": "Cluster connection",
+    "moreMovies": "More movies (+{count})",
+    "region": {
+      "core": "Galactic Core",
+      "hub": "Cluster center",
+      "satellite": "Satellite"
+    },
+    "guide": {
+      "core": {
+        "title": "Galactic Core",
+        "text": "The core includes all movies with the most matched characteristics and the highest average match in that group. Explore Core zooms in on the leading match."
+      },
+      "distance": {
+        "title": "Clusters and size",
+        "text": "The strongest matches form separate clusters. Cluster centers are larger than surrounding films. Within each group, higher overall scores mean larger posters. The score combines filter match, rating and visual profile when available."
+      },
+      "groups": {
+        "title": "More movies",
+        "text": "Hover over a + circle or tap it to see lower-ranked films. Choose one to explore similar movies."
+      },
+      "connections": {
+        "title": "Connections",
+        "text": "A line takes the color of the strongest shared filter. Pale blue connects films without a shared characteristic. Hover or tap to brighten related films and their links."
+      },
+      "explore": {
+        "title": "Explore Similar",
+        "text": "Click to pin details or use [ and ] to browse movies. Explore Similar centers one movie and arranges all matches by similarity. Reset Focus restores the map."
+      }
+    },
     "averageRating": "Average rating",
     "movieTitle": "Title",
     "year": "Year",

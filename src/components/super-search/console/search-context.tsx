@@ -13,7 +13,7 @@ import {
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { hasSearchFilters } from "@/lib/utils";
-import type { FilterEnum } from "@/orval_api/model";
+import { GalaxyMapFilterKind, type FilterEnum } from "@/orval_api/model";
 import { categories, selections, validSortFilter, type Catalog } from "./query";
 
 export const resultViews = [
@@ -36,7 +36,13 @@ function useSearchState(catalog: Catalog) {
   const current = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useOptimistic(current.toString());
-  const params = useMemo(() => new URLSearchParams(query), [query]);
+  const [galaxy, setGalaxy] = useState<URLSearchParams | null>(null);
+  const [galaxyOrder, setGalaxyOrder] = useState<FilterEnum[]>([]);
+  const inGalaxy = galaxy !== null;
+  const params = useMemo(
+    () => galaxy ?? new URLSearchParams(query),
+    [query, galaxy],
+  );
   const active = useMemo(() => selections(params, catalog), [params, catalog]);
   const results = hasSearchFilters(Object.fromEntries(params));
   const [picker, setPicker] = useState<FilterEnum | "all" | null>(null);
@@ -73,7 +79,39 @@ function useSearchState(catalog: Catalog) {
     }
   }, [current, router]);
 
+  /**
+   * Fork compatible filters into a local map session. Keep the search URL,
+   * page, preferences and comparison settings untouched. @example toggleGalaxy()
+   */
+  function toggleGalaxy() {
+    if (inGalaxy) {
+      setGalaxy(null);
+      return;
+    }
+    const next = new URLSearchParams();
+    const seen = new Set<string>();
+    for (const item of active) {
+      const id = item.param + ":" + item.key;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      if (
+        item.param === "rating" ||
+        item.param === "duration" ||
+        (item.category && Object.hasOwn(GalaxyMapFilterKind, item.category))
+      )
+        next.append(item.param, item.value);
+    }
+    setGalaxyOrder(
+      layout.order.filter((kind) => Object.hasOwn(GalaxyMapFilterKind, kind)),
+    );
+    setGalaxy(next);
+  }
+
   function saveLayout(patch: Partial<Layout>) {
+    if (inGalaxy) {
+      if (patch.order) setGalaxyOrder(patch.order);
+      return;
+    }
     if (
       patch.view &&
       (patch.view === "comparison") !== (params.get("comparison") === "true")
@@ -100,6 +138,10 @@ function useSearchState(catalog: Catalog) {
     const next = new URLSearchParams(params);
     next.delete("page");
     edit(next);
+    if (inGalaxy) {
+      setGalaxy(next);
+      return;
+    }
     if (next.get("sort_by") !== "percentage_match") next.delete("sort_filter");
     else if (
       next.get("comparison") !== "true" ||
@@ -127,7 +169,9 @@ function useSearchState(catalog: Catalog) {
     change,
     picker,
     setPicker,
-    ...layout,
+    inGalaxy,
+    toggleGalaxy,
+    order: inGalaxy ? galaxyOrder : layout.order,
     view:
       params.get("comparison") === "true"
         ? ("comparison" as const)
