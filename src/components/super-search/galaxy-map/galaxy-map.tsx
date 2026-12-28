@@ -88,6 +88,7 @@ function Sky({ data, query }: { data: GalaxyMapOut; query: GalaxyMapIn }) {
       : undefined;
   const anchor = focus && data.nodes.find((n) => n.key === focus.key);
   const hint = useId();
+  const energy = useRef<HTMLCanvasElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const renderer = useRef<ReturnType<typeof createRenderer> | null>(null);
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -120,7 +121,7 @@ function Sky({ data, query }: { data: GalaxyMapOut; query: GalaxyMapIn }) {
   useEffect(() => {
     const el = canvas.current!;
     if (!el.getContext("2d")) return;
-    renderer.current = createRenderer(el);
+    renderer.current = createRenderer(el, energy.current!);
     return () => {
       renderer.current?.dispose();
       renderer.current = null;
@@ -292,6 +293,7 @@ function Sky({ data, query }: { data: GalaxyMapOut; query: GalaxyMapIn }) {
           <span id={hint} className="sr-only">
             {t("mapHint")}
           </span>
+          <canvas ref={energy} aria-hidden />
           <canvas ref={canvas} aria-hidden />
         </div>
         {highlighted && <ConnectionInfo {...highlighted} size={size} />}

@@ -1,13 +1,8 @@
 import { getImageProps } from "next/image";
 import { POSTER_URL } from "@/lib/constants";
+import { createEnergyLayer } from "./energy-links";
 import { config } from "./config";
-import type {
-  DisplayStar,
-  Connection,
-  Point,
-  Size,
-  projectGalaxy,
-} from "./layout";
+import type { DisplayStar, Connection, Size, projectGalaxy } from "./layout";
 
 type Projection = ReturnType<typeof projectGalaxy>;
 type Context = CanvasRenderingContext2D;
@@ -28,11 +23,14 @@ function circle(ctx: Context, x: number, y: number, r: number) {
 /**
  * Keep images private to this map. Start downloads only at visible LOD,
  * promote cached thumbnails as needed and coalesce decodes into one paint.
- * @example const renderer = createRenderer(canvas); renderer.paint(frame)
+ * @example const renderer = createRenderer(canvas, energy); renderer.paint(frame)
  */
-export function createRenderer(canvas: HTMLCanvasElement) {
+export function createRenderer(
+  canvas: HTMLCanvasElement,
+  energy: HTMLCanvasElement,
+) {
   const ctx = canvas.getContext("2d")!;
-  const paths = new Map<Connection, Path2D>();
+  const layer = createEnergyLayer(energy);
   const images = new Map<string, HTMLImageElement>();
   let frame: Frame;
   let raf = 0;
@@ -69,7 +67,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     frame = next;
     const {
       size: { width, height },
-      view: { visible, projected, bubbles, scale },
+      view: { visible },
       links,
       selected,
     } = frame;
@@ -82,35 +80,18 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    paths.clear();
+    layer.update(frame.view, links, selected, frame.highlighted, w, h, dpr);
     const lit = new Set<string>();
     if (selected) lit.add(selected);
     for (const link of links) {
-      const { source, target, color, bridge } = link;
-      const a = projected.get(source),
-        b = projected.get(target);
-      if (!a || !b) continue;
-      const active =
+      if (
         frame.highlighted === link ||
-        selected === source ||
-        selected === target;
-      if (active) {
-        lit.add(source);
-        lit.add(target);
+        selected === link.source ||
+        selected === link.target
+      ) {
+        lit.add(link.source);
+        lit.add(link.target);
       }
-      paths.set(link, drawLink(ctx, a, b, color, active, bridge, scale));
-    }
-    for (const bubble of bubbles) {
-      const a = projected.get(bubble.source)!;
-      drawLink(
-        ctx,
-        a,
-        bubble,
-        bubble.color,
-        selected === bubble.source,
-        false,
-        scale,
-      );
     }
     const font = getComputedStyle(canvas).fontFamily || "system-ui";
     for (const star of visible.values()) {
@@ -201,82 +182,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
     while (images.size > config.cache.images)
       images.delete(images.keys().next().value!);
   }
-  /** Hit test the painted curves in CSS pixels, independent of screen density.
-   * @example renderer.connectionAt(80, 105)
-   */
-  function connectionAt(x: number, y: number) {
-    ctx.save();
-    ctx.resetTransform();
-    ctx.lineWidth = 14;
-    const match = Array.from(paths).find(([, path]) =>
-      ctx.isPointInStroke(path, x, y),
-    );
-    ctx.restore();
-    return match?.[0];
-  }
   return {
     paint,
-    connectionAt,
+    connectionAt: layer.connectionAt,
     dispose() {
       disposed = true;
+      layer.dispose();
       cancelAnimationFrame(raf);
       images.clear();
     },
   };
-}
-
-/**
- * Draw a soft sheath and bright curved filament below the posters. A glint at
- * the exposed midpoint marks each joint. @example drawLink(ctx,a,b,color,true,false,1)
- */
-function drawLink(
-  ctx: Context,
-  a: DisplayStar,
-  b: Point & { radius?: number; diameter: number },
-  color: string,
-  active: boolean,
-  bridge: boolean,
-  scale: number,
-) {
-  const dx = b.x - a.x,
-    dy = b.y - a.y;
-  const bend = (dx * dy > 0 ? -1 : 1) * (bridge ? 0.18 : 0.4);
-  const mx = (a.x + b.x) / 2 - dy * bend,
-    my = (a.y + b.y) / 2 + dx * bend;
-  const weight = Math.min(1.35, Math.max(0.65, scale));
-  ctx.save();
-  const path = new Path2D();
-  path.moveTo(a.x, a.y);
-  path.quadraticCurveTo(mx, my, b.x, b.y);
-  ctx.shadowColor = color;
-  ctx.shadowBlur = active ? 18 : 10;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = (active ? 9 : bridge ? 6 : 3.4) * weight;
-  ctx.stroke(path);
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = active ? "white" : "#ffffffaa";
-  ctx.lineWidth = (active ? 4 : bridge ? 2.6 : 1.3) * weight;
-  ctx.stroke(path);
-  const t = Math.min(
-    0.78,
-    Math.max(
-      0.22,
-      0.5 +
-        (a.radius - (b.radius ?? b.diameter / 2)) / (2 * Math.hypot(dx, dy)),
-    ),
-  );
-  const u = 1 - t;
-  circle(
-    ctx,
-    u * u * a.x + 2 * u * t * mx + t * t * b.x,
-    u * u * a.y + 2 * u * t * my + t * t * b.y,
-    (active ? 4 : 2.6) * weight,
-  );
-  ctx.fillStyle = "white";
-  ctx.shadowBlur = 7;
-  ctx.fill();
-  ctx.restore();
-  return path;
 }
 
 /**

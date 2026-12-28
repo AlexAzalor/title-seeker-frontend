@@ -212,7 +212,9 @@ function openMap(search: string) {
       </SessionProvider>
     </NextIntlClientProvider>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Galaxy Map" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: messages.SuperSearch.galaxyMap }),
+  );
 }
 
 test("empty mode skips requests and the legend remains available", async () => {
@@ -249,7 +251,9 @@ test("local filters omit search constraints, distinguish no results and restore 
   });
   fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
   expect(screen.getByText(messages.SuperSearch.emptyGalaxy)).toBeDefined();
-  fireEvent.click(screen.getByRole("button", { name: "Exit Galaxy Map" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: messages.SuperSearch.exitGalaxy }),
+  );
   expect(screen.getByText("Normal results")).toBeDefined();
   expect(screen.getByRole("button", { name: /Remove Action/ })).toBeDefined();
   expect(request).toHaveBeenCalledTimes(1);
@@ -269,7 +273,9 @@ test("clearing filters cancels in-flight data, and exploration can be reset", as
     .mockImplementation(() => new Promise(() => {}));
   onTestFinished(() => request.mockRestore());
   openMap("genre=action(10,100)&rating=6,10");
-  const map = await screen.findByRole("region", { name: "Galaxy Map" });
+  const map = await screen.findByRole("region", {
+    name: messages.SuperSearch.galaxyMap,
+  });
   fireEvent.keyDown(map, { key: "Enter" });
   expect(screen.getByText("Overall score")).toBeDefined();
   expect(screen.getByText("92 / 100")).toBeDefined();
