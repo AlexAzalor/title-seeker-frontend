@@ -22,6 +22,7 @@ export const resultViews = [
   "posterWall",
   "comparison",
   "heatmap",
+  "focus",
 ] as const;
 type Layout = { order: FilterEnum[]; view: (typeof resultViews)[number] };
 export const usesComparison = (view: Layout["view"]) =>
@@ -127,6 +128,12 @@ function useSearchState(catalog: Catalog) {
             next.delete("sort_by");
         }
       });
+    } else if (view && view !== "focus" && layout.view === "focus") {
+      // Other layouts need the server page containing the focused movie.
+      const page = params.get("page");
+      change((next) => {
+        if (page) next.set("page", page);
+      });
     }
     const next = { ...layout, ...patch };
     setLayout(next);
@@ -140,6 +147,7 @@ function useSearchState(catalog: Catalog) {
   function change(edit: (next: URLSearchParams) => void) {
     const next = new URLSearchParams(params);
     next.delete("page");
+    next.delete("focus");
     edit(next);
     if (inGalaxy) {
       setGalaxy(next);

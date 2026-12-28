@@ -99,11 +99,12 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
   const update = (key: string, value: string) =>
     change((p) => p.set(key, value));
   const descending = order === SortOrder.desc;
+  const compactPageOption = view === "heatmap" || view === "focus";
   const viewSelect = (
     <Choice
       label={t("SuperSearch.view")}
       value={view}
-      lit={view === "heatmap"}
+      lit={compactPageOption}
       options={resultViews.map((mode) => [mode, t(`SuperSearch.${mode}`)])}
       select={(mode) => {
         const selected = resultViews.find((value) => value === mode);
@@ -147,7 +148,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
     />
   );
   const size = resolvePageSize(Number(params.get("size")));
-  const pageSizes = view === "heatmap" ? [9, ...PAGE_SIZES] : PAGE_SIZES;
+  const pageSizes = compactPageOption ? [9, ...PAGE_SIZES] : PAGE_SIZES;
   const sizes = pageSizes.includes(size)
     ? pageSizes
     : [...pageSizes, size].sort((a, b) => a - b);

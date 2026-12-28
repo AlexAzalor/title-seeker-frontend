@@ -1,25 +1,24 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { ChevronLeft, ChevronRight, Film, Radar, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { posterStyle } from "@/components/movie/poster-colors/poster-colors";
 import posterStyles from "@/components/movie/poster-colors/poster-colors.module.css";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
-import { POSTER_URL } from "@/lib/constants";
 import { getVisiblePages } from "@/lib/utils";
 import type {
   PageSuperSearchMovieOutCustomized,
   SuperSearchMovieOut,
 } from "@/orval_api/model";
-import { useSearch } from "../console/search-context";
+import { useSearch, usesComparison } from "../console/search-context";
 import { DEFAULT_PAGE_SIZE } from "../console/query";
 import { Preferences } from "../controls/preferences";
 import styles from "../console/search.module.css";
 import { ComparisonTable } from "./comparison-table/comparison-table";
+import { ResultPoster } from "./poster/result-poster";
+import { FocusView } from "./focus-view/focus-view";
 import { Heatmap } from "./heatmap/heatmap";
 import wall from "./poster-wall/poster-wall.module.css";
 
@@ -31,7 +30,6 @@ function MovieCard({
   isWall: boolean;
 }) {
   const t = useTranslations();
-  const [failed, setFailed] = useState(false);
   const rating = (
     <b title={t("Rating.ratingType.my")}>
       <Star fill={movie.my_rating != null ? "currentColor" : "none"} />
@@ -46,29 +44,7 @@ function MovieCard({
       href={`/movies/${movie.key}#movie`}
       prefetch={false}
     >
-      <span
-        className={`${isWall ? wall.poster : styles.poster} ${posterStyles.frame}`}
-      >
-        {movie.poster && POSTER_URL && !failed ? (
-          <Image
-            onError={() => setFailed(true)}
-            src={`${POSTER_URL}/posters/${movie.poster}`}
-            alt=""
-            width={isWall ? 240 : 130}
-            height={isWall ? 360 : 180}
-            blurDataURL="/static/blur-image.webp"
-            placeholder="blur"
-          />
-        ) : (
-          <span
-            className={styles.noPoster}
-            role="img"
-            aria-label={t("MovieTournament.posterUnavailable")}
-          >
-            <Film />
-          </span>
-        )}
-      </span>
+      <ResultPoster movie={movie} variant={isWall ? "wall" : "card"} />
       {isWall ? (
         <>
           <span className="sr-only">{movie.title}</span>
@@ -110,17 +86,40 @@ export function SearchResults({
     if (value !== page) change((next) => next.set("page", String(value)));
   }
 
+  const header = (
+    <header className={styles.resultsHeader}>
+      <h2 className={styles.heading}>
+        <Film />
+        {t("SuperSearch.movies")}
+        <span className={styles.count}>{total}</span>
+      </h2>
+      <Preferences compact />
+    </header>
+  );
+  if (view === "focus" && movies.length) {
+    return (
+      <>
+        {header}
+        <div className={styles.resultsScroll}>
+          <FocusView
+            movies={movies}
+            page={page}
+            size={size}
+            pages={pages}
+            total={total}
+          />
+        </div>
+      </>
+    );
+  }
   return (
     <>
-      <header className={styles.resultsHeader}>
-        <h2 className={styles.heading}>
-          <Film />
-          {t("SuperSearch.movies")}
-          <span className={styles.count}>{total}</span>
-        </h2>
-        <Preferences compact />
-      </header>
-      <div className={styles.resultsScroll} data-scroll>
+      {header}
+      <div
+        className={styles.resultsScroll}
+        data-scroll
+        key={usesComparison(view) ? view : page}
+      >
         {movies.length && view === "heatmap" ? (
           <Heatmap movies={movies} />
         ) : movies.length && view === "comparison" ? (

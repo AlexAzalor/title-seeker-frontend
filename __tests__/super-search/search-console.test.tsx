@@ -1,5 +1,11 @@
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SessionProvider } from "next-auth/react";
@@ -15,7 +21,12 @@ import {
 } from "@/components/super-search/console/query";
 import { SearchProvider } from "@/components/super-search/console/search-context";
 import { SearchResults } from "@/components/super-search/results/search-results";
-import type { SuperSearchMovieOut } from "@/orval_api/model";
+import * as movieSearch from "@/components/super-search/results/search-movies";
+import * as focusDetails from "@/components/super-search/results/focus-view/focus-details";
+import type {
+  MovieFocusPreviewOut,
+  SuperSearchMovieOut,
+} from "@/orval_api/model";
 
 afterEach(cleanup);
 
@@ -443,4 +454,170 @@ test("heatmap requests comparison data and maps selected filters to five score l
   selectView("Comparison Table");
   expect(screen.getByText("80%")).toBeDefined();
   expect(replace).toHaveBeenCalledTimes(1);
+});
+
+test("Focus View loads at the strip edge and changes focus independently of scrolling", async () => {
+  const originalObserver = globalThis.IntersectionObserver;
+  let showEdge: () => void;
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class extends originalObserver {
+      constructor(
+        callback: IntersectionObserverCallback,
+        options?: IntersectionObserverInit,
+      ) {
+        super(callback, options);
+        if (!options?.root) return;
+        const root = options.root as Element;
+        showEdge = () =>
+          callback(
+            [
+              {
+                target: root.lastElementChild,
+                isIntersecting: true,
+              } as IntersectionObserverEntry,
+            ],
+            this,
+          );
+      }
+    },
+  );
+  const load = vi.spyOn(movieSearch, "searchMovies").mockResolvedValue({
+    items: [movie("Third")],
+    page: 2,
+    pages: 2,
+    total: 3,
+    size: 2,
+  });
+  onTestFinished(() => {
+    vi.stubGlobal("IntersectionObserver", originalObserver);
+    load.mockRestore();
+  });
+  const preview: MovieFocusPreviewOut = {
+    description: "Second synopsis",
+    actors: ["Lead actor"],
+    directors: ["Director"],
+    genres: ["Action"],
+    criteria: [],
+  };
+  let finishFirst: (data: MovieFocusPreviewOut) => void;
+  const request = vi
+    .spyOn(focusDetails, "getFocusDetails")
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishFirst = resolve;
+        }),
+    )
+    .mockResolvedValue(preview);
+  localStorage.setItem(
+    "super-search-layout",
+    JSON.stringify({ view: "focus", order: [] }),
+  );
+  onTestFinished(() => {
+    request.mockRestore();
+    localStorage.removeItem("super-search-layout");
+  });
+  const replace = vi.fn();
+  vi.mocked(useRouter).mockReturnValue({
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    push: vi.fn(),
+    prefetch: vi.fn(),
+    replace,
+  });
+  const originalUrl = window.location.href;
+  onTestFinished(() => window.history.replaceState(null, "", originalUrl));
+  const results = (page: number, focus?: string) => {
+    const params = new URLSearchParams(`rating=7,10&size=2&page=${page}`);
+    if (focus) params.set("focus", focus);
+    window.history.replaceState(null, "", `/super-search?${params}`);
+    vi.mocked(useSearchParams).mockReturnValue(
+      params as ReturnType<typeof useSearchParams>,
+    );
+    const items =
+      page === 1 ? [movie("First"), movie("Second")] : [movie("Third")];
+    return (
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <SearchProvider catalog={catalog}>
+          <SearchResults data={{ items, page, pages: 2, total: 3, size: 2 }} />
+        </SearchProvider>
+      </NextIntlClientProvider>
+    );
+  };
+  const { unmount } = render(results(1));
+  await vi.waitFor(() => expect(request).toHaveBeenCalledWith("First"));
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Second" }));
+  expect(await screen.findByText(preview.description)).toBeDefined();
+  await act(async () =>
+    finishFirst({ ...preview, description: "First synopsis" }),
+  );
+  expect(screen.queryByText("First synopsis")).toBeNull();
+  expect(screen.getByText("2 of 3")).toBeDefined();
+  expect(window.location.search).toBe(
+    "?rating=7%2C10&size=2&page=1&focus=Second",
+  );
+  expect(load).not.toHaveBeenCalled();
+  await act(async () => {
+    showEdge();
+    showEdge();
+  });
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(load).toHaveBeenCalledWith({ rating: "7,10", page: "2", size: "2" });
+  expect(screen.getByRole("button", { name: "Third" })).toBeDefined();
+  expect(screen.getByText("2 of 3")).toBeDefined();
+  fireEvent.keyDown(screen.getByRole("button", { name: "Second" }), {
+    key: "ArrowRight",
+  });
+  expect(replace).not.toHaveBeenCalled();
+  expect(window.location.search).toBe(
+    "?rating=7%2C10&size=2&page=2&focus=Third",
+  );
+  expect(screen.getByText("3 of 3")).toBeDefined();
+  expect(
+    screen.getByRole("button", { name: "Next movie" }).hasAttribute("disabled"),
+  ).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Previous movie" }));
+  expect(
+    screen.getByRole("link", { name: "Second" }).getAttribute("href"),
+  ).toBe("/movies/Second#movie");
+  const saved = new URLSearchParams(window.location.search).get("focus");
+  expect(saved).toBe("Second");
+  unmount();
+  request.mockClear();
+  const restored = render(results(1, saved!));
+  await vi.waitFor(() => expect(request).toHaveBeenCalledWith("Second"));
+  expect(request).not.toHaveBeenCalledWith("First");
+  expect(screen.getByText("2 of 3")).toBeDefined();
+
+  restored.unmount();
+  load.mockResolvedValueOnce({
+    items: [movie("First"), movie("Second")],
+    page: 1,
+    pages: 2,
+    total: 3,
+    size: 2,
+  });
+  render(results(2, "Third"));
+  const anchor = screen.getByRole("button", { name: "Third" });
+  const strip = anchor.parentElement!;
+  // Simulate a partially scrolled strip in JSDOM, which has no layout engine.
+  strip.scrollLeft = 17;
+  const bounds = vi
+    .spyOn(HTMLButtonElement.prototype, "getBoundingClientRect")
+    .mockImplementation(function (this: HTMLButtonElement) {
+      const index = Array.from(strip.children).indexOf(this);
+      return new DOMRect(index * 90 - strip.scrollLeft, 0, 80, 120);
+    });
+  onTestFinished(() => bounds.mockRestore());
+  const left = anchor.getBoundingClientRect().left;
+  await act(async () => showEdge());
+  expect(anchor.getBoundingClientRect().left).toBe(left);
+  bounds.mockRestore();
+  expect(screen.getByText("3 of 3")).toBeDefined();
+  expect(screen.getByRole("button", { name: "First" })).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Previous movie" }));
+  expect(screen.getByText("2 of 3")).toBeDefined();
 });
