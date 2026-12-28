@@ -32,7 +32,7 @@
 .table th {
   padding: 5px 2px;
 }
-.table th:last-child {
+.table .settings {
   width: var(--settings-width);
 }
 .table th button {

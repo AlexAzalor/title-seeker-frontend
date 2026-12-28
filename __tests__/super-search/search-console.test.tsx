@@ -360,3 +360,87 @@ test("comparison renders a full page and sorts selected percentage columns on th
   expect(next.has("sort_by")).toBe(false);
   expect(next.getAll("genre")).toEqual(params.getAll("genre"));
 });
+
+test("heatmap requests comparison data and maps selected filters to five score levels", () => {
+  mockScrollIntoView();
+  onTestFinished(() => {
+    localStorage.removeItem("super-search-layout");
+  });
+  const replace = vi.fn();
+  vi.mocked(useRouter).mockReturnValue({
+    back: vi.fn(),
+    forward: vi.fn(),
+    refresh: vi.fn(),
+    push: vi.fn(),
+    prefetch: vi.fn(),
+    replace,
+  });
+  const filters =
+    "genre=action(10,100)&genre=drama(10,100)&keyword=space(10,100)&actor=a&exclude_actor=b";
+  const items = [
+    {
+      ...movie("First"),
+      percentage_match: {
+        "genre:action": 100,
+        "genre:drama": 80,
+        "keyword:space": 60,
+        "actor:a": null,
+        "actor:b": 100,
+      },
+    },
+    {
+      ...movie("Second"),
+      percentage_match: {
+        "genre:action": 40,
+        "genre:drama": 20,
+        "keyword:space": 0,
+        "actor:a": 100,
+        "actor:b": null,
+      },
+    },
+  ];
+  const results = (query: string) => {
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams(query) as ReturnType<typeof useSearchParams>,
+    );
+    return (
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <SearchProvider catalog={catalog}>
+          <SearchResults
+            data={{ items, page: 1, size: 12, pages: 1, total: 2 }}
+          />
+        </SearchProvider>
+      </NextIntlClientProvider>
+    );
+  };
+
+  const { rerender } = render(results(filters));
+  const selectView = (name: string) => {
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "View" }), {
+      key: "ArrowDown",
+    });
+    fireEvent.click(screen.getByRole("option", { name }));
+  };
+  selectView("Heatmap");
+  const query = new URL(replace.mock.lastCall?.[0], "https://example.com")
+    .searchParams;
+  expect(query.get("comparison")).toBe("true");
+  rerender(results(query.toString()));
+  expect(screen.getByRole("table", { name: "Heatmap" })).toBeDefined();
+  expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
+    "5",
+    "4",
+    "3",
+    "—",
+    "2",
+    "1",
+    "—",
+    "5",
+  ]);
+  expect(screen.getByRole("link", { name: "First" }).getAttribute("href")).toBe(
+    "/movies/First#movie",
+  );
+  selectView("Comparison Table");
+  expect(screen.getByText("80%")).toBeDefined();
+  expect(replace).toHaveBeenCalledTimes(1);
+});

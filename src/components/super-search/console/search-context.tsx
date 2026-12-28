@@ -21,8 +21,12 @@ export const resultViews = [
   "list",
   "posterWall",
   "comparison",
+  "heatmap",
 ] as const;
 type Layout = { order: FilterEnum[]; view: (typeof resultViews)[number] };
+export const usesComparison = (view: Layout["view"]) =>
+  view === "comparison" || view === "heatmap";
+
 const defaultLayout: Layout = { order: categories, view: "grid" };
 const storageKey = "super-search-layout";
 
@@ -44,6 +48,7 @@ function useSearchState(catalog: Catalog) {
     [query, galaxy],
   );
   const active = useMemo(() => selections(params, catalog), [params, catalog]);
+  const comparison = params.get("comparison") === "true";
   const results = hasSearchFilters(Object.fromEntries(params));
   const [picker, setPicker] = useState<FilterEnum | "all" | null>(null);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
@@ -64,7 +69,7 @@ function useSearchState(catalog: Catalog) {
             ...categories,
           ]),
         ];
-        if (saved.view === "comparison" && !current.has("comparison")) {
+        if (usesComparison(saved.view) && !current.has("comparison")) {
           const next = new URLSearchParams(current.toString());
           next.set("comparison", "true");
           router.replace(`/super-search?${next}`, { scroll: false });
@@ -112,12 +117,10 @@ function useSearchState(catalog: Catalog) {
       if (patch.order) setGalaxyOrder(patch.order);
       return;
     }
-    if (
-      patch.view &&
-      (patch.view === "comparison") !== (params.get("comparison") === "true")
-    ) {
+    const view = patch.view;
+    if (view && usesComparison(view) !== comparison) {
       change((next) => {
-        if (patch.view === "comparison") next.set("comparison", "true");
+        if (usesComparison(view)) next.set("comparison", "true");
         else {
           next.delete("comparison");
           if (["title", "duration"].includes(next.get("sort_by") ?? ""))
@@ -173,11 +176,11 @@ function useSearchState(catalog: Catalog) {
     toggleGalaxy,
     order: inGalaxy ? galaxyOrder : layout.order,
     view:
-      params.get("comparison") === "true"
-        ? ("comparison" as const)
-        : layout.view === "comparison"
-          ? ("grid" as const)
-          : layout.view,
+      usesComparison(layout.view) === comparison
+        ? layout.view
+        : comparison
+          ? ("comparison" as const)
+          : ("grid" as const),
     hiddenColumns,
     setHiddenColumns,
     saveLayout,

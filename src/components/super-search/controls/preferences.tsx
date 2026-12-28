@@ -16,7 +16,11 @@ import {
   resolvePageSize,
   supportsRange,
 } from "../console/query";
-import { resultViews, useSearch } from "../console/search-context";
+import {
+  resultViews,
+  useSearch,
+  usesComparison,
+} from "../console/search-context";
 import styles from "../console/search.module.css";
 
 export function Choice({
@@ -24,15 +28,21 @@ export function Choice({
   value,
   options,
   select,
+  lit,
 }: {
   label: string;
   value: string;
   options: [string, string][];
+  lit?: boolean;
   select: (value: string) => void;
 }) {
   return (
     <Select value={value} onValueChange={select}>
-      <SelectTrigger className={styles.control} aria-label={label}>
+      <SelectTrigger
+        className={styles.control}
+        aria-label={label}
+        data-lit={lit || undefined}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -93,6 +103,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
     <Choice
       label={t("SuperSearch.view")}
       value={view}
+      lit={view === "heatmap"}
       options={resultViews.map((mode) => [mode, t(`SuperSearch.${mode}`)])}
       select={(mode) => {
         const selected = resultViews.find((value) => value === mode);
@@ -102,7 +113,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
   );
   const sortLabel = t("Other.sorting.sortBy");
   const extraSorts: [string, string][] = [];
-  if (view === "comparison") {
+  if (usesComparison(view)) {
     extraSorts.push(
       ["title", t("SuperSearch.movieTitle")],
       ["duration", t("SuperSearch.runtime")],
@@ -136,9 +147,10 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
     />
   );
   const size = resolvePageSize(Number(params.get("size")));
-  const sizes = PAGE_SIZES.includes(size)
-    ? PAGE_SIZES
-    : [...PAGE_SIZES, size].sort((a, b) => a - b);
+  const pageSizes = view === "heatmap" ? [9, ...PAGE_SIZES] : PAGE_SIZES;
+  const sizes = pageSizes.includes(size)
+    ? pageSizes
+    : [...pageSizes, size].sort((a, b) => a - b);
   const sizeSelect = (
     <Choice
       value={String(size)}

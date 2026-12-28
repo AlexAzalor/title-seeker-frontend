@@ -20,6 +20,7 @@ import { DEFAULT_PAGE_SIZE } from "../console/query";
 import { Preferences } from "../controls/preferences";
 import styles from "../console/search.module.css";
 import { ComparisonTable } from "./comparison-table/comparison-table";
+import { Heatmap } from "./heatmap/heatmap";
 import wall from "./poster-wall/poster-wall.module.css";
 
 function MovieCard({
@@ -120,7 +121,9 @@ export function SearchResults({
         <Preferences compact />
       </header>
       <div className={styles.resultsScroll} data-scroll>
-        {movies.length && view === "comparison" ? (
+        {movies.length && view === "heatmap" ? (
+          <Heatmap movies={movies} />
+        ) : movies.length && view === "comparison" ? (
           <ComparisonTable movies={movies} />
         ) : movies.length ? (
           <div

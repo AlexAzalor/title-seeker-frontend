@@ -1,12 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
   Check,
-  Film,
   Settings,
   Star,
 } from "lucide-react";
@@ -18,49 +15,19 @@ import {
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
-import { POSTER_URL } from "@/lib/constants";
 import { parseMovieDuration } from "@/lib/movie-duration";
 import type { SuperSearchMovieOut } from "@/orval_api/model";
 import { useSearch } from "../../console/search-context";
-import { DEFAULT_ORDER, supportsRange } from "../../console/query";
 import { ColumnNavigation } from "./column-navigation";
+import { MovieTitle } from "./movie-title";
+import { useComparison } from "./use-comparison";
 import styles from "./comparison-table.module.css";
 
-function Thumbnail({ poster }: { poster: string }) {
-  const [failed, setFailed] = useState(false);
-  return poster && POSTER_URL && !failed ? (
-    <Image
-      src={`${POSTER_URL}/posters/${poster}`}
-      width={128}
-      height={76}
-      alt=""
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <Film aria-hidden />
-  );
-}
-
-/**
- * Only offer named columns included in the server response. Use the full
- * type:key identifier so equally named filters sort independently.
- * @example <ComparisonTable movies={data.items} />
- */
 export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
   const t = useTranslations();
-  const viewport = useRef<HTMLDivElement>(null);
-  // A new page or sort starts at the first row, keeping the same columns in view.
-  useEffect(() => {
-    viewport.current?.scrollTo?.({ top: 0, behavior: "instant" });
-  }, [movies]);
-  const {
-    params,
-    active: selections,
-    change,
-    pending,
-    hiddenColumns: hidden,
-    setHiddenColumns: setHidden,
-  } = useSearch();
+  const { viewport, matches, sort, desc, sortColumn, pending } =
+    useComparison(movies);
+  const { hiddenColumns: hidden, setHiddenColumns: setHidden } = useSearch();
   const labels: Record<string, string> = {
     title: t("SuperSearch.movieTitle"),
     rating: t("SuperSearch.averageRating"),
@@ -68,41 +35,9 @@ export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
     release_date: t("SuperSearch.year"),
     duration: t("SuperSearch.runtime"),
   };
-  const matches = new Set(
-    movies.flatMap((movie) => Object.keys(movie.percentage_match ?? {})),
-  );
-  const scored = new Set<string>();
-  for (const item of selections) {
-    const id = `${item.category}:${item.key}`;
-    if (item.category && !item.excluded && matches.has(id)) {
-      labels[id] = item.name;
-      if (supportsRange(item.category)) scored.add(id);
-    }
-  }
+  for (const [id, item] of matches) labels[id] = item.name;
   const columns = Object.keys(labels);
   const visible = columns.filter((key) => !hidden.includes(key));
-  const sort =
-    params.get("sort_by") === "percentage_match"
-      ? params.get("sort_filter")
-      : params.get("sort_by");
-  const desc = (params.get("sort_order") ?? DEFAULT_ORDER) === "desc";
-  function sortColumn(key: string) {
-    change((next) => {
-      const percentage = matches.has(key);
-      next.set("sort_by", percentage ? "percentage_match" : key);
-      if (percentage) next.set("sort_filter", key);
-      next.set(
-        "sort_order",
-        (
-          sort === key
-            ? !desc
-            : percentage || key === "rating" || key === "my_rating"
-        )
-          ? "desc"
-          : "asc",
-      );
-    });
-  }
   return (
     <div
       ref={viewport}
@@ -153,7 +88,7 @@ export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
                 </th>
               );
             })}
-            <th>
+            <th className={styles.settings}>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -195,16 +130,7 @@ export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
                 .replace(/^(\d+)\s*m$/, "$1"),
             );
             const cells: Record<string, React.ReactNode> = {
-              title: (
-                <Link
-                  title={movie.title}
-                  href={`/movies/${movie.key}#movie`}
-                  prefetch={false}
-                >
-                  <Thumbnail poster={movie.poster} />
-                  <span className="truncate">{movie.title}</span>
-                </Link>
-              ),
+              title: <MovieTitle movie={movie} />,
               rating: (
                 <span className={styles.rating}>
                   <Star fill={movie.average_rating ? "currentColor" : "none"} />
@@ -225,7 +151,7 @@ export function ComparisonTable({ movies }: { movies: SuperSearchMovieOut[] }) {
                   return (
                     <td key={key}>
                       {cells[key] ??
-                        (scored.has(key) ? (
+                        (matches.get(key)?.scored ? (
                           <span className={styles.match}>{score ?? 0}%</span>
                         ) : score === 100 ? (
                           <Check
